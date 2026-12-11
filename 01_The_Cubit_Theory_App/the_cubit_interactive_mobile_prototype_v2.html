@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Cubit — Interactive Revelatorium Companion (Tracks 1–5 Complete)</title>
+  <meta name="theme-color" content="#060d10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="The Cubit" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+
+  <style>
+    :root {
+      --bg-outer: #030709;
+      --bg-obsidian: #060d10;
+      --bg-surface: #0c1a1e;
+      --bg-surface-2: #12252b;
+      --border-gold: rgba(200, 164, 93, 0.28);
+      --border-emerald: rgba(16, 185, 129, 0.28);
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --red: #ef4444;
+      --red-soft: #f87171;
+      --yellow: #eab308;
+      --yellow-bright: #facc15;
+      --blue: #38bdf8;
+      --blue-deep: #0ea5e9;
+      --white: #f8fafc;
+      --pink: #f472b6;
+      --emerald: #10b981;
+      --gold: #c8a45d;
+      --gold-light: #e8cc88;
+      --amber: #f59e0b;
+      --teal: #5ebec4;
+      --font-display: Georgia, "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: var(--bg-outer); color: var(--text-main);
+      font-family: var(--font-sans); overflow: hidden;
+    }
+
+    .stage {
+      width: 100vw; height: 100dvh;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 42%, rgba(16, 185, 129, 0.14) 0%, rgba(200, 164, 93, 0.06) 38%, #030709 78%);
+      position: relative;
+    }
+
+    .phone-frame {
+      position: relative; width: 100%; height: 100dvh; max-width: 440px;
+      background: var(--bg-obsidian);
+      display: flex; flex-direction: column; overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    @media (min-width: 500px) {
+      .phone-frame:not(.expanded) {
+        height: min(93vh, 880px);
+        border-radius: 36px;
+        border: 1.5px solid rgba(200, 164, 93, 0.32);
+        box-shadow: 0 0 0 8px rgba(12, 26, 30, 0.92), 0 0 0 9px rgba(16, 185, 129, 0.2), 0 28px 80px rgba(0, 0, 0, 0.92);
+      }
+      .phone-frame.expanded { max-width: 100vw; height: 100dvh; border-radius: 0; border: none; box-shadow: none; }
+    }
+
+    .expand-btn {
+      display: none; position: fixed; top: 14px; right: 14px; z-index: 60;
+      padding: 7px 14px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      color: var(--text-sub); background: rgba(12, 26, 30, 0.92);
+      border: 1px solid var(--border-gold); cursor: pointer;
+    }
+    @media (min-width: 500px) { .expand-btn { display: flex; align-items: center; gap: 6px; } }
+
+    .app-header {
+      flex-shrink: 0; padding: 12px 16px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(6, 13, 16, 0.96); border-bottom: 1px solid var(--border-gold);
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      background: var(--bg-surface); border: 1px solid rgba(200, 164, 93, 0.45);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; letter-spacing: 1px; margin: 0; }
+    .brand-sub { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.7px; margin: 1px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .progress-pill {
+      display: flex; align-items: center; gap: 6px; padding: 5px 10px; flex-shrink: 0;
+      border-radius: 999px; background: var(--bg-surface); border: 1px solid var(--border-gold);
+      font-size: 10.5px; font-weight: 700; color: var(--gold-light);
+    }
+    .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+
+    .main-scroll {
+      flex: 1; overflow-y: auto; position: relative;
+      background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.08) 0%, var(--bg-obsidian) 55%);
+    }
+    .main-scroll::-webkit-scrollbar, .no-scroll::-webkit-scrollbar { display: none; }
+    .main-scroll, .no-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+
+    .bottom-nav {
+      flex-shrink: 0; display: grid; grid-template-columns: repeat(4, 1fr);
+      background: rgba(8, 17, 21, 0.98); border-top: 1px solid var(--border-gold);
+      padding: 6px 8px; z-index: 20;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--text-muted); min-height: 44px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 6px 4px; border-radius: 12px; cursor: pointer; font-size: 10px; font-weight: 600; gap: 3px;
+      transition: all 0.15s;
+    }
+    .nav-btn.active { color: var(--gold-light); background: rgba(200, 164, 93, 0.12); }
+
+    .hidden { display: none !important; }
+    .pad { padding: 14px 14px 28px; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+    .card {
+      background: linear-gradient(155deg, rgba(14, 30, 35, 0.92), rgba(8, 18, 22, 0.96));
+      border: 1px solid var(--border-gold); border-radius: 16px; padding: 14px;
+    }
+    .emerald-aura {
+      background: radial-gradient(circle at 50% 45%, rgba(16, 185, 129, 0.16) 0%, rgba(10, 26, 30, 0.94) 68%, rgba(6, 13, 16, 0.98) 100%);
+      border-color: var(--border-emerald);
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.6px;
+    }
+    .dim-pill {
+      padding: 2px 6px; border-radius: 6px; font-size: 9.5px; font-weight: 600;
+      background: rgba(6, 13, 16, 0.8); border: 1px solid rgba(255, 255, 255, 0.12); color: var(--text-muted);
+    }
+
+    .btn {
+      border: none; border-radius: 12px; padding: 9px 14px; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: transform 0.12s, filter 0.15s; min-height: 40px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-gold { background: linear-gradient(90deg, var(--gold), var(--gold-light)); color: #060d10; }
+    .btn-emerald { background: linear-gradient(90deg, #059669, #10b981); color: #04120d; }
+    .btn-amber { background: linear-gradient(90deg, #d97706, #f59e0b); color: #060d10; }
+    .btn-teal { background: linear-gradient(90deg, #0d9488, #5ebec4); color: #04120d; }
+    .btn-ghost { background: var(--bg-surface-2); color: var(--text-sub); border: 1px solid rgba(200, 164, 93, 0.25); }
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 9px; min-height: 34px; }
+
+    .term-pill {
+      display: inline; color: var(--gold-light);
+      border-bottom: 1px dashed rgba(200, 164, 93, 0.75);
+      background: rgba(200, 164, 93, 0.13); padding: 0 4px; border-radius: 4px;
+      cursor: pointer; font-weight: 600;
+    }
+    .term-pill:hover { background: rgba(200, 164, 93, 0.28); }
+
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+      border-radius: 999px; background: linear-gradient(90deg, #1e293b 0%, #10b981 50%, #facc15 100%);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 20px; height: 20px;
+      border-radius: 50%; background: #f8fafc; border: 3px solid var(--gold);
+      box-shadow: 0 0 10px rgba(200, 164, 93, 0.8); cursor: pointer;
+    }
+
+    .canvas-box {
+      border-radius: 16px; overflow: hidden; border: 1px solid var(--border-gold);
+      background: radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.13), #04090b 75%);
+      position: relative; touch-action: none;
+    }
+    .canvas-box canvas { width: 100%; display: block; }
+    .canvas-tag {
+      position: absolute; top: 8px; left: 8px; padding: 4px 9px; border-radius: 999px;
+      background: rgba(6, 13, 16, 0.86); border: 1px solid var(--border-gold);
+      font-size: 10px; font-weight: 700; color: var(--gold-light); pointer-events: none;
+    }
+
+    .overlay {
+      position: absolute; inset: 0; z-index: 35; background: var(--bg-obsidian);
+      display: flex; flex-direction: column;
+    }
+    .modal-backdrop {
+      position: absolute; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.76);
+      display: flex; align-items: flex-end;
+    }
+    .sheet {
+      width: 100%; max-height: 84%; background: var(--bg-surface);
+      border-top: 1.5px solid rgba(200, 164, 93, 0.5); border-radius: 24px 24px 0 0;
+      padding: 16px 18px 24px; overflow-y: auto; animation: slideUp 0.22s ease-out;
+    }
+    @keyframes slideUp { from { transform: translateY(40px); opacity: 0.5; } to { transform: translateY(0); opacity: 1; } }
+
+    .pills-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .pill-btn {
+      flex-shrink: 0; padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: var(--bg-surface); color: var(--text-muted); border: 1px solid rgba(255,255,255,0.1); cursor: pointer;
+    }
+    .pill-btn.active { background: rgba(200, 164, 93, 0.2); color: var(--gold-light); border-color: var(--gold); }
+
+    .search-input {
+      width: 100%; padding: 9px 12px; border-radius: 12px; font-size: 12px;
+      background: var(--bg-surface); border: 1px solid var(--border-gold); color: var(--text-main); outline: none;
+    }
+    .search-input:focus { border-color: var(--gold-light); }
+
+    .progress-bar-bg { width: 100%; height: 6px; border-radius: 999px; background: var(--bg-surface-2); overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--emerald), var(--gold), var(--yellow-bright)); transition: width 0.35s ease; }
+
+    .lesson-card-live {
+      padding: 12px; border-radius: 14px;
+      background: linear-gradient(155deg, #10252b, #0a171b);
+      border: 1px solid rgba(200, 164, 93, 0.45);
+    }
+    .track-title-wrap { min-width: 0; overflow-wrap: break-word; }
+
+    .seg-bar { display: flex; gap: 5px; }
+    .seg { flex: 1; height: 5px; border-radius: 999px; background: var(--bg-surface-2); border: none; cursor: pointer; }
+    .seg.on { background: var(--gold); }
+    .seg.on-t2 { background: #7C93E8; }
+    .seg.on-t3 { background: #A78BFA; }
+    .seg.on-t4 { background: #F59E0B; }
+    .seg.on-t5 { background: #5EBEC4; }
+
+    .quiz-opt {
+      width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; font-size: 11.5px; min-height: 44px;
+      background: rgba(6, 13, 16, 0.85); border: 1px solid rgba(255,255,255,0.12); color: var(--text-sub); cursor: pointer;
+    }
+    .quiz-opt.ok { background: rgba(16, 185, 129, 0.2); border-color: var(--emerald); color: #a7f3d0; }
+    .quiz-opt.bad { background: rgba(239, 68, 68, 0.2); border-color: var(--red); color: #fecaca; }
+
+    details.dim-item {
+      background: var(--bg-surface); border: 1px solid rgba(200, 164, 93, 0.2);
+      border-radius: 12px; overflow: hidden;
+    }
+    details.dim-item summary {
+      list-style: none; padding: 10px 12px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <button id="expandBtn" class="expand-btn">⛶ Expand View</button>
+
+    <div id="phoneFrame" class="phone-frame">
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg viewBox="0 0 36 36" width="22" height="22">
+              <circle cx="18" cy="18" r="11" fill="none" stroke="#ef4444" stroke-width="1.6" />
+              <polygon points="18,5 29.3,11.5 29.3,24.5 18,31 6.7,24.5 6.7,11.5" fill="none" stroke="#facc15" stroke-width="1.4" />
+              <line x1="18" y1="5" x2="18" y2="31" stroke="#38bdf8" stroke-width="1.1" />
+              <line x1="6.7" y1="11.5" x2="29.3" y2="24.5" stroke="#38bdf8" stroke-width="1.1" />
+              <line x1="29.3" y1="11.5" x2="6.7" y2="24.5" stroke="#38bdf8" stroke-width="1.1" />
+              <circle cx="18" cy="18" r="2" fill="#f8fafc" />
+            </svg>
+          </div>
+          <div style="min-width:0;">
+            <h1 class="brand-title">THE CUBIT</h1>
+            <p id="headerSub" class="brand-sub">Tracks 1–5 · 22 Interactive Labs</p>
+          </div>
+        </div>
+        <div class="row" style="gap: 6px; flex-shrink: 0;">
+        <button onclick="openCompanionReader()" class="progress-pill" style="cursor: pointer; border-color: rgba(16,185,129,0.45); color: #6ee7b7;" title="Switch to The Revelatorium Reader (Books I &amp; II)">
+          📖 Reader
+        </button>
+        <div class="progress-pill" onclick="openCubitAppModal()" style="cursor: pointer;" title="Companion Reader Link &amp; Offline Copy">
+          <span class="pulse-dot"></span>
+          <span id="headerProgress">0/22 Lessons</span>
+        </div>
+      </div>
+      </header>
+
+      <main id="mainScroll" class="main-scroll">
+        <section id="tab-learn" class="pad stack">
+          <div id="track1Banner" class="hidden card emerald-aura" style="border-color: var(--emerald);">
+            <div class="badge" style="background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.5);">✦ Track 1 Complete</div>
+            <h2 style="font-family: var(--font-display); font-size: 16px; margin: 8px 0 4px; color: #f8fafc;">Living Cubit Mastered!</h2>
+            <p style="font-size: 12px; color: var(--text-sub); margin: 0; line-height: 1.5;">Completed all 5 interactive lessons of Track 1—from the 18D Great Even Pool to Fractal Cubistics.</p>
+          </div>
+
+          <div id="track2Banner" class="hidden card emerald-aura" style="border-color: #7C93E8;">
+            <div class="badge" style="background: rgba(124,147,232,0.22); color: #a5b4fc; border: 1px solid rgba(124,147,232,0.5);">✦ Track 2 Complete</div>
+            <h2 style="font-family: var(--font-display); font-size: 16px; margin: 8px 0 4px; color: #f8fafc;">18D Cosmic Map Mastered!</h2>
+            <p style="font-size: 12px; color: var(--text-sub); margin: 0; line-height: 1.5;">Completed all 5 interactive lessons of Track 2—from Paradise & the 8D 90° Rotation to Andromeda.</p>
+          </div>
+
+          <div id="track3Banner" class="hidden card emerald-aura" style="border-color: #A78BFA;">
+            <div class="badge" style="background: rgba(167,139,250,0.22); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.5);">✦ Track 3 Complete</div>
+            <h2 style="font-family: var(--font-display); font-size: 16px; margin: 8px 0 4px; color: #f8fafc;">Soul Atoms & Translation Mastered!</h2>
+            <p style="font-size: 12px; color: var(--text-sub); margin: 0; line-height: 1.5;">Completed all 4 interactive lessons of Track 3—from the 199 Ovarian Soul Atoms to the Holy Grail & Translation.</p>
+          </div>
+
+          <div id="track4Banner" class="hidden card emerald-aura" style="border-color: #F59E0B;">
+            <div class="badge" style="background: rgba(245,158,11,0.22); color: #fde68a; border: 1px solid rgba(245,158,11,0.55);">✦ Track 4 Complete</div>
+            <h2 style="font-family: var(--font-display); font-size: 16px; margin: 8px 0 4px; color: #f8fafc;">Radionic Mechanics Mastered!</h2>
+            <p style="font-size: 12px; color: var(--text-sub); margin: 0; line-height: 1.5;">Completed Track 4—Heavenly Host vs. Tin Pots, 180° Anchor Pairs, and Mother/Father 4D Octave Depth.</p>
+          </div>
+
+          <div id="track5Banner" class="hidden card emerald-aura" style="border-color: #5EBEC4;">
+            <div class="badge" style="background: rgba(94,190,196,0.22); color: #99f6e4; border: 1px solid rgba(94,190,196,0.55);">✦ Track 5 Complete</div>
+            <h2 style="font-family: var(--font-display); font-size: 16px; margin: 8px 0 4px; color: #f8fafc;">Radionics Field Guide Mastered!</h2>
+            <p style="font-size: 12px; color: var(--text-sub); margin: 0; line-height: 1.5;">Completed Track 5—Fall Holes, Rainbow Prismatics, Mobile Scouts, Anchor Fence Posts, and Sylphs.</p>
+          </div>
+
+          <div class="card emerald-aura">
+            <span class="badge" style="background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.4);">
+              22 of 22 Lessons Interactive · Tracks 1–5 Live
+            </span>
+            <h2 style="font-family: var(--font-display); font-size: 18px; margin: 8px 0 4px;">The Revelatorium Theory App</h2>
+            <p style="font-size: 12px; color: var(--text-sub); margin: 0; line-height: 1.5;">
+              Explore Books I–III through tactile geometry and atmospheric field labs, grounded directly in the corpus.
+            </p>
+            <div style="margin-top: 12px;">
+              <div class="row-between" style="font-size: 11px; color: var(--text-muted); margin-bottom: 5px;">
+                <span>Curriculum Progress</span>
+                <span id="learnPct" style="color: var(--gold-light); font-weight: 700;">0% (0/22)</span>
+              </div>
+              <div class="progress-bar-bg"><div id="learnBar" class="progress-bar-fill" style="width: 0%;"></div></div>
+            </div>
+          </div>
+
+          <div id="tracksList" class="stack"></div>
+        </section>
+
+        <section id="tab-glossary" class="hidden pad stack">
+          <div class="row">
+            <input id="glossarySearch" class="search-input" type="text" placeholder="Search corpus terms, aliases, or Book III entities..." />
+            <button id="bmFilterBtn" onclick="toggleBmFilter()" class="btn btn-ghost btn-sm" style="flex-shrink:0;">Saved ★</button>
+          </div>
+          <div id="glossaryCats" class="pills-row no-scroll"></div>
+          <div class="row-between" style="font-size: 11px; color: var(--text-muted);">
+            <span id="glossaryCount">Showing terms</span>
+            <span style="color: var(--emerald);">glossary.json</span>
+          </div>
+          <div id="glossaryCards" class="stack-sm"></div>
+        </section>
+
+        <section id="tab-graph" class="hidden" style="height: 100%; display: flex; flex-direction: column;">
+          <div style="padding: 10px 14px 8px; border-bottom: 1px solid var(--border-gold);">
+            <div class="grid-2" style="background: var(--bg-surface); padding: 4px; border-radius: 12px; border: 1px solid var(--border-gold);">
+              <button id="gModeNet" onclick="setGraphMode('network')" class="btn btn-sm" style="background: rgba(200,164,93,0.22); color: var(--gold-light);">Concept Network</button>
+              <button id="gModeRail" onclick="setGraphMode('rail')" class="btn btn-sm" style="background: transparent; color: var(--text-muted);">18D Rail</button>
+            </div>
+          </div>
+
+          <div id="graphNetWrap" style="flex: 1; display: flex; flex-direction: column; position: relative; overflow: hidden;">
+            <div id="graphCatPills" class="pills-row no-scroll" style="padding: 8px 12px;"></div>
+            <div id="graphBox" style="flex: 1; position: relative; touch-action: none; overflow: hidden;">
+              <canvas id="graphCanvas" style="width: 100%; height: 100%; display: block; cursor: grab;"></canvas>
+              <div style="position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 6px;">
+                <button onclick="zoomGraph(1.22)" class="btn btn-ghost btn-sm">+</button>
+                <button onclick="zoomGraph(0.82)" class="btn btn-ghost btn-sm">−</button>
+                <button onclick="resetGraph()" class="btn btn-ghost btn-sm">↺</button>
+              </div>
+              <div id="graphNodePop" class="hidden card" style="position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 12px;">
+                <div class="row-between">
+                  <div>
+                    <div id="gnCat" style="font-size: 9.5px; text-transform: uppercase; color: var(--text-muted); font-weight: 700;"></div>
+                    <div id="gnTitle" style="font-family: var(--font-display); font-size: 14px; font-weight: 700; margin-top: 2px;"></div>
+                  </div>
+                  <button onclick="clearGraphSel()" class="btn btn-ghost btn-sm">✕</button>
+                </div>
+                <p id="gnQuick" style="font-size: 11.5px; color: var(--text-sub); margin: 6px 0 10px; line-height: 1.4;"></p>
+                <div class="row-between">
+                  <span id="gnMeta" style="font-size: 10.5px; color: var(--gold-light);"></span>
+                  <button id="gnOpenBtn" class="btn btn-gold btn-sm">Open Glossary →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="graphRailWrap" class="hidden pad stack" style="flex: 1; overflow-y: auto;">
+            <div class="card emerald-aura" style="font-size: 11.5px; color: var(--text-sub); line-height: 1.5;">
+              <strong style="color: var(--gold-light);">18D Harmonic Octave Ladder:</strong> Tap any dimension from 18D down to 1D to inspect its role, terms, and linked lessons.
+            </div>
+            <div id="railList" class="stack"></div>
+          </div>
+        </section>
+
+        <section id="tab-source" class="hidden pad stack">
+          <div class="card" style="padding: 10px 12px; font-size: 11px; color: var(--text-sub); border-color: var(--border-emerald);">
+            <span style="color: var(--emerald); font-weight: 700;">●</span> Grounded Corpus Excerpts · <strong>Books I, II & III</strong>
+          </div>
+          <div class="grid-3" style="background: var(--bg-surface); padding: 4px; border-radius: 12px; border: 1px solid var(--border-gold);">
+            <button id="srcBook1Btn" onclick="setSourceBook(1)" class="btn btn-sm" style="background: rgba(200,164,93,0.22); color: var(--gold-light);">Book I</button>
+            <button id="srcBook2Btn" onclick="setSourceBook(2)" class="btn btn-sm" style="background: transparent; color: var(--text-muted);">Book II</button>
+            <button id="srcBook3Btn" onclick="setSourceBook(3)" class="btn btn-sm" style="background: transparent; color: var(--text-muted);">Book III</button>
+          </div>
+          <div id="sourcePills" class="pills-row no-scroll"></div>
+          <div id="sourceBody" class="stack"></div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav">
+        <button onclick="switchTab('learn')" data-tab="learn" class="nav-btn active">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Learn
+        </button>
+        <button onclick="switchTab('glossary')" data-tab="glossary" class="nav-btn">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+          Glossary
+        </button>
+        <button onclick="switchTab('graph')" data-tab="graph" class="nav-btn">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><line x1="8.5" y1="7.5" x2="15.5" y2="7.5"/><line x1="7.5" y1="8.5" x2="10.8" y2="15.5"/><line x1="16.5" y1="8.5" x2="13.2" y2="15.5"/></svg>
+          Graph
+        </button>
+        <button onclick="switchTab('source')" data-tab="source" class="nav-btn">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          Source
+        </button>
+      </nav>
+
+      <div id="playerOverlay" class="hidden overlay">
+        <div style="padding: 12px 14px 10px; background: #081216; border-bottom: 1px solid var(--border-gold);">
+          <div class="row-between" style="margin-bottom: 8px;">
+            <div style="min-width: 0;">
+              <div id="pTag" style="font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--gold-light); font-weight: 700;"></div>
+              <div id="pTitle" style="font-family: var(--font-display); font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
+            </div>
+            <div class="row" style="flex-shrink: 0;">
+              <button onclick="jumpPlayerToSource()" class="btn btn-ghost btn-sm" style="color: #34d399; border-color: rgba(16,185,129,0.4);">Source</button>
+              <button onclick="closePlayer()" class="btn btn-ghost btn-sm">✕</button>
+            </div>
+          </div>
+          <div id="pSegments" class="seg-bar"></div>
+        </div>
+
+        <div id="pBody" class="main-scroll pad"></div>
+
+        <div class="row-between" style="padding: 10px 14px; background: #081216; border-top: 1px solid var(--border-gold);">
+          <button id="pPrev" onclick="prevStep()" class="btn btn-ghost btn-sm">← Back</button>
+          <span id="pCounter" style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Step 1 of 4</span>
+          <button id="pNext" onclick="nextStep()" class="btn btn-gold btn-sm">Next →</button>
+        </div>
+      </div>
+
+      <div id="gmModal" class="hidden modal-backdrop" onclick="if(event.target===this) closeGlossary()">
+        <div class="sheet stack">
+          <div style="width: 38px; height: 4px; border-radius: 99px; background: rgba(200,164,93,0.45); margin: 0 auto;"></div>
+          <div class="row-between" style="align-items: flex-start;">
+            <div>
+              <div id="gmCat" style="font-size: 10px; text-transform: uppercase; font-weight: 700; color: var(--text-muted);"></div>
+              <h3 id="gmTerm" style="font-family: var(--font-display); font-size: 18px; margin: 2px 0;"></h3>
+              <div id="gmAlias" style="font-size: 10.5px; color: var(--text-muted);"></div>
+            </div>
+            <div class="row">
+              <button id="gmBmBtn" onclick="toggleActiveBm()" class="btn btn-ghost btn-sm">★</button>
+              <button onclick="closeGlossary()" class="btn btn-ghost btn-sm">✕</button>
+            </div>
+          </div>
+          <div id="gmAnchor" class="badge" style="background: rgba(200,164,93,0.14); color: var(--gold-light); border: 1px solid var(--border-gold); width: fit-content;"></div>
+          <div class="card" style="padding: 11px;">
+            <div style="font-size: 10px; text-transform: uppercase; color: var(--gold); font-weight: 700; margin-bottom: 4px;">Quick Card</div>
+            <p id="gmQuick" style="font-size: 12px; margin: 0; line-height: 1.5;"></p>
+          </div>
+          <div>
+            <div style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 4px;">Corpus Detail</div>
+            <p id="gmDetail" style="font-size: 12px; color: var(--text-sub); margin: 0; line-height: 1.55;"></p>
+          </div>
+          <div class="card" style="padding: 10px;">
+            <div class="row-between" style="font-size: 11px; margin-bottom: 6px;">
+              <span style="color: var(--text-muted);">Trilogy Mentions</span>
+              <span id="gmMentions" style="color: var(--gold-light); font-weight: 700;"></span>
+            </div>
+            <div style="height: 7px; border-radius: 99px; background: #162038; overflow: hidden; display: flex;">
+              <div id="gmB1" style="background: #c8a45d;"></div>
+              <div id="gmB2" style="background: #a78bfa;"></div>
+              <div id="gmB3" style="background: #5ebec4;"></div>
+            </div>
+            <div id="gmCounts" class="row-between" style="font-size: 10px; color: var(--text-muted); margin-top: 5px;"></div>
+          </div>
+          <div style="font-size: 11px; color: var(--text-muted);">Primary Source: <span id="gmSource" style="color: var(--text-sub);"></span></div>
+          <div>
+            <div style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 6px;">Related Concepts</div>
+            <div id="gmRelated" class="row" style="flex-wrap: wrap;"></div>
+          </div>
+          <button onclick="locateInGraph()" class="btn btn-ghost" style="width: 100%; color: var(--gold-light);">Locate in Concept Graph →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORE_KEY = 'the_cubit_v5_state';
+    let state = {
+      completed: [],
+      bookmarks: ['alpha_and_omega', 'cubit', 'starr_of_david', 'radionic_ships', 'heavenly_host', 'anchor_ships', 'mother_father_ships', 'fall_holes', 'sylphs'],
+      lastTab: 'learn',
+      lastOpenedLesson: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY) || localStorage.getItem('the_cubit_v4_state');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            completed: parsed.completed || parsed.completedLessons || state.completed,
+            bookmarks: parsed.bookmarks || parsed.bookmarkedTerms || state.bookmarks,
+            lastTab: parsed.lastTab || parsed.activeTab || state.lastTab
+          };
+          saveState();
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({
+          ...state,
+          completedLessons: state.completed,
+          bookmarkedTerms: state.bookmarks,
+          activeTab: state.lastTab
+        }));
+      } catch (e) {}
+    }
+
+    function completeLesson(id) {
+      if (!state.completed.includes(id)) {
+        state.completed.push(id);
+        saveState();
+        updateProgress();
+        renderTracks();
+      }
+    }
+
+    const CAT_COLORS = {
+      'Creators & Trinity': '#ef4444',
+      'Core Geometry & Cubistics': '#facc15',
+      'Dimensions & Cosmology': '#7c93e8',
+      'Soul Atoms & Consciousness': '#a78bfa',
+      'Astrophysics & Cosmic Cycles': '#f59e0b',
+      'Rebellion & Earth History': '#f87171',
+      'Radionics & Atmospheric Phenomena': '#5ebec4'
+    };
+
+    const GLOSSARY = [
+      { id: 'alpha_and_omega', term: 'Alpha and Omega', aliases: 'Father & Mother', category: 'Creators & Trinity', mentions: 852, books: [412,340,100], anchor: '17D–14D · Red Sphere & Yellow Cube', quick: 'Eternal Co-Equal Creators: Alpha (Father · Intelligence · Red Sphere) and Omega (Mother · Substance · Yellow Cube).', detail: 'Co-existed in the 18D Pool, sparked Light Created at 16D, and anchored the 14D Cube & Sphere.', source: 'Book I, Starrgrams 1–4', related: ['holy_trinity','great_even_pool_of_darkness','cube_and_sphere','light_created'] },
+      { id: 'holy_trinity', term: 'Holy Trinity', aliases: 'Triune Family Principle', category: 'Creators & Trinity', mentions: 253, books: [148,89,16], anchor: '15D · Will, Desire & Action', quick: 'Father (Intelligence/Will), Mother (Substance/Desire), and Only Begotten Son/Daughter (Energy/Action).', detail: 'Formed on two permanent bridges of Light Created at 15D to convert falling frequencies into everlasting Creation.', source: 'Book I, Starrgram 2', related: ['alpha_and_omega','only_begotten','light_created','cubit'] },
+      { id: 'only_begotten', term: 'Only Begotten Son/Daughter', aliases: 'Christ Consciousness', category: 'Creators & Trinity', mentions: 356, books: [165,174,17], anchor: '15D · White Christ Light & Blue Y Factors', quick: 'The begotten third consciousness of the Trinity embodying Energy, Action, and Straight Lines.', detail: 'Bridges Intelligence and Substance through the Starr of David and Y Factors.', source: 'Book I, Starrgram 2', related: ['holy_trinity','starr_of_david','y_factors'] },
+      { id: 'great_even_pool_of_darkness', term: 'Great Even Pool of Darkness', aliases: '18D Pre-Creation Stasis', category: 'Creators & Trinity', mentions: 328, books: [241,79,8], anchor: '18D · Silent Infinite Potential', quick: 'Infinite pre-Creation stillness where Intelligent Breath and Tiny Particles co-existed without touching.', detail: 'Vibrations have no upper limit, but falling to zero means cessation—the existential spark behind Creation.', source: 'Book I, Starrgrams 1 & 2', related: ['intelligent_breath','tiny_particles_of_substance','alpha_and_omega'] },
+      { id: 'intelligent_breath', term: 'Intelligent Breath', aliases: 'Singular Pulsating Wave', category: 'Creators & Trinity', mentions: 85, books: [64,19,2], anchor: '18D–17D · Red Pulse (Alpha)', quick: 'Singular pulsating wave of pure Intelligence and Thought that consolidated into Alpha (Father).', detail: 'Carries the masculine principle of Will.', source: 'Book I, Starrgram 2', related: ['great_even_pool_of_darkness','tiny_particles_of_substance','alpha_and_omega'] },
+      { id: 'tiny_particles_of_substance', term: 'Tiny Particles of Substance', aliases: 'Standing-Wave Particles', category: 'Creators & Trinity', mentions: 160, books: [118,36,6], anchor: '18D–17D · Yellow Particles (Omega)', quick: 'Countless scattered standing-wave particles of pure Substance and Feeling that consolidated into Omega (Mother).', detail: 'Over 100,000 Tiny Particles nest inside every electron’s Cubistic Matrix.', source: 'Book I, Starrgrams 2 & 14', related: ['great_even_pool_of_darkness','unified_field_electron','alpha_and_omega'] },
+      { id: 'light_created', term: 'Light Created', aliases: 'Spark of Recognition', category: 'Creators & Trinity', mentions: 18, books: [14,4,0], anchor: '16D · Permanent Light Bridge', quick: 'Non-degrading spark flashed when Alpha and Omega made direct contact of comparison.', detail: 'Captured permanently so it never falls to zero.', source: 'Book I, Starrgram 2', related: ['alpha_and_omega','holy_trinity'] },
+      { id: 'intelligent_design', term: 'Intelligent Design of Creation', aliases: 'Master Geometric Blueprint', category: 'Core Geometry & Cubistics', mentions: 239, books: [182,48,9], anchor: '18D–1D · Fractal Architecture', quick: 'Self-similar geometric architecture through which Alpha and Omega project Reality across 18 Dimensions.', detail: 'Repeats fractally from Paradise down to every Soul Atom and electron.', source: 'Book I, Preface & Starrgram 1', related: ['cubit','cubistics','eighteen_dimensions'] },
+      { id: 'point_and_center', term: 'Point and Center of Creation', aliases: 'One and Only Center', category: 'Core Geometry & Cubistics', mentions: 51, books: [39,11,1], anchor: '14D · Focal Zero-Point', quick: 'The single focal nexus where 16D Crisscrossing Lines lock onto the 14D Starr of David.', detail: 'Pure equilibrium of Induction & Radiation.', source: 'Book I, Starrgram 3', related: ['crisscrossing_lines','starr_of_david','square_of_consciousness'] },
+      { id: 'cube_and_sphere', term: 'Cube and Sphere', aliases: 'First Living Atom (14D)', category: 'Core Geometry & Cubistics', mentions: 284, books: [210,62,12], anchor: '14D · Yellow Cube + Red Sphere', quick: 'Static 14D master union: Mother’s Yellow Cube holding Father’s Red Sphere locked by Blue Y Factors.', detail: 'Tilts corner-to-corner into the 13D Living Cubit.', source: 'Book I, Starrgram 4', related: ['cubit','alpha_and_omega','y_factors'] },
+      { id: 'cubit', term: 'Cubit', aliases: 'Living Cubit ("A Whatisit")', category: 'Core Geometry & Cubistics', mentions: 480, books: [342,112,26], anchor: '13D · Isometric Hexagon Projection', quick: 'Not a "howlongisit" measure, but a "whatisit": the 14D Cube tilted corner-to-corner into a 6-sided hexagon.', detail: 'Unites Hexagon (Substance), Red Circle (Intelligence), Blue Y Factors (Staffs), White Starr (Christ), and 3 Rods.', source: 'Book I, Starrgrams 4 & 5', related: ['cube_and_sphere','cubistics','y_factors','starr_of_david','staff','rod'] },
+      { id: 'cubistics', term: 'Cubistics', aliases: 'Fractal Cubit Science', category: 'Core Geometry & Cubistics', mentions: 96, books: [78,16,2], anchor: '13D–1D · Recursive Nesting', quick: 'Sacred-geometric science of expanding, rotating 90°, and permuting Cubits across macrocosm and microcosm.', detail: 'Generates the 1, 7, 19, 37, 61, 91, 127… series.', source: 'Book I, Starrgrams 6 & 14', related: ['cubit','cubistic_matrix','seven_permutations'] },
+      { id: 'cubistic_matrix', term: 'Cubistic Matrix', aliases: '7-Cubit Flower Lattice', category: 'Core Geometry & Cubistics', mentions: 155, books: [112,34,9], anchor: '13D–7D · Rod-Guided 7-Cubit Grid', quick: 'Rod-guided 7-Cubit flower lattice where Staffs & Starrs connect continuously while Rods keep domains distinct.', detail: 'Avoids the honeycomb trap that would block Staff radiation.', source: 'Book I, Starrgram 6', related: ['cubit','cubistics','seven_permutations'] },
+      { id: 'starr_of_david', term: 'Starr of David', aliases: 'Inner Christ Light', category: 'Core Geometry & Cubistics', mentions: 514, books: [298,176,40], anchor: '14D–3D · White 6-Pointed Star', quick: 'Formed from two interlocking Hearts: downward Upper Triangle (+ Son) and upward Lower Triangle (− Daughter).', detail: 'Locks the Red Circle at its 6 arm intersections and connects Pituitary (+) and Pineal (−) in the human body.', source: 'Book I, Starrgram 3; Book II, Starrgram 6', related: ['square_of_consciousness','pituitary_pineal','cubit'] },
+      { id: 'square_of_consciousness', term: 'Square of Consciousness', aliases: 'Mind · Responsibility Gauge', category: 'Core Geometry & Cubistics', mentions: 54, books: [39,15,0], anchor: '14D–3D · 4-Corner Center Axis', quick: 'Four-corner Square ("Mind") inside the Starr’s center hexagon: constant Father–Mother axis × variable Son–Daughter Responsibility.', detail: 'Throttles EM field reach and Akasic moiré overtones via Free Will.', source: 'Book I, Starrgram 3', related: ['starr_of_david','akasic_records','reality'] },
+      { id: 'y_factors', term: 'Y Factors (Upper & Lower)', aliases: 'Upright Son & Inverted Daughter', category: 'Core Geometry & Cubistics', mentions: 203, books: [164,34,5], anchor: '13D · Blue Front & Back Cube Edges', quick: 'Upright Blue Y (Son, front edges) and Inverted Y (Daughter, rear edges) joining into 3 continuous Staffs.', detail: 'Part of the X, Y, and Z Energy Factors inside every Cubit.', source: 'Book I, Starrgrams 4 & 5', related: ['cubit','staff','x_y_z_factors'] },
+      { id: 'staff', term: 'Staff (Staff Lines)', aliases: 'Vertical Polarity Pipeline', category: 'Core Geometry & Cubistics', mentions: 79, books: [56,21,2], anchor: '16D–3D · Continuous Corner-to-Corner', quick: 'Continuous corner-to-corner Substance pipelines descending from 16D; head-to-toe vertical axis in the human body.', detail: 'Inducts through crown down to Earth’s core for cleansing, then ascends back up to crown.', source: 'Book I, Starrgram 5; Book II, Starrgram 6', related: ['rod','cross_of_power','y_factors'] },
+      { id: 'rod', term: 'Rod (Rod Radials)', aliases: 'Horizontal Individuality Axis', category: 'Core Geometry & Cubistics', mentions: 33, books: [24,9,0], anchor: '13D–3D · Midpoint-to-Face Radials', quick: 'Perpendicular midpoint-to-face radials starting fresh at each Cubit center; fore-and-aft midriff axis in the body.', detail: 'Mediates 4D auric gravity pull and preserves individual/domain uniqueness.', source: 'Book I, Starrgrams 5 & 6; Book II, Starrgram 6', related: ['staff','cross_of_power','cubistic_matrix'] },
+      { id: 'cross_of_power', term: 'Cross of Power', aliases: '4-Cone Celtic Cross Vortex', category: 'Core Geometry & Cubistics', mentions: 23, books: [16,7,0], anchor: '5D–3D · Millisecond Midriff Expansion', quick: 'Four open cone-shaped vortices (up, down, forward, back) formed when Staff & Rod snap into full alignment.', detail: 'Prepares the physical and 4D astral bodies for Transfiguration.', source: 'Book I, Starrgram 5; Book II, Starrgram 6', related: ['staff','rod','transfiguration'] },
+      { id: 'x_y_z_factors', term: 'X, Y, and Z Energy Factors', aliases: 'X/Y/Z Comforters & Arcs', category: 'Core Geometry & Cubistics', mentions: 31, books: [22,9,0], anchor: '13D–5D · Cubit Internal Axes', quick: 'X-Factor (Circle/Male), Y-Factors (Staffs/Female), and Z-Factors (Starr of David/5D & 7D Christ action).', detail: 'Form Arcs in Consciousness through mutual agreement.', source: 'Book I, Starrgram 5; Book II, Starrgram 6', related: ['y_factors','starr_of_david','cubit'] },
+      { id: 'crisscrossing_lines', term: 'Crisscrossing Lines (16D)', aliases: '60° Negative Substance Lines', category: 'Core Geometry & Cubistics', mentions: 44, books: [36,8,0], anchor: '16D → 14D · Three 60° Lines', quick: 'Three 60° negative Substance lines descending from the 16D Pillar to lock the 14D Point & Center.', detail: 'Expand into six parallel lines across the 7-Cubit Matrix.', source: 'Book I, Starrgrams 3 & 6', related: ['point_and_center','staff'] },
+      { id: 'seven_permutations', term: 'Seven Permutations (7 Days)', aliases: 'Thick vs. Thin Attribution', category: 'Core Geometry & Cubistics', mentions: 41, books: [32,9,0], anchor: '7D–1D · Fig. 55 Clock Matrix', quick: 'Seven combinations of Thick (Full) and Thin (Diminished) I, E, and S lines: Intelligence, Energy, Substance, Expansion, Perfection, Creation, Completion.', detail: 'Blueprints the 7 Super Universes, 7 Outer Dimensions, and 7 Dimensions of Consciousness.', source: 'Book I, Starrgram 6', related: ['cubistic_matrix','cubistics','outer_creation'] },
+      { id: 'unified_field_electron', term: 'Unified Field & Electron Matrix', aliases: '100,000+ Tiny Particles', category: 'Core Geometry & Cubistics', mentions: 48, books: [39,9,0], anchor: 'Microcosm · Unique Frequency', quick: 'Every electron is a nested Cubistic Matrix of 100,000+ Tiny Particles—guaranteeing no two frequencies are ever identical.', detail: 'Explains why snow crystals and living forms respond directly to consciousness.', source: 'Book I, Starrgram 14', related: ['cubistics','tiny_particles_of_substance','cubit'] },
+      { id: 'reality', term: 'Reality', aliases: 'Un-Distorted Truth', category: 'Dimensions & Cosmology', mentions: 329, books: [152,161,16], anchor: '18D–5D · Light Created Truth', quick: 'Creation as it truly exists in Light Created, contrasted with Mentallized Illusion.', detail: 'Experienced by aligning Thought, Feeling, and Action in the Ever-Present-Now.', source: 'Book I & Book II', related: ['mentallized_illusion','square_of_consciousness'] },
+      { id: 'eighteen_dimensions', term: 'Eighteen Dimensions', aliases: '18D Harmonic Octave', category: 'Dimensions & Cosmology', mentions: 266, books: [189,64,13], anchor: '18D–1D · Cosmic Ladder', quick: '18D–15D Creators, 14D Interface, 13D–9D Inner Creation, 8D Void, 7D–5D Outer Creation, 4D–1D Galactic Underworld.', detail: 'Steps frequency down smoothly without falling to zero.', source: 'Book I, Starrgrams 7–13', related: ['inner_creation','eighth_dimension','outer_creation'] },
+      { id: 'inner_creation', term: 'Inner Creation', aliases: 'Paradise & Havona', category: 'Dimensions & Cosmology', mentions: 251, books: [178,68,5], anchor: '13D–9D · Eternal Archetypes', quick: 'Perfected eternal realms (13D Understanding through 9D Harmony) surrounding the Island of Paradise.', detail: 'Projected across the 8D Void into Outer Creation.', source: 'Book I, Starrgrams 7 & 8', related: ['eighteen_dimensions','eighth_dimension'] },
+      { id: 'eighth_dimension', term: 'Eighth Dimension (Void)', aliases: '90° Transmutation Portal', category: 'Dimensions & Cosmology', mentions: 73, books: [54,17,2], anchor: '8D · Balance & Nirvana', quick: 'Transitional Void rotating Inner Creation 90° to project the 7 Outer Dimensions.', detail: 'Buffer lens between eternity and evolutionary time-space.', source: 'Book I, Starrgram 8', related: ['inner_creation','outer_creation'] },
+      { id: 'outer_creation', term: 'Outer Creation', aliases: '7 Super Universes (900T LY)', category: 'Dimensions & Cosmology', mentions: 632, books: [315,254,63], anchor: '7D–5D · Evolutionary Realms', quick: '900-trillion-light-year evolutionary cosmos structured as a 7-petal Cubistic Matrix.', detail: 'Home to the 7 Super Universes and evolutionary Soul Atoms.', source: 'Book I, Starrgrams 6 & 9–12', related: ['seventh_dimension','sixth_dimension','fifth_dimension','seven_permutations'] },
+      { id: 'seventh_dimension', term: 'Seventh Dimension (Completion)', aliases: 'Day of Rest · Full I/E/S', category: 'Dimensions & Cosmology', mentions: 112, books: [76,34,2], anchor: '7D · Center of 7-Cubit Matrix', quick: 'Completion permutation (Full Intelligence, Energy & Substance) housing the Master Architectural Spheres.', detail: 'Inducts 7D Manna through the awakened Holy Grail center.', source: 'Book I, Starrgrams 6 & 9', related: ['seven_permutations','outer_creation','pituitary_pineal'] },
+      { id: 'sixth_dimension', term: 'Sixth Dimension (Creation)', aliases: 'Full I · Full E · Dim S', category: 'Dimensions & Cosmology', mentions: 94, books: [58,34,2], anchor: '6D · Creative Ideation', quick: 'Plane of creative ideation (Intelligence + Energy full, Substance diminished).', detail: 'Bridges 7D Completion and 5D Morontia.', source: 'Book I, Starrgrams 6 & 9', related: ['seven_permutations','fifth_dimension'] },
+      { id: 'fifth_dimension', term: 'Fifth Dimension (Morontia)', aliases: 'Perfection · Garden of Eden', category: 'Dimensions & Cosmology', mentions: 558, books: [194,286,78], anchor: '5D · Full I · Full S · Dim E', quick: 'Morontial realm of Perfection, the true Garden of Eden, and home of the Heavenly Host.', detail: 'Destination of Transfiguration and Translation.', source: 'Book I, Starrgram 9; Book II, Starrgram 11', related: ['transfiguration','radionic_ships','fourth_dimension'] },
+      { id: 'fourth_dimension', term: 'Fourth Dimension (49 Astral Levels)', aliases: 'Expansion · 7×7 Astral Bands', category: 'Dimensions & Cosmology', mentions: 399, books: [142,188,69], anchor: '4D · Full S · Full E · Dim I', quick: 'Expansive realm of 49 Astral Levels (7 octaves of 7); the 4th octave bridges lower and higher astral planes.', detail: 'Operational zone for Radionic Ship fields and Armageddon cleanup.', source: 'Book I, Starrgram 10; Book III, Starrgram 16', related: ['nplus_static','transfiguration','fifth_dimension','radionic_ships'] },
+      { id: 'galactic_underworld', term: 'Galactic Underworld', aliases: '3D–1D Sub-Physical Substrate', category: 'Dimensions & Cosmology', mentions: 58, books: [41,15,2], anchor: '3D–1D · Spin, Inertia & Gravity', quick: 'Sub-physical energetic substrate governing galactic spin, inertia, and gravitational cohesion.', detail: 'Anchors physical star systems above absolute zero.', source: 'Book I, Starrgram 11', related: ['outer_creation','eighteen_dimensions'] },
+      { id: 'matter_substance', term: 'Matter Substance', aliases: '3D Spinning Clumps', category: 'Dimensions & Cosmology', mentions: 194, books: [132,54,8], anchor: '3D–1D · Gyroscopic Inertia', quick: 'Raw Tiny Particles precipitated from 18D into 3D that snap into gyroscopic spin, creating inertia and toroidal magnetism.', detail: 'Contrasts with inertia-free planar 5D Morontia substance.', source: 'Book I, Starrgram 9', related: ['galactic_underworld','tiny_particles_of_substance','fifth_dimension'] },
+      { id: 'local_universe', term: 'Local Universe', aliases: '1,000-Galaxy Domain', category: 'Dimensions & Cosmology', mentions: 285, books: [156,112,17], anchor: '7D–5D · Emerald Field Domain', quick: 'A 1,000-galaxy evolutionary domain (Christ Michael of Nebadon) nested inside one of the 7 Super Universes.', detail: 'Carries the Cosmic Overplus additive.', source: 'Book I, Starrgrams 4, 8 & 11', related: ['outer_creation','new_creation_andromeda'] },
+      { id: 'new_creation_andromeda', term: 'Eighth Super Universe (Andromeda)', aliases: 'New Anti-Matter Creation', category: 'Dimensions & Cosmology', mentions: 142, books: [98,42,2], anchor: 'Andromeda · Inter-Atomic Space', quick: 'The first of 7 new Female Anti-Matter Super Universes built bottom-up by Ascendancy inside Andromeda.', detail: 'Flips the upright Y Factor 180° to the inverted Daughter Y.', source: 'Book I, Starrgrams 11 & 12', related: ['outer_creation','protostarr','descendancy_ascendancy'] },
+      { id: 'protostarr', term: 'Protostarr & Orion Quasar', aliases: 'Womb of Orion Bridge', category: 'Astrophysics & Cosmic Cycles', mentions: 46, books: [34,12,0], anchor: 'Orion · 250,000-Year Ignition', quick: 'Earth’s future harmonized state teleported into the Womb of Orion, later igniting as a Quasar piping Energy to Andromeda.', detail: 'Anchors the 2nd new Anti-Matter Super Universe.', source: 'Book I, Starrgrams 11 & 12', related: ['new_creation_andromeda','cosmic_overplus'] },
+      { id: 'master_spirits', term: 'Seven Master Spirits', aliases: 'Paradise Twin Pairs', category: 'Creators & Trinity', mentions: 67, books: [48,19,0], anchor: '13D Paradise · 7 Super Universes', quick: 'Seven Male/Female twin-pair spirits in Paradise who link directly to the 14D Cube & Sphere.', detail: 'Uphold the 7 Super Universe petals.', source: 'Book I, Starrgram 7', related: ['inner_creation','outer_creation','cube_and_sphere'] },
+      { id: 'descendancy_ascendancy', term: 'Descendancy vs. Ascendancy', aliases: 'Top-Down vs. Bottom-Up', category: 'Dimensions & Cosmology', mentions: 54, books: [39,15,0], anchor: '7 Matter vs. 7 Anti-Matter SUs', quick: 'Current 7 Super Universes were built top-down by Descendancy; the new 7 Anti-Matter Super Universes are built bottom-up by Ascendancy.', detail: 'Ascendancy progresses upward via continuous refinement.', source: 'Book I, Starrgram 11', related: ['new_creation_andromeda','outer_creation'] },
+      { id: 'time_lines', term: 'Time Lines vs. Ever-Present-Now', aliases: '3D Sequential Illusion', category: 'Astrophysics & Cosmic Cycles', mentions: 112, books: [74,38,0], anchor: '7D Panoramic · 5D Block · 3D Frame', quick: 'Linear time is a mental by-product of 3D inertia; 5D views whole Dispensations as blocks and 7D views entire time lines at once.', detail: 'Beta Time Line shifts explain collective Mandela-Effect discrepancies.', source: 'Book I, Starrgram 10', related: ['incarnation','akasic_records','fifth_dimension'] },
+      { id: 'cosmic_overplus', term: 'Cosmic Overplus', aliases: 'Earth’s Unique X-Factor', category: 'Rebellion & Earth History', mentions: 79, books: [29,50,0], anchor: 'Earth → Orion → Andromeda', quick: 'Extraordinary experiential X-Factor unique to Christ Michael’s Local Universe, seeding the 8th Super Universe.', detail: 'Piped through Earth’s direct link from the 15D Holy Trinity.', source: 'Book I, Starrgrams 11 & 12; Book II, Starrgram 15', related: ['new_creation_andromeda','protostarr'] },
+      { id: 'soul_atom', term: 'Soul Atom', aliases: 'Individualized Living Cubit', category: 'Soul Atoms & Consciousness', mentions: 820, books: [248,524,48], anchor: '16D–5D · Seated at Pituitary', quick: 'Immortal individualized spark of Alpha & Omega with 199 Ovarian Atoms; sits upon the throne at the Pituitary.', detail: 'Journeys through Outer Creation in complementary Soul Mate pairs.', source: 'Book II, Starrgrams 1–6', related: ['ovarian_soul_atom','pituitary_pineal','cubit'] },
+      { id: 'ovarian_soul_atom', term: 'Ovarian Soul Atom', aliases: '199-Atom Cluster', category: 'Soul Atoms & Consciousness', mentions: 90, books: [22,68,0], anchor: '13D–5D · Multi-Dimensional Cluster', quick: '199 companion ovarian atoms nested within a primary Soul Atom for multi-dimensional expression.', detail: 'Maintains harmonic resonance across lifetimes.', source: 'Book II, Starrgram 2', related: ['soul_atom'] },
+      { id: 'akasic_records', term: 'Akasic Records', aliases: 'Virtual Moiré Overtones', category: 'Soul Atoms & Consciousness', mentions: 47, books: [29,18,0], anchor: '14D–4D · Interference Harmonics', quick: 'Living virtual moiré interference overtones generated by the Starr of David and Square of Consciousness.', detail: 'Automatically record every thought, feeling, and action in frequency.', source: 'Book I, Starrgram 3', related: ['square_of_consciousness','starr_of_david'] },
+      { id: 'golden_cord', term: 'Golden Cord', aliases: 'Silver/Golden Life Anchor', category: 'Soul Atoms & Consciousness', mentions: 36, books: [9,27,0], anchor: '5D–3D · Soul-to-Body Tether', quick: 'Luminous frequency tether linking the Soul Atom to its physical and astral vehicles.', detail: 'Strengthened through open vertical Staff flow.', source: 'Book II, Starrgrams 3 & 6', related: ['soul_atom','staff'] },
+      { id: 'soul_mate_pairs', term: 'Soul Mate Pairs', aliases: 'Complementary Atom/Atum', category: 'Soul Atoms & Consciousness', mentions: 124, books: [28,96,0], anchor: '8D → 5D · Androgynous Split', quick: 'Complementary Male (Atom) and Female (Atum) Soul Atoms paired across Outer Creation after crossing the 8D Void.', detail: 'Mirror the unified Male/Female structure of Inner Creation.', source: 'Book I, Starrgram 7; Book II, Starrgram 3', related: ['soul_atom','eighth_dimension'] },
+      { id: 'incarnation', term: 'Incarnation', aliases: '3D/4D Embodiment', category: 'Soul Atoms & Consciousness', mentions: 215, books: [42,168,5], anchor: '5D → 3D · Temporary Focus', quick: 'Projection of a Soul Atom’s focus into 3D/4D vehicles to gain experiential wisdom.', detail: 'Creates the subjective perception of linear time lines.', source: 'Book I, Starrgram 10; Book II, Starrgram 3', related: ['soul_atom','time_lines','golden_cord'] },
+      { id: 'inner_outer_matrix', term: 'Inner & Outer Matrix', aliases: '90° Personal Mirror', category: 'Core Geometry & Cubistics', mentions: 49, books: [35,14,0], anchor: '13D ↔ 7D · Pituitary Spark', quick: 'Your Creator-aligned Inner Matrix nested inside your 90°-rotated Outer Matrix around the Pituitary Soul Atom spark.', detail: 'Bridges Inner Creation intuition with Outer Creation action.', source: 'Book I, Starrgram 7', related: ['eighth_dimension','pituitary_pineal','cubistic_matrix'] },
+      { id: 'adopted_fruit', term: 'Adopted Fruit', aliases: 'Outer Vehicle Release', category: 'Soul Atoms & Consciousness', mentions: 38, books: [14,24,0], anchor: 'Matter SUs · Outer Body Discard', quick: 'In the current Matter Super Universes, outer physical vehicles are discarded as "adopted fruit" rather than resurrected forever.', detail: 'Contrasts with continuous bodily resurrection in the new Anti-Matter Super Universes.', source: 'Book I, Starrgram 11; Book II, Starrgram 5', related: ['descendancy_ascendancy','new_creation_andromeda'] },
+      { id: 'cosmic_egg', term: 'Cosmic Egg & Mini Starrgate', aliases: 'Incarnation Entry Portal', category: 'Soul Atoms & Consciousness', mentions: 39, books: [8,31,0], anchor: '5D → 3D · Pituitary Entry', quick: 'Luminous frequency envelope through which an Ovarian Soul Atom enters a physical body via a Mini Starrgate.', detail: 'Anchors the diamond-white Soul Atom spark inside the Pituitary gland.', source: 'Book II, Starrgram 3', related: ['incarnation','soul_atom','pituitary_pineal'] },
+      { id: 'mentallized_illusion', term: 'Mentallized Illusion', aliases: 'The Veil', category: 'Soul Atoms & Consciousness', mentions: 118, books: [29,84,5], anchor: '4D–3D · Distorted Beliefs', quick: 'Self-generated mental static and false beliefs veiling a Soul Atom from 5D Reality.', detail: 'Dissolved through honest self-responsibility and heart alignment.', source: 'Book II, Starrgrams 9 & 10', related: ['nplus_static','reality'] },
+      { id: 'nplus_static', term: 'NPlus Static', aliases: 'Astral Interference', category: 'Soul Atoms & Consciousness', mentions: 141, books: [31,98,12], anchor: '4D–3D · Negative Astral Residue', quick: 'Discordant emotional/mental static saturating lower 4D levels; drained into Earth’s core via vertical Staff flow.', detail: 'Cleared individually by harmonious Rod/Staff flow and planetarily by Radionic Ships.', source: 'Book II, Starrgrams 6 & 9; Book III', related: ['staff','rod','mentallized_illusion','radionic_ships'] },
+      { id: 'veil', term: 'The Veil', aliases: '4D/3D Frequency Curtain', category: 'Soul Atoms & Consciousness', mentions: 88, books: [19,65,4], anchor: '4D–3D · Perceptual Filter', quick: 'Frequency barrier of Mentallized Illusion and NPlus Static separating 3D waking awareness from 5D Reality.', detail: 'Thins as consciousness harmonizes its Rod and Staff.', source: 'Book II, Starrgrams 9 & 10', related: ['mentallized_illusion','nplus_static'] },
+      { id: 'number_of_the_beast', term: 'The Beast / 6-6-6', aliases: 'Carbon-12 Animal Id', category: 'Soul Atoms & Consciousness', mentions: 54, books: [11,43,0], anchor: '3D · 6p/6n/6e & 3 Lower Cubits', quick: 'Carbon-12 paired with 3 Lower-Triangle cubits tying awareness to 2-strand DNA and animal survival Id until transmuted.', detail: 'Transmuted into Crystalline Carbon-7.', source: 'Book II, Starrgrams 7 & 10', related: ['mentallized_illusion','nplus_static'] },
+      { id: 'auric_frequencies', term: 'Ten Auric Frequencies', aliases: 'White/Blue → Grey/Black Spectrum', category: 'Soul Atoms & Consciousness', mentions: 44, books: [7,37,0], anchor: '4D–3D · Auric Readout', quick: 'Ten-band consciousness spectrum from pure White/Blue Creator alignment down to Grey/Black NPlus Static.', detail: 'Directly reflects Rod/Staff harmony and Logic/Feeling balance.', source: 'Book II, Starrgram 10', related: ['nplus_static','rod'] },
+      { id: 'fountain_of_youth', term: 'Fountain of Youth & Holy Grail', aliases: '5D/7D Manna Cup', category: 'Soul Atoms & Consciousness', mentions: 42, books: [10,32,0], anchor: 'Cranial Center · Pituitary–Pineal', quick: 'Cup-shaped radiant center formed between the Pituitary and Pineal glands to induct rejuvenating 5D/7D Manna.', detail: 'Ignites when the Lower Triangle becomes a harmonious custodian.', source: 'Book II, Starrgrams 6 & 21', related: ['pituitary_pineal','transfiguration','seventh_dimension'] },
+      { id: 'pituitary_pineal', term: 'Pituitary & Pineal Glands', aliases: 'Upper (+) & Lower (−) Thrones', category: 'Soul Atoms & Consciousness', mentions: 64, books: [14,50,0], anchor: 'Head · Starr of David Anchors', quick: 'Pituitary (+ Upper Triangle, Soul Atom throne, Heaven) & Pineal (− Lower Triangle, Third Eye, Earth).', detail: 'Their balanced union ignites the Holy Grail cup between them.', source: 'Book II, Starrgram 6', related: ['fountain_of_youth','starr_of_david','soul_atom'] },
+      { id: 'transfiguration', term: 'Transfiguration', aliases: '33rd-Level Body Merge', category: 'Soul Atoms & Consciousness', mentions: 52, books: [15,37,0], anchor: '4D(33rd) → 5D · Living Ascension', quick: 'Merging of the 3D physical body and non-aging 4D astral body at the 33rd level via the Cross of Power.', detail: 'Culminates in conscious Translation into 5D Morontial life.', source: 'Book II, Starrgrams 6 & 21', related: ['cross_of_power','fountain_of_youth','fifth_dimension'] },
+      { id: 'translation', term: 'Translation', aliases: 'Conscious 5D Ascension', category: 'Soul Atoms & Consciousness', mentions: 63, books: [18,45,0], anchor: '4D(33rd) → 5D Morontia', quick: 'Conscious transition from 3D/4D physicality into 5D Morontial life without experiencing physical death.', detail: 'Follows Transfiguration via the Cross of Power.', source: 'Book II, Starrgram 21', related: ['transfiguration','fifth_dimension'] },
+      { id: 'one_law', term: 'The One Law', aliases: 'Law of Love & Harmony', category: 'Soul Atoms & Consciousness', mentions: 92, books: [31,61,0], anchor: '18D–1D · Universal Equilibrium', quick: 'Do unto others in Love and Harmony; the single underlying equilibrium governing all 18 Dimensions.', detail: 'Upheld naturally in 5D Morontia and above.', source: 'Book I & Book II', related: ['free_will','reality'] },
+      { id: 'melchizedek_communication', term: 'Melchizedek Communication', aliases: 'Direct Soul Atom Induction', category: 'Soul Atoms & Consciousness', mentions: 62, books: [10,52,0], anchor: '7D–5D · Jigsaw Thought Induction', quick: 'Direct Soul Atom induction of pure jigsaw thoughts reassembled within, contrasted with outer-ego channeling.', detail: 'Requires quieted outer intellect and open Holy Grail resonance.', source: 'Book II, Starrgram 9', related: ['fountain_of_youth','translation','soul_atom'] },
+      { id: 'free_will', term: 'Free Will', aliases: 'Responsibility Choice', category: 'Soul Atoms & Consciousness', mentions: 176, books: [64,108,4], anchor: '14D–3D · Square of Consciousness', quick: 'Sovereign capacity of every Soul Atom to choose Responsibility and direct its Square of Consciousness.', detail: 'Never violated by the Creators or Heavenly Host.', source: 'Book I, Starrgram 3; Book II', related: ['square_of_consciousness','one_law'] },
+      { id: 'armageddon', term: 'Armageddon', aliases: 'Inter-Dimensional Static Cleanup', category: 'Rebellion & Earth History', mentions: 71, books: [11,34,26], anchor: '4D 25th-Level Knot Clearing', quick: 'Not military war, but the truth-over-illusion inter-dimensional cleanup of remnant rebellion static across Christ Michael’s Local Universe.', detail: 'Assisted from above by the Heavenly Host outside Pluto and on the ground by the Army of Christ.', source: 'Book II, Starrgram 18; Book III, Starrgram 1', related: ['heavenly_host','radionic_ships','alien_contamination'] },
+      { id: 'radionic_ships', term: 'Radionnic Ships of Light', aliases: 'Radionic Ships · Radionnic Clouds', category: 'Radionics & Atmospheric Phenomena', mentions: 708, books: [35,30,643], anchor: '5D–4D · Polarity-Paired Magnetic Reflections', quick: 'Universal higher-dimensional transport craft operating in positive/negative magnetic pairs whose 4D fields ionize 3D water vapor into structured clouds.', detail: 'Higher 4D octaves show long radial cloud lines with no visible craft; lower 4D octaves produce denser self-precipitated condensates.', source: 'Book III, Starrgrams 1–8 & 16–18', related: ['heavenly_host','anchor_ships','mother_father_ships','mobile_scout_ships','condensates'] },
+      { id: 'heavenly_host', term: 'The Heavenly Host', aliases: '5D Fleet Outside Pluto', category: 'Radionics & Atmospheric Phenomena', mentions: 79, books: [8,18,53], anchor: 'Upper 5D · Orbit Beyond Pluto', quick: 'Vast volunteer fleet of millions of 5D Radionnic Ships under Christ Michael of Nebadon stationed outside Pluto’s orbit.', detail: 'Operates in 4D, projects only virtual visibility into 3D, and never lands or keeps bases—contrasted with quarantined "tin pots".', source: 'Book III, Starrgrams 1 & 18', related: ['radionic_ships','alien_contamination','pleiadian_fleet','armageddon'] },
+      { id: 'alien_contamination', term: 'Alien Contamination ("Tin Pots")', aliases: 'Quarantined Local Craft', category: 'Radionics & Atmospheric Phenomena', mentions: 64, books: [13,11,40], anchor: 'Lower 5D/3D · Van Allen Embargo', quick: 'Roughly 1,000 corrupted lower-5D craft from this Local Universe quarantined inside Earth’s Van Allen radiation belt embargo.', detail: 'Can substantiate in 3D as grey metallic disks; distinct from the outer-Pluto Heavenly Host.', source: 'Book III, Starrgrams 1 & 18', related: ['heavenly_host','pleiadian_fleet','armageddon'] },
+      { id: 'anchor_ships', term: 'Anchor Scout Ships (Neg & Pos Poles)', aliases: 'Anchor Ships · Fence Posts', category: 'Radionics & Atmospheric Phenomena', mentions: 507, books: [1,1,505], anchor: 'Top 4D · 180° Paired Apexes (10°–15°)', quick: 'Paired tugboat-like craft locked 180° opposite at the top of 4D to generate wide overhead bar-magnet canopies.', detail: 'Converge 10°–15° above horizon. Negative poles show dense cotton wads + center flume; Positive poles show empty blue/white Vs. Before field setup, can appear as fence posts on skateboard feet.', source: 'Book III, Starrgrams 2, 3, 4 & 17', related: ['radionic_ships','mother_father_ships','mobile_scout_ships'] },
+      { id: 'mother_father_ships', term: 'Mother Ships & Father Ships', aliases: 'Horizontal Saucer / Cigar / Pipe Craft', category: 'Radionics & Atmospheric Phenomena', mentions: 834, books: [1,2,831], anchor: 'Any 4D Level · Horizontal Across Sky', quick: 'Paired saucer-, cigar-, or multi-mile tube vessels: Negative Mother Ships (tubes/tendrils; deploy all other craft) and Positive Father Ships (decimated centers with frills/eyelashes).', detail: 'Stretch horizontally with no horizon apex and can align parallel or at 90° ("T-bone").', source: 'Book III, Starrgrams 5, 6, 7 & 8', related: ['radionic_ships','anchor_ships','fall_holes','condensates'] },
+      { id: 'mobile_scout_ships', term: 'Mobile Scout Ships', aliases: 'Silver M&Ms & Dark Blobs', category: 'Radionics & Atmospheric Phenomena', mentions: 292, books: [0,0,292], anchor: '4th Octave of 4D · Virtual 3D Sightings', quick: 'The most numerous small Radionnic craft; produce minimal radials and maneuver inside Anchor umbrellas.', detail: 'Virtual 3D visibility renders Positive poles as molybdenum-silver saucers/pills ("silver M&Ms") and Negative poles as dark blobs.', source: 'Book III, Starrgrams 1, 2, 16 & 17', related: ['radionic_ships','anchor_ships','condensates'] },
+      { id: 'condensates', term: 'Ionization vs. Condensation (Condensates)', aliases: '4D Depth-to-Density Rule', category: 'Radionics & Atmospheric Phenomena', mentions: 332, books: [1,3,328], anchor: 'Upper 4D Radials → Lower 4D Condensates', quick: 'Core 4D rule: higher in 4D yields long radials with no condensation; lower in 4D yields shorter radials and dense self-precipitated ship-shaped condensations.', detail: 'Even when solid-looking in 3D, condensates remain non-physical ("a baseball would go right through it").', source: 'Book III, Starrgrams 5, 6 & 16', related: ['radionic_ships','fourth_dimension','mother_father_ships'] },
+      { id: 'fall_holes', term: 'Radionic Fall Holes', aliases: 'Punched Cloud Openings', category: 'Radionics & Atmospheric Phenomena', mentions: 111, books: [0,0,111], anchor: 'Lower 4D · Hull-Shaped Cloud Opening', quick: 'Circular or elongated openings punched through lower cloud decks by the magnetic field pressure of a low-hovering Mother or Father Ship.', detail: 'Diagnostic tell: internal symmetrical Father-ship eyelash frills or Mother-ship tubes/tendrils bordering a cigar condensate.', source: 'Book III, Starrgrams 6 & 11', related: ['mother_father_ships','radionic_ships','condensates'] },
+      { id: 'sylphs', term: 'Sylphs & Sprites', aliases: '4D Midway Spirits · Sky Schooners', category: 'Radionics & Atmospheric Phenomena', mentions: 149, books: [2,4,143], anchor: '4D Self-Contained Cloud Figures', quick: 'Partially sentient 4D astral Midway Spirits (Dragons, Thunderbirds, Wingmakers) forming self-contained condensations with long necks/beaks and zero outward radials.', detail: 'Sprites are smaller 3D elementals just above human visible light (detectable by animals and digital cameras).', source: 'Book III, Starrgram 10', related: ['radionic_ships','new_creation_andromeda'] },
+      { id: 'pleiadian_fleet', term: 'Auxiliary Pleiadian Fleet', aliases: 'Sanctioned Positive Adjunct Fleet', category: 'Radionics & Atmospheric Phenomena', mentions: 39, books: [0,1,38], anchor: '3D / Transitional Positive Allies', quick: 'Large, recently sanctioned positive Pleiadian fleet working alongside the Heavenly Host during Earth’s return to 5D.', detail: 'Explicitly distinguished from the small outer-ego Ashtar group.', source: 'Book III, Starrgram 19', related: ['heavenly_host','alien_contamination','radionic_ships'] }
+    ];
+    const GMAP = Object.fromEntries(GLOSSARY.map(g => [g.id, g]));
+
+    const TRACKS = [
+      {
+        id: 't1', num: 1, title: 'The Living Cubit (Geometry of Reality)', book: 'Book I · Intelligent Design (Starrgrams 1–6)', color: '#C8A45D',
+        lessons: [
+          { id: 't1_l1', title: 'Why Creation Began: From Silence to the First Spark', mins: 5, dims: ['18D','17D','16D','15D'], live: true, src: 'starrgram_01', source: 'Book I · Starrgrams 1 & 2', challenge: '18D Great Even Pool & Holy Trinity Matcher', terms: ['great_even_pool_of_darkness','alpha_and_omega','intelligent_breath','tiny_particles_of_substance','light_created','holy_trinity'] },
+          { id: 't1_l2', title: 'The Point and Center & The Starr of David', mins: 5, dims: ['15D','14D'], live: true, src: 'starrgram_03', source: 'Book I · Starrgram 3', challenge: 'Square of Consciousness & Starr of David', terms: ['point_and_center','starr_of_david','square_of_consciousness','free_will','crisscrossing_lines'] },
+          { id: 't1_l3', title: 'The 14D Cube & Sphere → 13D Cubit Projection', mins: 6, dims: ['14D','13D'], live: true, src: 'starrgram_04', source: 'Book I · Starrgrams 4 & 5', challenge: '3D Cube-to-Hexagon Alignment & Y Factors', terms: ['cube_and_sphere','cubit','y_factors','staff','rod'] },
+          { id: 't1_l4', title: 'Rod, Staff, and the Cross of Power in Your Body', mins: 5, dims: ['5D','4D','3D'], live: true, src: 'starrgram_04', source: 'Book I · Starrgram 5; Book II · SG 6', challenge: 'Body Rod/Staff Flow & 4-Cone Cross of Power', terms: ['staff','rod','cross_of_power','x_y_z_factors','transfiguration'] },
+          { id: 't1_l5', title: 'The Seven Permutations & Fractal Cubistics', mins: 6, dims: ['13D','7D','1D'], live: true, src: 'starrgram_06', source: 'Book I · Starrgrams 6 & 14', challenge: '7-Cubit Flower Matrix & Thick/Thin Lines', terms: ['cubistics','cubistic_matrix','seven_permutations','unified_field_electron'] }
+        ]
+      },
+      {
+        id: 't2', num: 2, title: 'The 18-Dimension Cosmic Map', book: 'Book I · Starrgrams 7–13', color: '#7C93E8',
+        lessons: [
+          { id: 't2_l1', title: 'Inner Creation, Paradise & The 8D 90° Rotation', mins: 5, dims: ['13D–8D'], live: true, src: 'starrgram_06', source: 'Book I · Starrgram 7', challenge: '8D 90° Rotation & Personal Mirror Portal', terms: ['inner_creation','eighth_dimension','master_spirits','inner_outer_matrix'] },
+          { id: 't2_l2', title: 'The Seven Outer Dimensions & 49 Astral Levels', mins: 6, dims: ['7D–3D'], live: true, src: 'starrgram_06', source: 'Book I · Starrgram 8', challenge: 'Outer 7D Zoom Rail & 49 Astral Matrix', terms: ['outer_creation','seventh_dimension','fifth_dimension','fourth_dimension'] },
+          { id: 't2_l3', title: 'The Galactic Underworld: Spin, Inertia & Gravity', mins: 6, dims: ['4D–1D'], live: true, src: 'starrgram_06', source: 'Book I · Starrgrams 9 & 13', challenge: 'Gyroscopic Spin, Soliton Motion & Gravity Lab', terms: ['galactic_underworld','matter_substance','tiny_particles_of_substance'] },
+          { id: 't2_l4', title: 'Time Lines vs. The Ever-Present-Now', mins: 5, dims: ['7D','5D','3D'], live: true, src: 'starrgram_06', source: 'Book I · Starrgram 10', challenge: 'Dimensional Perspective Camera & Beta Shift', terms: ['time_lines','incarnation','akasic_records','reality'] },
+          { id: 't2_l5', title: 'The Eighth Super Universe in Andromeda', mins: 6, dims: ['7D','5D'], live: true, src: 'starrgram_06', source: 'Book I · Starrgrams 11 & 12', challenge: 'Andromeda Bifurcation & Orion Quasar Bridge', terms: ['new_creation_andromeda','protostarr','descendancy_ascendancy','cosmic_overplus'] }
+        ]
+      },
+      {
+        id: 't3', num: 3, title: 'Soul Atoms, Inner Alignment & Translation', book: 'Book II · Starrgrams 1–5, 9–10 & 21', color: '#A78BFA',
+        lessons: [
+          { id: 't3_l1', title: 'Anatomy of a Soul Atom & 199 Ovarian Atoms', mins: 6, dims: ['16D–5D'], live: true, src: 'b2_starrgram_01', source: 'Book II · Starrgrams 1 & 2', challenge: '199 Ovarian Orchestra & x-y-z Akasic Axes', terms: ['soul_atom','ovarian_soul_atom','akasic_records','golden_cord'] },
+          { id: 't3_l2', title: 'Soul Mate Pairs, Incarnation & Adopted Fruit', mins: 6, dims: ['5D–3D'], live: true, src: 'b2_starrgram_01', source: 'Book II · Starrgrams 3, 4 & 5', challenge: 'Adopted Fruit & Soul Mate Pairing Classifier', terms: ['soul_mate_pairs','incarnation','adopted_fruit','cosmic_egg'] },
+          { id: 't3_l3', title: 'Mentallized Illusion, NPlus Static & The Veil', mins: 6, dims: ['4D–3D'], live: true, src: 'b2_starrgram_10', source: 'Book II · Starrgrams 7 & 10', challenge: 'Male/Female Balance Meter & Ten Auric Frequencies', terms: ['mentallized_illusion','nplus_static','veil','number_of_the_beast','auric_frequencies'] },
+          { id: 't3_l4', title: 'Fountain of Youth, Holy Grail & Translation', mins: 7, dims: ['6D–4D'], live: true, src: 'b2_starrgram_21', source: 'Book II · Starrgrams 9 & 21', challenge: 'Spine-to-Grail Manna Lab & 5-Step Translation', terms: ['fountain_of_youth','melchizedek_communication','translation','one_law'] }
+        ]
+      },
+      {
+        id: 't4', num: 4, title: 'Radionic Field Mechanics & Fleet Architecture', book: 'Book III · Radionic Ships (Starrgrams 1–7 & 18)', color: '#F59E0B',
+        lessons: [
+          { id: 't4_l1', title: "The Heavenly Host, 'Tin Pots' & Chemtrails", mins: 5, dims: ['5D','4D','3D'], live: true, src: 'b3_starrgram_01', source: 'Book III · Starrgrams 1 & 18', challenge: '6-Trait Craft & Sky Classifier (Host vs. Tin Pots vs. Chemtrails)', terms: ['radionic_ships','heavenly_host','alien_contamination','armageddon'] },
+          { id: 't4_l2', title: 'Anchor Ship Monopoles: Negative vs. Positive Poles', mins: 5, dims: ['4D','3D'], live: true, src: 'b3_starrgram_02', source: 'Book III · Starrgrams 2 & 3', challenge: '10°–15° Horizon Apex & Cotton-Wad vs. Blue-V Classifier', terms: ['anchor_ships','radionic_ships'] },
+          { id: 't4_l3', title: '180° Anchor Pairs & The Overhead Bar-Magnet Field', mins: 5, dims: ['4D','3D'], live: true, src: 'b3_starrgram_02', source: 'Book III · Starrgrams 2 & 4', challenge: '360° Azimuth Compass Spinner & Bar-Magnet Field Link', terms: ['anchor_ships','radionic_ships'] },
+          { id: 't4_l4', title: 'Mother Ships, Father Ships & The 4D Octave Depth Rule', mins: 6, dims: ['4D','3D'], live: true, src: 'b3_starrgram_05', source: 'Book III · Starrgrams 5, 6 & 7', challenge: '4D Depth Slider (Radials ↔ Condensates) & 90° T-Bone Pair', terms: ['mother_father_ships','condensates','radionic_ships'] }
+        ]
+      },
+      {
+        id: 't5', num: 5, title: 'Radionics Field Guide: Fall Holes, Condensates & Entities', book: 'Book III · Radionic Ships (Starrgrams 9–11, 13–17 & 19)', color: '#5EBEC4',
+        lessons: [
+          { id: 't5_l1', title: 'Radionic Fall Holes & Lower-Cloud Signatures', mins: 5, dims: ['4D','3D'], live: true, src: 'b3_starrgram_11', source: 'Book III · Starrgrams 9 & 11', challenge: 'Fall Hole Diagnostic Loupe (Father Frills vs. Mother Tubes)', terms: ['fall_holes','mother_father_ships','condensates'] },
+          { id: 't5_l2', title: 'Rainbow Prismatics & Spotting Signatures in Media', mins: 5, dims: ['4D','3D'], live: true, src: 'b3_starrgram_11', source: 'Book III · Starrgrams 13, 14 & 15', challenge: 'Solar Prismatic Angle Slider & Media Background Spotter', terms: ['radionic_ships','fall_holes'] },
+          { id: 't5_l3', title: 'Visible Condensates: Mobile Scouts & Anchor Fence Posts', mins: 6, dims: ['4D','3D'], live: true, src: 'b3_starrgram_16', source: 'Book III · Starrgrams 16 & 17', challenge: '4th-Octave Condensate Polarity Workbench (4 Craft Profiles)', terms: ['mobile_scout_ships','anchor_ships','condensates'] },
+          { id: 't5_l4', title: 'Sylphs, Sprites & The Auxiliary Pleiadian Fleet', mins: 5, dims: ['5D','4D','3D'], live: true, src: 'b3_starrgram_16', source: 'Book III · Starrgrams 10 & 19', challenge: 'Self-Contained Sylph Filter & Track 5 Final Sky Audit', terms: ['sylphs','pleiadian_fleet','radionic_ships'] }
+        ]
+      }
+    ];
+
+    const RAIL_18D = [
+      { zone: '18D–15D · Un-Materialized Creators', col: '#ef4444', items: [
+        { d: '18D', name: 'Great Even Pool of Darkness', role: 'Silent infinite potential; Breath & Particles co-exist without touching.', terms: ['great_even_pool_of_darkness','intelligent_breath','tiny_particles_of_substance'], lesson: 't1_l1' },
+        { d: '17D', name: 'Self-Recognition (Alpha & Omega)', role: 'Singular Red Breath consolidates as Alpha; Gold Particles as Omega.', terms: ['alpha_and_omega'], lesson: 't1_l1' },
+        { d: '16D', name: 'Spark of Recognition · Light Created', role: 'Permanent Light Created; Pillar projects 60° Crisscrossing Lines.', terms: ['light_created','crisscrossing_lines'], lesson: 't1_l1' },
+        { d: '15D', name: 'Holy Trinity Family Principle', role: 'Will (Father), Desire (Mother), Action (Only Begotten Son/Daughter).', terms: ['holy_trinity','only_begotten'], lesson: 't1_l1' }
+      ]},
+      { zone: '14D · Static Interface', col: '#facc15', items: [
+        { d: '14D', name: 'Cube & Sphere · Starr of David · Point & Center', role: 'Largest Living Atom; Square of Consciousness & single Point & Center.', terms: ['cube_and_sphere','starr_of_david','square_of_consciousness','point_and_center'], lesson: 't1_l2' }
+      ]},
+      { zone: '13D–9D · Inner Creation', col: '#7c93e8', items: [
+        { d: '13D', name: 'Island of Paradise · Understanding', role: '13D Living Cubit isometric projection, Y Factors & Beatific Light.', terms: ['cubit','y_factors','master_spirits'], lesson: 't1_l3' },
+        { d: '12D–9D', name: 'Wisdom · Fulfillment · Progression · Harmony', role: 'Four eternal concentric Inner Creation rings around Paradise.', terms: ['inner_creation','cubistic_matrix'], lesson: 't2_l1' }
+      ]},
+      { zone: '8D · 90° Transmutation Void', col: '#a78bfa', items: [
+        { d: '8D', name: 'Balance · Nirvana · 90° Rotation Portal', role: 'Rotates Inner Creation 90° to project the 7 Outer Dimensions.', terms: ['eighth_dimension','inner_outer_matrix'], lesson: 't2_l1' }
+      ]},
+      { zone: '7D–5D · Outer Creation (Permutations 7–5)', col: '#10b981', items: [
+        { d: '7D', name: 'Completion · Full I / E / S (Day of Rest)', role: 'Center of the 7-Cubit Matrix; 7 Super Universes & Andromeda.', terms: ['seventh_dimension','seven_permutations','new_creation_andromeda'], lesson: 't2_l5' },
+        { d: '6D', name: 'Creation · Full I / E · Dim S', role: 'Plane of creative ideation bridging 7D blueprints and 5D boardrooms.', terms: ['sixth_dimension','seven_permutations'], lesson: 't2_l2' },
+        { d: '5D', name: 'Perfection · Morontia / Heavenly Host Station', role: 'Zero-inertia thought-motion, Soul Mate Pairs, and outer-Pluto Heavenly Host fleet.', terms: ['fifth_dimension','heavenly_host','radionic_ships','translation'], lesson: 't4_l1' }
+      ]},
+      { zone: '4D–1D · Astral, Radionic Fields & Galactic Underworld', col: '#5ebec4', items: [
+        { d: '4D', name: 'Expansion · 49 Astral Levels & Radionic Fields', role: '7×7 Astral Matrix (4th octave hotzone), Anchor canopies, Mother/Father fields, Fall Holes & Sylphs.', terms: ['fourth_dimension','anchor_ships','mother_father_ships','fall_holes','sylphs'], lesson: 't4_l4' },
+        { d: '3D', name: 'Substance · Physical Plane & Virtual Sightings', role: 'Gyroscopic spin, inertia, cloud-vapor ionization, and virtual 3D Scout sightings.', terms: ['matter_substance','mobile_scout_ships','condensates'], lesson: 't5_l3' },
+        { d: '2D–1D', name: 'Energy (Spin/Inertia) & Intelligence (Base Code)', role: 'Galactic Underworld keeping Outer Creation anchored above zero.', terms: ['galactic_underworld','unified_field_electron'], lesson: 't2_l3' }
+      ]}
+    ];
+
+    const SOURCES = [
+      { id: 'starrgram_01', bookNum: 1, label: 'SG 1–2', book: 'Book I · Starrgrams 1–2', title: 'Origins of the Intelligent Design', chunks: [
+        { cid: 'book_1_starrgram_01_c01', text: 'Within the [[great_even_pool_of_darkness|Great Even Pool of Darkness]] co-existed [[intelligent_breath|Intelligent Breath]] and [[tiny_particles_of_substance|Tiny Particles of Substance]]. Direct contact between [[alpha_and_omega|Alpha and Omega]] flashed permanent [[light_created|Light Created]].' }
+      ]},
+      { id: 'starrgram_03', bookNum: 1, label: 'SG 3', book: 'Book I · Starrgram 3', title: 'The Point & Center & Starr of David', chunks: [
+        { cid: 'book_1_starrgram_03_c01', text: 'Two interlocking hearts weave into the [[starr_of_david|Starr of David]]. Inside sits the [[square_of_consciousness|Square of Consciousness]] generating [[akasic_records|Akasic Records]] as virtual moiré overtones.' }
+      ]},
+      { id: 'starrgram_04', bookNum: 1, label: 'SG 4–5', book: 'Book I · Starrgrams 4–5', title: '14D Cube & Sphere → 13D Cubit', chunks: [
+        { cid: 'book_1_starrgram_04_c01', text: 'At 14D stands the [[cube_and_sphere|Cube and Sphere]], tilting corner-to-corner into the 13D [[cubit|Cubit]] with continuous [[staff|Staffs]], perpendicular [[rod|Rods]], and the [[cross_of_power|Cross of Power]].' }
+      ]},
+      { id: 'starrgram_06', bookNum: 1, label: 'SG 6–14', book: 'Book I · Starrgrams 6–14', title: 'Seven Permutations, 8D Void & Andromeda', chunks: [
+        { cid: 'book_1_starrgram_06_c01', text: 'Rod-guided expansion builds the 7-Cubit [[cubistic_matrix|Cubistic Matrix]] encoding the [[seven_permutations|Seven Permutations]]. Crossing the [[eighth_dimension|8D Void]] rotates the Cubit 90° into [[outer_creation|Outer Creation]] and the [[new_creation_andromeda|Eighth Super Universe in Andromeda]].' }
+      ]},
+      { id: 'b2_starrgram_01', bookNum: 2, label: 'SG 1–5', book: 'Book II · Starrgrams 1–5', title: 'Soul Atoms, 199 Ovarian Atoms & Soul Mates', chunks: [
+        { cid: 'book_2_starrgram_01_c01', text: 'Every [[soul_atom|Soul Atom]] oversees [[ovarian_soul_atom|199 Ovarian Soul Atoms]], entering [[incarnation|Incarnation]] via a [[cosmic_egg|Cosmic Egg]] and pairing as complementary [[soul_mate_pairs|Soul Mate Pairs]].' }
+      ]},
+      { id: 'b2_starrgram_10', bookNum: 2, label: 'SG 10', book: 'Book II · Starrgram 10', title: 'Mentallized Illusion & NPlus Static', chunks: [
+        { cid: 'book_2_starrgram_10_c01', text: 'Crystallized [[mentallized_illusion|Mentallized Illusion]] and [[nplus_static|NPlus Static]] build [[veil|The Veil]] until balanced Logic and Feeling restore [[auric_frequencies|Auric Frequencies]].' }
+      ]},
+      { id: 'b2_starrgram_21', bookNum: 2, label: 'SG 21', book: 'Book II · Starrgram 21', title: 'Fountain of Youth, Holy Grail & Translation', chunks: [
+        { cid: 'book_2_starrgram_21_c01', text: 'Harmonizing the [[pituitary_pineal|Pituitary & Pineal Glands]] ignites the [[fountain_of_youth|Holy Grail]] cup to induct 5D/7D Manna, enabling [[melchizedek_communication|Melchizedek Induction]] and conscious [[translation|Translation]].' }
+      ]},
+      { id: 'b3_starrgram_01', bookNum: 3, label: 'SG 1 & 18', book: 'Book III · Starrgrams 1 & 18', title: 'The Heavenly Host vs. Quarantined Tin Pots', chunks: [
+        { cid: 'book_3_starrgram_01_c01', text: 'Millions of 5D [[radionic_ships|Radionnic Ships]] of [[heavenly_host|The Heavenly Host]] hold station outside Pluto’s orbit under Christ Michael of Nebadon, assisting [[armageddon|Armageddon]] cleanup while projecting only virtual visibility into 3D.' },
+        { cid: 'book_3_starrgram_18_c01', text: 'By contrast, roughly 1,000 corrupted lower-5D craft ([[alien_contamination|"tin pots"]]) are quarantined inside Earth’s Van Allen belt embargo and can substantiate as grey metallic disks.' }
+      ]},
+      { id: 'b3_starrgram_02', bookNum: 3, label: 'SG 2–4', book: 'Book III · Starrgrams 2–4', title: 'Anchor Ship Monopoles & 180° Pairs', chunks: [
+        { cid: 'book_3_starrgram_02_c01', text: '[[anchor_ships|Anchor Scout Ships]] sit at the top of 4D in 180°-opposed pairs, casting vertical radial plumes converging 10°–15° above the horizon like an overhead bar magnet.' },
+        { cid: 'book_3_starrgram_03_c01', text: 'Negative poles show a dense cotton-wad cloud base and bold center flume; Positive poles show a wispy, depleted center with a signature empty blue V and/or white cloud V.' }
+      ]},
+      { id: 'b3_starrgram_05', bookNum: 3, label: 'SG 5–7', book: 'Book III · Starrgrams 5–7', title: 'Mother & Father Ships & The 4D Depth Rule', chunks: [
+        { cid: 'book_3_starrgram_05_c01', text: 'Only [[mother_father_ships|Mother Ships]] teleport in from outside Pluto to deploy Anchor, Father, and Mobile Scout ships. Higher in 4D yields long radials with no condensation; lower in 4D yields shorter radials and dense self-precipitated [[condensates|Condensates]].' },
+        { cid: 'book_3_starrgram_07_c01', text: 'Negative Mother Ships produce bold tubular arrays; Positive Father Ships produce decimated centers bordered by frills, eyelashes, and fringes, aligning parallel or at 90° ("T-bone").' }
+      ]},
+      { id: 'b3_starrgram_11', bookNum: 3, label: 'SG 9–15', book: 'Book III · Starrgrams 9–15', title: 'Radionic Fall Holes & Rainbow Prismatics', chunks: [
+        { cid: 'book_3_starrgram_11_c01', text: 'When a Mother or Father Ship descends low and holds steady, magnetic pressure opens a [[fall_holes|Radionic Fall Hole]] framing a cigar condensate with symmetric eyelash frills (Father) or tendrils/tubes (Mother).' },
+        { cid: 'book_3_starrgram_15_c01', text: 'Sunlight striking Radionic fields at favorable angles produces circumhorizontal rainbow arcs, verified globally by the rule: "Two of something proves the something."' }
+      ]},
+      { id: 'b3_starrgram_16', bookNum: 3, label: 'SG 16–19', book: 'Book III · Starrgrams 16–19', title: 'Mobile Scouts, Fence Posts, Sylphs & Pleiadian Fleet', chunks: [
+        { cid: 'book_3_starrgram_16_c01', text: 'In the busy 4th octave of 4D, [[mobile_scout_ships|Mobile Scout Ships]] appear virtually in 3D as silver pills/saucers (Positive) or dark blobs (Negative), while pre-field Anchor Ships appear as fence posts or semaphores on skateboard feet.' },
+        { cid: 'book_3_starrgram_10_c01', text: '4D [[sylphs|Sylphs]] form self-contained long-necked cloud silhouettes with zero outward radials, while the sanctioned [[pleiadian_fleet|Auxiliary Pleiadian Fleet]] assists the Heavenly Host.' }
+      ]}
+    ];
+
+    function parseTerms(str) {
+      if (!str) return '';
+      return str.replace(/\[\[([a-z0-9_]+)\|([^\]]+)\]\]/gi, (_, id, label) => {
+        return `<span class="term-pill" onclick="openGlossary('${id}')">${label}</span>`;
+      });
+    }
+
+    function getGlossaryEntry(id) {
+      return GMAP[id] || {
+        id,
+        term: id.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+        aliases: 'Book III Field Term',
+        category: 'Radionics & Atmospheric Phenomena',
+        mentions: 1,
+        books: [0, 0, 1],
+        anchor: '4D / 3D Atmospheric Signature',
+        quick: 'Corpus term from Book III: Radionic Ships of the Heavenly Host.',
+        detail: 'Grounded in the Revelatorium Trilogy glossary and Starrgram reference sections.',
+        source: 'Book III · Radionic Ships',
+        related: ['radionic_ships', 'heavenly_host']
+      };
+    }
+
+    function getTotalLessons() {
+      return TRACKS.reduce((sum, t) => sum + t.lessons.length, 0);
+    }
+
+    let activeTab = 'learn';
+    function switchTab(t) {
+      if (animId) { cancelAnimationFrame(animId); animId = null; }
+      activeTab = t;
+      state.lastTab = t;
+      saveState();
+      ['learn','glossary','graph','source'].forEach(k => {
+        document.getElementById('tab-' + k).classList.toggle('hidden', k !== t);
+      });
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+      const totalL = getTotalLessons();
+      const subs = {
+        learn: `Tracks 1–5 · ${totalL} Interactive Labs`,
+        glossary: `${GLOSSARY.length} Core Corpus Terms`,
+        graph: 'Concept Network & 18D Rail',
+        source: 'Books I, II & III Reader'
+      };
+      document.getElementById('headerSub').textContent = subs[t];
+      if (t === 'graph' && gMode === 'network') requestAnimationFrame(() => { resizeGraph(); drawGraph(); });
+    }
+
+    function updateProgress() {
+      const totalL = getTotalLessons();
+      const validIds = new Set(TRACKS.flatMap(t => t.lessons.map(l => l.id)));
+      const tot = state.completed.filter(id => validIds.has(id)).length;
+      document.getElementById('headerProgress').textContent = `${tot}/${totalL} Lessons`;
+      const pct = totalL ? Math.round((tot / totalL) * 100) : 0;
+      document.getElementById('learnPct').textContent = `${pct}% (${tot}/${totalL})`;
+      document.getElementById('learnBar').style.width = `${pct}%`;
+
+      TRACKS.forEach((tr, idx) => {
+        const doneCount = tr.lessons.filter(l => state.completed.includes(l.id)).length;
+        const banner = document.getElementById(`track${idx + 1}Banner`);
+        if (banner) banner.classList.toggle('hidden', doneCount < tr.lessons.length);
+      });
+    }
+
+    function renderTracks() {
+      document.getElementById('tracksList').innerHTML = TRACKS.map(tr => {
+        const done = tr.lessons.filter(l => state.completed.includes(l.id)).length;
+        const items = tr.lessons.map((l, i) => {
+          const isDone = state.completed.includes(l.id);
+          const dims = l.dims.map(d => `<span class="dim-pill">${d}</span>`).join('');
+          const btnClass = tr.num === 4 ? 'btn-amber' : tr.num === 5 ? 'btn-teal' : 'btn-gold';
+          return `
+            <div class="lesson-card-live">
+              <div class="row-between">
+                <div class="row">
+                  <span class="badge" style="padding: 2px 7px; background: ${isDone ? 'rgba(16,185,129,0.22)' : tr.color + '26'}; color: ${isDone ? '#6ee7b7' : tr.color}; border: 1px solid ${isDone ? 'rgba(16,185,129,0.5)' : tr.color + '66'};">
+                    ${isDone ? '✓ Done' : 'L' + (i + 1)}
+                  </span>
+                  <span style="font-size: 10px; font-weight: 700; color: #34d399; text-transform: uppercase;">Interactive Lab</span>
+                </div>
+                <span style="font-size: 10px; color: var(--text-muted);">${l.mins} min</span>
+              </div>
+              <div class="track-title-wrap" style="font-size: 12.5px; font-weight: 700; margin: 7px 0 6px; line-height: 1.35;">${l.title}</div>
+              <div class="row" style="flex-wrap: wrap; margin-bottom: 9px;">${dims}</div>
+              <button onclick="openPlayer('${l.id}')" class="btn ${isDone ? 'btn-emerald' : btnClass}" style="width: 100%;">
+                ${isDone ? 'Replay Interactive Lesson ✓' : 'Launch Interactive Lesson →'}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="card" style="padding: 0; overflow: hidden;">
+            <div class="row-between" style="padding: 12px 14px; border-left: 4px solid ${tr.color}; border-bottom: 1px solid rgba(255,255,255,0.06);">
+              <div class="track-title-wrap" style="flex:1;">
+                <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: ${tr.color};">Track ${tr.num} · ${tr.lessons.length} Lessons</div>
+                <div style="font-family: var(--font-display); font-size: 14.5px; font-weight: 700; margin-top: 2px;">${tr.title}</div>
+                <div style="font-size: 10.5px; color: var(--text-muted); margin-top: 1px;">${tr.book}</div>
+              </div>
+              <span class="dim-pill" style="flex-shrink:0;">${done}/${tr.lessons.length}</span>
+            </div>
+            <div class="stack-sm" style="padding: 11px;">${items}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    let curLesson = null, curStep = 0, animId = null;
+    let l2Resp = 55;
+
+    const T4_SORT_ITEMS = [
+      { id: 'c1', label: "Stationed outside Pluto's orbit", target: 'host' },
+      { id: 'c2', label: 'Virtual 3D visibility only; no bases', target: 'host' },
+      { id: 'c3', label: 'Locked inside Van Allen belt embargo', target: 'tin' },
+      { id: 'c4', label: 'Grey metallic disks that substantiate in 3D', target: 'tin' },
+      { id: 'c5', label: 'Converging radial cloud plumes', target: 'host' },
+      { id: 'c6', label: 'Drifting uniform linear exhaust haze', target: 'chem' }
+    ];
+    let t4SortSel = 'c1', t4SortMap = {}, t4q1 = [null, null];
+    let t4PoleMode = 'neg', t4Hotspots = { apex: false, center: false, base: false }, t4q2 = [null, null];
+    let t4Azimuth = 45, t4q3 = [null, null];
+    let t4Octave = 25, t4ShipPol = 'mother', t4PairOrient = 'parallel', t4q4 = [null, null];
+
+    let t5HoleIdx = 0, t5HoleAnswers = [null, null, null], t5q1 = [null, null];
+    let t5SunAngle = 22, t5MediaFound = [false, false, false], t5q2 = [null, null];
+    const T5_COND_PROFILES = [
+      { id: 'p1', label: 'Silver pill / "M&M" saucer (Virtual 3D)', ans: 'scout_pos' },
+      { id: 'p2', label: 'Compact dark blob (Dense Virtual 3D)', ans: 'scout_neg' },
+      { id: 'p3', label: 'Dark vertical fence post on skateboard foot', ans: 'anchor_neg' },
+      { id: 'p4', label: 'Light semaphore/banana on dark foot', ans: 'anchor_pos' }
+    ];
+    let t5CondSel = 'p1', t5CondMap = {}, t5q3 = [null, null];
+    let t5ShowRadials = false, t5EntityTab = 'sylph', t5q4 = [null, null, null];
+
+    function getLessonSteps() { return 4; }
+
+    function openPlayer(id) {
+      curLesson = id;
+      curStep = 0;
+      state.lastOpenedLesson = id;
+      saveState();
+
+      const allLessons = TRACKS.flatMap(t => t.lessons.map(l => ({ ...l, trackNum: t.num })));
+      const found = allLessons.find(x => x.id === id);
+      document.getElementById('pTag').textContent = found ? `Track ${found.trackNum} · ${found.dims.join(' · ')}` : 'Interactive Lab';
+      document.getElementById('pTitle').textContent = found ? found.title : id;
+
+      if (id === 't4_l1') { t4SortSel = 'c1'; t4SortMap = {}; t4q1 = [null, null]; }
+      if (id === 't4_l2') { t4PoleMode = 'neg'; t4Hotspots = { apex: false, center: false, base: false }; t4q2 = [null, null]; }
+      if (id === 't4_l3') { t4Azimuth = 45; t4q3 = [null, null]; }
+      if (id === 't4_l4') { t4Octave = 25; t4ShipPol = 'mother'; t4PairOrient = 'parallel'; t4q4 = [null, null]; }
+      if (id === 't5_l1') { t5HoleIdx = 0; t5HoleAnswers = [null, null, null]; t5q1 = [null, null]; }
+      if (id === 't5_l2') { t5SunAngle = 22; t5MediaFound = [false, false, false]; t5q2 = [null, null]; }
+      if (id === 't5_l3') { t5CondSel = 'p1'; t5CondMap = {}; t5q3 = [null, null]; }
+      if (id === 't5_l4') { t5ShowRadials = false; t5EntityTab = 'sylph'; t5q4 = [null, null, null]; }
+
+      document.getElementById('playerOverlay').classList.remove('hidden');
+      renderStep();
+    }
+
+    function closePlayer() {
+      if (animId) cancelAnimationFrame(animId);
+      animId = null;
+      document.getElementById('playerOverlay').classList.add('hidden');
+    }
+
+    function jumpPlayerToSource() {
+      const allL = TRACKS.flatMap(t => t.lessons);
+      const l = allL.find(x => x.id === curLesson);
+      const targetId = l ? l.src : 'starrgram_01';
+      const srcObj = SOURCES.find(s => s.id === targetId);
+      closePlayer();
+      switchTab('source');
+      if (srcObj) setSourceBook(srcObj.bookNum);
+      selectSource(targetId);
+    }
+
+    function prevStep() { if (curStep > 0) { curStep--; renderStep(); } }
+    function nextStep() {
+      const total = getLessonSteps();
+      if (curStep < total - 1) { curStep++; renderStep(); } else closePlayer();
+    }
+
+    function renderStep() {
+      if (animId) cancelAnimationFrame(animId);
+      animId = null;
+      const total = getLessonSteps();
+      const segCls = curLesson.startsWith('t5_') ? 'on-t5'
+        : curLesson.startsWith('t4_') ? 'on-t4'
+        : curLesson.startsWith('t3_') ? 'on-t3'
+        : curLesson.startsWith('t2_') ? 'on-t2' : 'on';
+
+      document.getElementById('pSegments').innerHTML = Array.from({ length: total }, (_, i) =>
+        `<button class="seg ${i <= curStep ? segCls : ''}" onclick="curStep=${i}; renderStep()"></button>`
+      ).join('');
+      document.getElementById('pCounter').textContent = `Step ${curStep + 1} of ${total}`;
+      document.getElementById('pPrev').disabled = curStep === 0;
+      document.getElementById('pNext').textContent = curStep === total - 1 ? 'Finish ✓' : 'Next →';
+
+      const body = document.getElementById('pBody');
+      body.scrollTop = 0;
+
+      if (curLesson === 't4_l1') renderT4L1(body, curStep);
+      else if (curLesson === 't4_l2') renderT4L2(body, curStep);
+      else if (curLesson === 't4_l3') renderT4L3(body, curStep);
+      else if (curLesson === 't4_l4') renderT4L4(body, curStep);
+      else if (curLesson === 't5_l1') renderT5L1(body, curStep);
+      else if (curLesson === 't5_l2') renderT5L2(body, curStep);
+      else if (curLesson === 't5_l3') renderT5L3(body, curStep);
+      else if (curLesson === 't5_l4') renderT5L4(body, curStep);
+      else renderCoreTrack1to3(body, curLesson, curStep);
+    }
+
+    function setupCanvas(id, hPx) {
+      const c = document.getElementById(id);
+      if (!c) return null;
+      c.style.height = hPx + 'px';
+      const dpr = window.devicePixelRatio || 1;
+      const r = c.getBoundingClientRect();
+      c.width = r.width * dpr;
+      c.height = r.height * dpr;
+      const ctx = c.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { c, ctx, w: r.width, h: r.height };
+    }
+
+    function renderQuizHTML(title, qs, arr, arrName, allOk, nextLessonId, nextLabel) {
+      return `
+        <div class="stack">
+          <h2 style="font-family:var(--font-display); font-size:15.5px; margin:0; color:var(--gold-light);">${title}</h2>
+          ${qs.map((item, qi) => `
+            <div class="card stack-sm" style="padding:11px;">
+              <div style="font-size:12px; font-weight:700; color:#f8fafc; line-height:1.4;">${item.q}</div>
+              <div class="stack-sm">
+                ${item.o.map((opt, oi) => {
+                  const picked = arr[qi] === oi;
+                  const cls = picked ? (oi === item.a ? 'ok' : 'bad') : '';
+                  return `<button onclick="${arrName}[${qi}]=${oi}; renderStep();" class="quiz-opt ${cls}">${opt}</button>`;
+                }).join('')}
+              </div>
+              ${arr[qi] !== null ? `<div style="font-size:11px; color:${arr[qi]===item.a ? '#6ee7b7' : '#fca5a5'}; line-height:1.45;">${item.exp}</div>` : ''}
+            </div>
+          `).join('')}
+          ${allOk ? `
+            <div class="card emerald-aura" style="text-align:center;">
+              <div style="color:#6ee7b7; font-size:12.5px; font-weight:700;">✦ Lesson Completed & Saved!</div>
+              <button onclick="${nextLessonId ? `openPlayer('${nextLessonId}')` : 'closePlayer()'}" class="btn btn-gold" style="width:100%; margin-top:8px;">
+                ${nextLabel}
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderCoreTrack1to3(body, id, s) {
+      const lesson = TRACKS.flatMap(t => t.lessons).find(l => l.id === id);
+      const termsHtml = (lesson.terms || []).map(tid => {
+        const g = getGlossaryEntry(tid);
+        return `<button onclick="openGlossary('${tid}')" class="btn btn-ghost btn-sm" style="color:var(--gold-light);">${g.term}</button>`;
+      }).join('');
+
+      if (s === 0) {
+        body.innerHTML = `
+          <div class="stack">
+            <h2 style="font-family:var(--font-display); font-size:16px; margin:0;">${lesson.title}</h2>
+            <div class="card emerald-aura stack-sm" style="font-size:12px; color:var(--text-sub); line-height:1.55;">
+              <div><strong style="color:var(--gold-light);">Dimensional Scope:</strong> ${lesson.dims.join(' · ')}</div>
+              <div><strong style="color:#34d399;">Interactive Focus:</strong> ${lesson.challenge}</div>
+              <div><strong style="color:var(--text-muted);">Corpus Anchor:</strong> ${lesson.source}</div>
+            </div>
+            <div>
+              <div style="font-size:10px; text-transform:uppercase; color:var(--text-muted); font-weight:700; margin-bottom:6px;">Key Corpus Terms (Tap to Inspect)</div>
+              <div class="row" style="flex-wrap:wrap;">${termsHtml}</div>
+            </div>
+          </div>
+        `;
+      } else if (s === 1) {
+        body.innerHTML = `
+          <div class="stack">
+            <h2 style="font-family:var(--font-display); font-size:15.5px; margin:0;">Interactive Geometry Lab</h2>
+            <div class="canvas-box"><canvas id="cCoreLab"></canvas><div class="canvas-tag">${lesson.dims.join(' · ')} Live Projection</div></div>
+            <div class="card stack-sm">
+              <div class="row-between" style="font-size:11px;"><strong>Harmonic Alignment Slider</strong><span style="color:var(--gold-light);">${l2Resp}%</span></div>
+              <input type="range" min="10" max="100" value="${l2Resp}" oninput="l2Resp=+this.value; renderStep();" />
+            </div>
+          </div>
+        `;
+        startCoreLabCanvas();
+      } else if (s === 2) {
+        const srcObj = SOURCES.find(x => x.id === lesson.src) || SOURCES[0];
+        body.innerHTML = `
+          <div class="stack">
+            <h2 style="font-family:var(--font-display); font-size:15.5px; margin:0;">Grounded Source · ${srcObj.book}</h2>
+            ${srcObj.chunks.map(c => `
+              <div class="card emerald-aura stack-sm">
+                <span class="dim-pill" style="width:fit-content; color:#34d399; font-family:monospace;">${c.cid}</span>
+                <p style="font-size:12.5px; color:#e2e8f0; line-height:1.6; margin:0;">${parseTerms(c.text)}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        completeLesson(id);
+        const allIds = TRACKS.flatMap(t => t.lessons.map(l => l.id));
+        const nextId = allIds[allIds.indexOf(id) + 1] || null;
+        body.innerHTML = `
+          <div class="stack">
+            <div class="card emerald-aura" style="text-align:center;">
+              <div class="badge" style="background:rgba(16,185,129,0.2); color:#6ee7b7; border:1px solid rgba(16,185,129,0.5);">✦ Lab Verified</div>
+              <h3 style="font-family:var(--font-display); font-size:16px; margin:8px 0 4px;">${lesson.title}</h3>
+              <p style="font-size:12px; color:var(--text-sub); margin:0 0 12px;">Completed and recorded in your curriculum progress.</p>
+              <button onclick="${nextId ? `openPlayer('${nextId}')` : 'closePlayer()'}" class="btn btn-gold" style="width:100%;">
+                ${nextId ? 'Continue to Next Lesson →' : 'Return to Tracks Overview ✓'}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function startCoreLabCanvas() {
+      const s = setupCanvas('cCoreLab', 180);
+      if (!s) return;
+      const { ctx, w, h } = s;
+      let t = 0;
+      function loop() {
+        t += 0.03;
+        ctx.clearRect(0, 0, w, h);
+        const cx = w / 2, cy = h / 2;
+        const scale = 0.55 + (l2Resp / 100) * 0.45;
+        const R = 56 * scale;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * 60 - 90) * Math.PI / 180 + t * 0.15;
+          const px = cx + R * Math.cos(a), py = cy + R * Math.sin(a);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.8; ctx.stroke();
+        for (let tri = 0; tri < 2; tri++) {
+          ctx.beginPath();
+          for (let i = 0; i < 3; i++) {
+            const a = ((i * 120) + (tri === 0 ? -90 : 90)) * Math.PI / 180 - t * 0.15;
+            const px = cx + R * 0.86 * Math.cos(a), py = cy + R * 0.86 * Math.sin(a);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath(); ctx.strokeStyle = tri === 0 ? '#38bdf8' : '#f8fafc'; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+        animId = requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    function renderT4L1(body, s) {
+      if (s === 0) {
+        body.innerHTML = `
+          <div class="stack">
+            <h2 style="font-family:var(--font-display); font-size:16px; margin:0; color:#fde68a;">The Heavenly Host vs. Quarantined "Tin Pots"</h2>
+            <p style="font-size:12px; color:var(--text-sub); line-height:1.55; margin:0;">
+              Millions of 5D ${parseTerms('[[radionic_ships|Radionnic Ships]]')} of ${parseTerms('[[heavenly_host|The Heavenly Host]]')} hold station outside Pluto's orbit under Christ Michael of Nebadon to assist Earth's transition and ${parseTerms('[[armageddon|Armageddon]]')} cleanup.
+            </p>
+            <div class="grid-2">
+              <div class="card" style="border-left:3px solid #10b981; padding:10px;">
+                <strong style="color:#6ee7b7; font-size:11px;">HEAVENLY HOST (5D)</strong>
+                <div style="font-size:11px; color:var(--text-sub); margin-top:4px; line-height:1.45;">Operates in 4D; projects only <em>virtual</em> visibility into 3D; never lands or keeps bases.</div>
+              </div>
+              <div class="card" style="border-left:3px solid #ef4444; padding:10px;">
+                <strong style="color:#f87171; font-size:11px;">TIN POTS (~1,000 CRAFT)</strong>
+                <div style="font-size:11px; color:var(--text-sub); margin-top:4px; line-height:1.45;">Corrupted lower-5D ${parseTerms('[[alien_contamination|Alien Contamination]]')} locked inside the Van Allen belt embargo; substantiate as grey metallic disks.</div>
+              </div>
+            </div>
+            <div class="card emerald-aura" style="font-size:11.5px; color:var(--text-sub); line-height:1.5;">
+              <strong style="color:#fde68a;">Radionics vs. Chemtrails:</strong> Chemtrails disperse into uniform, drifting linear haze; Radionnic fields hold structural radial geometry anchored to fixed sky points.
+            </div>
+          </div>
+        `;
+      } else if (s === 1) {
+        const solvedCount = T4_SORT_ITEMS.filter(it => t4SortMap[it.id] === it.target).length;
+        const allSorted = solvedCount === T4_SORT_ITEMS.length;
+        body.innerHTML = `
+          <div class="stack-sm">
+            <div class="row-between">
+              <h2 style="font-family:var(--font-display); font-size:14.5px; margin:0; color:#fde68a;">Interactive Trait Sorter</h2>
+              <span class="badge" style="background:rgba(245,158,11,0.2); color:#fde68a;">${solvedCount}/${T4_SORT_ITEMS.length} Sorted</span>
+            </div>
+            <p style="font-size:11px; color:var(--text-muted); margin:0;">Tap a trait card below, then tap its matching category bucket:</p>
+            <div class="stack-sm">
+              ${T4_SORT_ITEMS.map(it => {
+                const isOk = t4SortMap[it.id] === it.target;
+                const isSel = t4SortSel === it.id;
+                return `
+                  <button onclick="t4SortSel='${it.id}'; renderStep();" class="quiz-opt ${isOk ? 'ok' : ''}" style="${isSel && !isOk ? 'border-color:#f59e0b; background:rgba(245,158,11,0.14);' : ''}">
+                    <div class="row-between">
+                      <span>${it.label}</span>
+                      <span class="dim-pill" style="color:${isOk ? '#6ee7b7' : '#fde68a'};">${isOk ? '✓ ' + it.target.toUpperCase() : (isSel ? 'Selected' : 'Tap')}</span>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div class="grid-3" style="margin-top:4px;">
+              <button onclick="assignT4Sort('host')" class="btn btn-emerald btn-sm">Heavenly Host</button>
+              <button onclick="assignT4Sort('tin')" class="btn btn-ghost btn-sm" style="border-color:rgba(239,68,68,0.45); color:#fca5a5;">Tin Pots</button>
+              <button onclick="assignT4Sort('chem')" class="btn btn-ghost btn-sm">Chemtrails</button>
+            </div>
+            ${allSorted ? `<div style="font-size:11.5px; color:#6ee7b7; font-weight:700; text-align:center; margin-top:4px;">✦ All 6 sky & craft traits classified!</div>` : ''}
+          </div>
+        `;
+      } else if (s === 2) {
+        const srcObj = SOURCES.find(x => x.id === 'b3_starrgram_01');
+        body.innerHTML = `
+          <div class="stack">
+            <h2 style="font-family:var(--font-display); font-size:15.5px; margin:0; color:#fde68a;">Grounded Source · ${srcObj.book}</h2>
+            ${srcObj.chunks.map(c => `
+              <div class="card emerald-aura stack-sm">
+                <span class="dim-pill" style="width:fit-content; color:#34d399; font-family:monospace;">${c.cid}</span>
+                <p style="font-size:12.5px; color:#e2e8f0; line-height:1.6; margin:0;">${parseTerms(c.text)}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        const qs = [
+          { q: '1. Where is the vast fleet of the Heavenly Host stationed?', o: ['Inside Earth’s Moon', 'In the 5th dimension outside the orbit of Pluto', 'Inside the Van Allen radiation belts'], a: 1, exp: 'Starrgram 1 & 18 place millions of 5D Heavenly Host ships outside Pluto’s orbit.' },
+          { q: '2. Why are the ~1,000 corrupted "tin pots" unable to leave Earth’s vicinity?', o: ['They lack fuel', 'They are quarantined by the Van Allen radiation belt embargo', 'They are anchored to clouds'], a: 1, exp: 'Christ Michael’s decree placed local corrupted craft under Van Allen belt lockdown.' }
+        ];
+        const ok = qs.every((x, i) => t4q1[i] === x.a);
+        if (ok) completeLesson('t4_l1');
+        body.innerHTML = renderQuizHTML('Lesson 1 Mastery Check', qs, t4q1, 't4q1', ok, 't4_l2', 'Next: Anchor Ship Monopoles →');
+      }
+    }
+
+    function assignT4Sort(bucket) {
+      if (!t4SortSel) return;
+      const item = T4_SORT_ITEMS.find(x => x.id === t4SortSel);
+      if (item && item.target === bucket) {
+        t4SortMap[item.id] = bucket;
+        const nextUnsolved = T4_SORT_ITEMS.find(x => t4SortMap[x.id] !== x.target);
+        t4SortSel = nextUnsolved ? nextUnsolved.id : null;
+      }
+      renderStep();
+    }
+
+    function renderT4L2(body, s) {
+      if (s === 0) {
+        body.innerHTML = `
+          <div class="stack">
+            <h2 style="font-family:var(--font-display); font-size:16px; margin:0; color:#fde68a;">Anchor Scout Ships: Sky Harbor Tugboats</h2>
+            <p style="font-size:12px; color:var(--text-sub); line-height:1.55; margin:0;">
+              ${parseTerms('[[anchor_ships|Anchor Scout Ships]]')} sit at the <strong>top level of the 4th dimension</strong> to cast wide magnetic fields (spanning miles to hundreds of miles) so mobile craft can maneuver inside them.
+            </p>
+            <div class="card emerald-aura stack-sm" style="font-size:11.5px; color:var(--text-sub); line-height:1.55;">
+              <div><strong style="color:#fde68a;">1. The 10°–15° Horizon Apex:</strong> Anchor arrays run vertically across the sky and converge at an apex roughly 10°–15° above the horizon (unlike parallel contrails meeting at the horizon).</div>
+              <div><strong style="color:#38bdf8;">2. Negative Pole (Attractive):</strong> Heavily ionized with a dense <strong>"cotton wad"</strong> cloud mass at the base and a bold central flume.</div>
+              <div><strong style="color:#facc15;">3. Positive Pole (Projective):</strong> Wispier and depleted up the center, marked by a trademark <strong>empty blue V</strong> at the bottom and/or a <strong>white cloud V</strong> above it.</div>
+            </div>
+          </div>
+        `;
+      } else if (s === 1) {
+        const isNeg = t4PoleMode === 'neg';
+        const tagged = Object.values(t4Hotspots).filter(Boolean).length;
+        body.innerHTML = `
+          <div class="stack-sm">
+            <div class="row-between">
+              <h2 style="font-family:var(--font-display); font-size:14.5px; margin:0; color:#fde68a;">Monopole Sky Classifier</h2>
+              <span class="badge" style="background:rgba(245,158,11,0.2); color:#fde68a;">Hotspots ${tagged}/3</span>
+            </div>
+            <div class="grid-2" style="background:var(--bg-surface); padding:4px; border-radius:12px; border:1px solid var(--border-gold);">
+              <button onclick="t4PoleMode='neg'; renderStep();" class="btn btn-sm" style="background:${isNeg ? 'rgba(56,189,248,0.25)' : 'transparent'}; color:${isNeg ? '#7dd3fc' : 'var(--text-muted)'};">Negative Pole (−)</button>
+              <button onclick="t4PoleMode='pos'; renderStep();" class="btn btn-sm" style="background:${!isNeg ? 'rgba(250,204,21,0.25)' : 'transparent'}; color:${!isNeg ? '#fde047' : 'var(--text-muted)'};">Positive Pole (+)</button>
+            </div>
+            <div class="canvas-box"><canvas id="cT4Monopole"></canvas><div class="canvas-tag">${isNeg ? 'Negative: Cotton Wad + Bold Flume' : 'Positive: Empty Blue V + White V'}</div></div>
+            <div class="grid-3">
+              <button onclick="t4Hotspots.apex=true; renderStep();" class="btn btn-sm ${t4Hotspots.apex ? 'btn-emerald' : 'btn-ghost'}">${t4Hotspots.apex ? '✓ 10°–15° Apex' : 'Tag Apex'}</button>
+              <button onclick="t4Hotspots.center=true; renderStep();" class="btn btn-sm ${t4Hotspots.center ? 'btn-emerald' : 'btn-ghost'}">${t4Hotspots.center ? (isNeg ? '✓ Bold Flume' : '✓ Depleted Mid') : 'Tag Center'}</button>
+              <button onclick="t4Hotspots.base=true; renderStep();" class="btn btn-sm ${t4Hotspots.base ? 'btn-emerald' : 'btn-ghost'}">${t4Hotspots.base ? (isNeg ? '✓ Cotton Wad' : '✓ Blue/White V') : 'Tag Base'}</button>
+            </div>
+          </div>
+        `;
+        startT4MonopoleCanvas();
+      } else if (s === 2) {
+        const srcObj = SOURCES.find(x => x.id === 'b3_starrgram_02');
+        body.innerHTML = `
+          <div class="stack">
+            <h2 style="font-family:var(--font-display); font-size:15.5px; margin:0; color:#fde68a;">Grounded Source · ${srcObj.book}</h2>
+            ${srcObj.chunks.map(c => `
+              <div class="card emerald-aura stack-sm">
+                <span class="dim-pill" style="width:fit-content; color:#34d399; font-family:monospace;">${c.cid}</span>
+                <p style="font-size:12.5px; color:#e2e8f0; line-height:1.6; margin:0;">${parseTerms(c.text)}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        const qs = [
+          { q: '1. At what angle above the horizon do Anchor Ship radial clouds converge?', o: ['Directly on the horizon (0°)', 'About 10°–15° above the horizon', 'Straight overhead at 90°'], a: 1, exp: 'Book III notes Anchor radials converge at an apex roughly 10°–15° above the horizon.' },
+          { q: '2. Which signature identifies a Positive Polarity Anchor Ship field?', o: ['A dense cotton wad at the bottom', 'An empty blue V near the bottom and/or white cloud V above it', 'Heavy metallic saucer condensations'], a: 1, exp: 'Positive poles are projective and depleted in the center, forming signature blue and white V cutouts.' }
+        ];
+        const ok = qs.every((x, i) => t4q2[i] === x.a);
+        if (ok) completeLesson('t4_l2');
+        body.innerHTML = renderQuizHTML('Lesson 2 Mastery Check', qs, t4q2, 't4q2', ok, 't4_l3', 'Next: 180° Anchor Pairs →');
+      }
+    }
+
+    function startT4MonopoleCanvas() {
+      const s = setupCanvas('cT4Monopole', 175);
+      if (!s) return;
+      const { ctx, w, h } = s;
+      const isNeg = t4PoleMode === 'neg';
+      ctx.clearRect(0, 0, w, h);
+
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, '#071926');
+      grad.addColorStop(1, '#0f2f44');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      const horizonY = h - 22;
+      const apexY = h - 42;
+      const cx = w / 2;
+
+      ctx.strokeStyle = 'rgba(148,163,184,0.45)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(0, horizonY); ctx.lineTo(w, horizonY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (let i = -7; i <= 7; i++) {
+        if (!isNeg && Math.abs(i) <= 2) continue;
+        const spread = i * 22;
+        ctx.beginPath();
+        ctx.moveTo(cx, apexY);
+        ctx.lineTo(cx + spread, 12);
+        ctx.strokeStyle = isNeg ? 'rgba(248,250,252,0.55)' : 'rgba(248,250,252,0.28)';
+        ctx.lineWidth = isNeg && Math.abs(i) <= 1 ? 4.2 : 1.6;
+        ctx.stroke();
+      }
+
+      if (isNeg) {
+        ctx.fillStyle = 'rgba(248,250,252,0.88)';
+        ctx.beginPath();
+        ctx.ellipse(cx, apexY - 4, 28, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(cx - 24, apexY - 26); ctx.lineTo(cx, apexY - 4); ctx.lineTo(cx + 24, apexY - 26); ctx.stroke();
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(cx - 34, apexY - 46); ctx.lineTo(cx, apexY - 18); ctx.lineTo(cx + 34, apexY - 46); ctx.stroke();
+      }
+
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(cx, apexY, 7, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    function renderT4L3(body, s) {
+      const oppAz = (t4Azimuth + 180) % 360;
+      if (s === 0) {
+        body.innerHTML = `
+          <div class="stack">
+            <h2 style="font-family:var(--font-display); font-size:16px; margin:0; color:#fde68a;">No Isolated Monopoles: The 180° Bar-Magnet Canopy</h2>
+            <p style="font-size:12px; color:var(--text-sub); line-height:1.55; margin:0;">
+              Magnetic monopoles cannot exist alone anywhere in Creation. Every Negative ${parseTerms('[[anchor_ships|Anchor Scout Ship]]')} pairs with a Positive Anchor Ship locked <strong>180° opposite</strong> across the sky.
+            </p>
+            <div class="card emerald-aura stack-sm" style="font-size:11.5px; color:var(--text-sub); line-height:1.5;">
+              <div><strong style="color:#fde68a;">Overhead Bar Magnet:</strong> Radial cloud streaks arching overhead trace magnetic lines of force from Negative to Positive apex—just like iron filings around a bar magnet.</div>
+              <div><strong style="color:#6ee7b7;">Resolving Ambiguity:</strong> Photographing both horizons 180° apart from the same ground spot immediately confirms paired polarity.</div>
+              <div><strong style="color:#38bdf8;">Thought-Guided Propulsion:</strong> Mother, Father, and Mobile Scout ships shoot across the canopy by playing their own magnetic fields against the Anchor alignment under pure thought.</div>
+            </div>
+          </div>
+        `;
+      } else if (s === 1) {
+        body.innerHTML = `
+          <div class="stack-sm">
+            <div class="row-between">
+              <h2 style="font-family:var(--font-display); font-size:14.5px; margin:0; color:#fde68a;">360° Paired Horizon Compass</h2>
+              <span class="badge" style="background:rgba(245,158,11,0.2); color:#fde68a;">${String(t4Azimuth).padStart(3,'0')}° ↔ ${String(oppAz).padStart(3,'0')}°</span>
+            </div>
+            <div class="canvas-box"><canvas id="cT4Compass"></canvas><div class="canvas-tag">180° Bar-Magnet Field Bridge</div></div>
+            <div class="card stack-sm" style="padding:10px;">
+              <div class="row-between" style="font-size:11px;"><strong>Negative Pole Heading</strong><span style="color:#7dd3fc;">${String(t4Azimuth).padStart(3,'0')}° → Positive at ${String(oppAz).padStart(3,'0')}°</span></div>
+              <input type="range" min="0" max="355" step="5" value="${t4Azimuth}" oninput="t4Azimuth=+this.value; renderStep();" />
+              <div class="grid-2">
+                <button onclick="t4Azimuth=45; renderStep();" class="btn btn-ghost btn-sm">Brantford NE/SW (045°)</button>
+                <button onclick="t4Azimuth=135; renderStep();" class="btn btn-ghost btn-sm">Brantford SE/NW (135°)</button>
+              </div>
+            </div>
+          </div>
+        `;
+        startT4CompassCanvas();
+      } else if (s === 2) {
+        body.innerHTML = `
+          <div class="stack">
+            <h2 style="font-family:var(--font-display); font-size:15.5px; margin:0; color:#fde68a;">Inside-Out Opposites · Starrgram 4</h2>
+            <div class="card emerald-aura" style="font-size:12.5px; color:#e2e8f0; line-height:1.6;">
+              Seeing a Negative and Positive Anchor pair photographed at the exact same moment 180° apart turns subtle single-pole hints into unmistakable inside-out opposites—dense attractive center on one horizon, open projective V on the opposite horizon.
+            </div>
+          </div>
+        `;
+      } else {
+        const qs = [
+          { q: '1. If you spot a Negative Anchor Ship field at 045° NE, where is its paired Positive partner?', o: ['At 135° SE (90° away)', 'At 225° SW (180° opposite)', 'Directly overhead at zenith'], a: 1, exp: 'Anchor pairs lock 180° opposite across the sky (045° + 180° = 225° SW).' },
+          { q: '2. How do Mother, Father, and Mobile Scout ships travel inside an Anchor Ship field?', o: ['Chemical rocket exhaust', 'Magnetic field interaction against the Anchor alignment under pure thought', 'Prevailing jet-stream winds'], a: 1, exp: 'Starrgram 2 explains mobile ships play their magnetic fields against the Anchor alignment under pure thought.' }
+        ];
+        const ok = qs.every((x, i) => t4q3[i] === x.a);
+        if (ok) completeLesson('t4_l3');
+        body.innerHTML = renderQuizHTML('Lesson 3 Mastery Check', qs, t4q3, 't4q3', ok, 't4_l4', 'Next: Mother/Father Ships & 4D Depth →');
+      }
+    }
+
+    function startT4CompassCanvas() {
+      const s = setupCanvas('cT4Compass', 175);
+      if (!s) return;
+      const { ctx, w, h } = s;
+      ctx.clearRect(0, 0, w, h);
+      const cx = w / 2, cy = h / 2, R = 64;
+
+      ctx.strokeStyle = 'rgba(200,164,93,0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+      const rad = (t4Azimuth - 90) * Math.PI / 180;
+      const nx = cx + Math.cos(rad) * R, ny = cy + Math.sin(rad) * R;
+      const px = cx - Math.cos(rad) * R, py = cy - Math.sin(rad) * R;
+
+      for (let k = -2; k <= 2; k++) {
+        const perpX = -Math.sin(rad) * k * 16;
+        const perpY = Math.cos(rad) * k * 16;
+        ctx.beginPath();
+        ctx.moveTo(nx, ny);
+        ctx.quadraticCurveTo(cx + perpX, cy + perpY, px, py);
+        ctx.strokeStyle = k === 0 ? '#f59e0b' : 'rgba(94,190,196,0.45)';
+        ctx.lineWidth = k === 0 ? 2.2 : 1.2;
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(nx, ny, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#060d10'; ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('−', nx, ny + 3.5);
+
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#060d10';
+      ctx.fillText('+', px, py + 3.5);
+    }
+
+    function renderT4L4(body, s) {
+      if (s === 0) {
+        body.innerHTML = `
+          <div class="stack">
+            <h2 style="font-family:var(--font-display); font-size:16px; margin:0; color:#fde68a;">Mother Ships, Father Ships & The 4D Depth Rule</h2>
+            <p style="font-size:12px; color:var(--text-sub); line-height:1.55; margin:0;">
+              Only ${parseTerms('[[mother_father_ships|Mother Ships]]')} teleport in from outside Pluto, deploying Anchor, Father, and Mobile Scout ships. Unlike vertical Anchor arrays, Mother and Father fields stretch <strong>horizontally across the sky</strong> without a horizon apex.
+            </p>
+            <div class="card emerald-aura stack-sm" style="font-size:11.5px; color:var(--text-sub); line-height:1.5;">
+              <div><strong style="color:#fde68a;">Universal 4D Depth Rule:</strong> Lower 4D level = lower frequency = higher density. <strong>Higher in 4D</strong> produces long radials with no condensation; <strong>lower in 4D</strong> produces shorter/fewer radials and heavier self-precipitated ${parseTerms('[[condensates|Condensates]]')}.</div>
+              <div><strong style="color:#38bdf8;">Mother Ship (Negative):</strong> Bold, heavily dressed tubular arrays around saucer, cigar, or miles-long pipe hulls.</div>
+              <div><strong style="color:#facc15;">Father Ship (Positive):</strong> Decimated center bordered by frills, eyelashes, fringes, or feathery fronds; pairs with Mother Ships parallel or at <strong>90° ("T-bone")</strong>.</div>
+            </div>
+          </div>
+        `;
+      } else if (s === 1) {
+        const isMother = t4ShipPol === 'mother';
+        body.innerHTML = `
+          <div class="stack-sm">
+            <div class="row-between">
+              <h2 style="font-family:var(--font-display); font-size:14.5px; margin:0; color:#fde68a;">4D Octave Depth & Pair Lab</h2>
+              <span class="badge" style="background:rgba(245,158,11,0.2); color:#fde68a;">4D Level ${t4Octave}/49</span>
+            </div>
+            <div class="grid-2">
+              <button onclick="t4ShipPol='mother'; renderStep();" class="btn btn-sm ${isMother ? 'btn-amber' : 'btn-ghost'}">Mother Ship (Tubes)</button>
+              <button onclick="t4ShipPol='father'; renderStep();" class="btn btn-sm ${!isMother ? 'btn-amber' : 'btn-ghost'}">Father Ship (Frills)</button>
+            </div>
+            <div class="canvas-box"><canvas id="cT4Depth"></canvas><div class="canvas-tag">${t4Octave >= 30 ? 'High 4D: Long Radials · Low Condensate' : 'Low 4D: Short Radials · Dense Hull'}</div></div>
+            <div class="card stack-sm" style="padding:10px;">
+              <div class="row-between" style="font-size:11px;"><strong>4D Octave Altitude</strong><span>${t4Octave >= 30 ? 'Upper 4D (Ionized Radials)' : 'Lower 4D (Dense Condensate)'}</span></div>
+              <input type="range" min="5" max="49" value="${t4Octave}" oninput="t4Octave=+this.value; renderStep();" />
+              <div class="grid-2">
+                <button onclick="t4PairOrient='parallel'; renderStep();" class="btn btn-sm ${t4PairOrient==='parallel' ? 'btn-emerald' : 'btn-ghost'}">Parallel Hookup</button>
+                <button onclick="t4PairOrient='tbone'; renderStep();" class="btn btn-sm ${t4PairOrient==='tbone' ? 'btn-emerald' : 'btn-ghost'}">90° T-Bone Hookup</button>
+              </div>
+            </div>
+          </div>
+        `;
+        startT4DepthCanvas();
+      } else if (s === 2) {
+        const srcObj = SOURCES.find(x => x.id === 'b3_starrgram_05');
+        body.innerHTML = `
+          <div class="stack">
+            <h2 style="font-family:var(--font-display); font-size:15.5px; margin:0; color:#fde68a;">Grounded Source · ${srcObj.book}</h2>
+            ${srcObj.chunks.map(c => `
+              <div class="card emerald-aura stack-sm">
+                <span class="dim-pill" style="width:fit-content; color:#34d399; font-family:monospace;">${c.cid}</span>
+                <p style="font-size:12.5px; color:#e2e8f0; line-height:1.6; margin:0;">${parseTerms(c.text)}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        const qs = [
+          { q: '1. According to the 4D Depth Rule, what happens when a Mother or Father Ship descends into lower 4D levels?', o: ['Radials grow infinitely long', 'Radials shorten/diminish while self-precipitated cloud condensation becomes denser', 'It turns into an Anchor Ship'], a: 1, exp: 'Lower 4D frequency = higher density: fewer radials and thicker ship-shaped condensations.' },
+          { q: '2. How do Mother and Father Ship fields differ geometrically from Anchor Ship fields?', o: ['They stretch horizontally across the sky without converging at a horizon apex', 'They only appear at night', 'They never occur in pairs'], a: 0, exp: 'Mother and Father fields lie across the sky with border radials rather than converging 10°–15° above the horizon.' }
+        ];
+        const ok = qs.every((x, i) => t4q4[i] === x.a);
+        if (ok) completeLesson('t4_l4');
+        body.innerHTML = renderQuizHTML('Track 4 Capstone Check', qs, t4q4, 't4q4', ok, 't5_l1', 'Start Track 5: Radionic Fall Holes →');
+      }
+    }
+
+    function startT4DepthCanvas() {
+      const s = setupCanvas('cT4Depth', 165);
+      if (!s) return;
+      const { ctx, w, h } = s;
+      ctx.clearRect(0, 0, w, h);
+      const cx = w / 2, cy = h / 2;
+      const norm = (t4Octave - 5) / 44;
+      const radLen = 12 + norm * 42;
+      const hullAlpha = 0.85 - norm * 0.65;
+      const isMother = t4ShipPol === 'mother';
+
+      const count = isMother ? 14 : 22;
+      for (let i = 0; i < count; i++) {
+        const x = cx - 75 + (i / (count - 1)) * 150;
+        ctx.beginPath();
+        ctx.moveTo(x, cy - 10);
+        ctx.lineTo(x + (isMother ? 0 : Math.sin(i) * 5), cy - 10 - radLen);
+        ctx.moveTo(x, cy + 10);
+        ctx.lineTo(x + (isMother ? 0 : Math.cos(i) * 5), cy + 10 + radLen);
+        ctx.strokeStyle = isMother ? 'rgba(56,189,248,0.65)' : 'rgba(250,204,21,0.65)';
+        ctx.lineWidth = isMother ? 2.6 : 1.1;
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = `rgba(248,250,252,${hullAlpha})`;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 80, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(16,185,129,0.75)';
+      ctx.lineWidth = 2;
+      if (t4PairOrient === 'parallel') {
+        ctx.strokeRect(cx - 60, cy + 28, 120, 6);
+      } else {
+        ctx.strokeRect(cx + 88, cy - 45, 6, 90);
+      }
+    }
+
+    const T5_HOLES = [
+      { title: 'Case A · Circular Deck Opening', desc: 'Cigar-shaped condensate centered in a clean cloud opening with symmetric, delicate eyelash frills around both ends.', ans: 'father' },
+      { title: 'Case B · Mid-Level Cloud Punch', desc: 'Elongated hull condensation framed by bold short tubes and tendrils holding back the surrounding cloud deck.', ans: 'mother' },
+      { title: 'Case C · Plain Grey Shadow', desc: 'Uniform grey ice-crystal fallstreak shadow with zero internal radial fringes, tubes, or central hull structure.', ans: 'plain' }
+    ];
+
+    function renderT5L1(body, s) {
+      if (s === 0) {
+        body.innerHTML = `
+          <div class="stack">
+            <h2 style="font-family:var(--font-display); font-size:16px; margin:0; color:#99f6e4;">Radionic Fall Holes & Lower-Cloud Layers</h2>
+            <p style="font-size:12px; color:var(--text-sub); line-height:1.55; margin:0;">
+              Mother and Father fields appear in lower cloud layers far more frequently than Anchor fields across 70+ cloud types. When a Mother or Father Ship descends low and holds steady for communication, its magnetic field pressure punches a ${parseTerms('[[fall_holes|Radionic Fall Hole]]')}.
+            </p>
+            <div class="card emerald-aura stack-sm" style="font-size:11.5px; color:var(--text-sub); line-height:1.5;">
+              <div><strong style="color:#facc15;">Father Ship Fall Hole Tell:</strong> Symmetrical <strong>frilly eyelash ionizations</strong> radiating around a cigar condensate inside the opening.</div>
+              <div><strong style="color:#38bdf8;">Mother Ship Fall Hole Tell:</strong> Bold <strong>short tendrils or tubes</strong> framing the central condensate.</div>
+              <div><strong style="color:#94a3b8;">Non-Radionic Fallstreak:</strong> Plain non-descript grey ice-crystal shadow without radial geometry.</div>
+            </div>
+          </div>
+        `;
+      } else if (s === 1) {
+        const cur = T5_HOLES[t5HoleIdx];
+        const doneCnt = T5_HOLES.filter((h, i) => t5HoleAnswers[i] === h.ans).length;
+        body.innerHTML = `
+          <div class="stack-sm">
+            <div class="row-between">
+              <h2 style="font-family:var(--font-display); font-size:14.5px; margin:0; color:#99f6e4;">Fall Hole Diagnostic Loupe</h2>
+              <span class="badge" style="background:rgba(94,190,196,0.2); color:#99f6e4;">Verified ${doneCnt}/3</span>
+            </div>
+            <div class="pills-row">
+              ${T5_HOLES.map((h, i) => `<button onclick="t5HoleIdx=${i}; renderStep();" class="pill-btn ${i===t5HoleIdx?'active':''}">${h.title.split('·')[0]} ${t5HoleAnswers[i]===h.ans?'✓':''}</button>`).join('')}
+            </div>
+            <div class="card emerald-aura stack-sm">
+              <div style="font-size:12.5px; font-weight:700; color:#f8fafc;">${cur.title}</div>
+              <p style="font-size:12px; color:var(--text-sub); margin:0; line-height:1.5;">${cur.desc}</p>
+              <div class="stack-sm">
+                <button onclick="t5HoleAnswers[${t5HoleIdx}]='father'; renderStep();" class="quiz-opt ${t5HoleAnswers[t5HoleIdx]==='father'?(cur.ans==='father'?'ok':'bad'):''}">Positive Father Ship Fall Hole (Eyelash Frills)</button>
+                <button onclick="t5HoleAnswers[${t5HoleIdx}]='mother'; renderStep();" class="quiz-opt ${t5HoleAnswers[t5HoleIdx]==='mother'?(cur.ans==='mother'?'ok':'bad'):''}">Negative Mother Ship Fall Hole (Tubes & Tendrils)</button>
+                <button onclick="t5HoleAnswers[${t5HoleIdx}]='plain'; renderStep();" class="quiz-opt ${t5HoleAnswers[t5HoleIdx]==='plain'?(cur.ans==='plain'?'ok':'bad'):''}">Non-Radionic Grey Fallstreak Shadow</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (s === 2) {
+        const srcObj = SOURCES.find(x => x.id === 'b3_starrgram_11');
+        body.innerHTML = `
+          <div class="stack">
+            <h2 style="font-family:var(--font-display); font-size:15.5px; margin:0; color:#99f6e4;">Grounded Source · ${srcObj.book}</h2>
+            ${srcObj.chunks.map(c => `
+              <div class="card emerald-aura stack-sm">
+                <span class="dim-pill" style="width:fit-content; color:#34d399; font-family:monospace;">${c.cid}</span>
+                <p style="font-size:12.5px; color:#e2e8f0; line-height:1.6; margin:0;">${parseTerms(c.text)}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        const qs = [
+          { q: '1. What creates the circular opening around a craft in a Radionic Fall Hole?', o: ['Jet wingtip vortices', 'Outward magnetic field pressure pushing cloud moisture back around the stationary ship', 'Surface thermal updrafts'], a: 1, exp: 'Starrgram 11 explains the ship’s magnetic field pressure pushes surrounding cloud moisture outward.' },
+          { q: '2. Which internal feature distinguishes a Father Ship Fall Hole from a Mother Ship Fall Hole?', o: ['Frilly eyelash ionizations around the cigar condensate (vs. Mother Ship tendrils/tubes)', 'A 10° horizon apex', 'Complete absence of any central cloud'], a: 0, exp: 'Father Ships display delicate eyelash frills; Mother Ships display bolder tendrils or tubes.' }
+        ];
+        const ok = qs.every((x, i) => t5q1[i] === x.a);
+        if (ok) completeLesson('t5_l1');
+        body.innerHTML = renderQuizHTML('Lesson 1 Mastery Check', qs, t5q1, 't5q1', ok, 't5_l2', 'Next: Rainbow Prismatics & Media →');
+      }
+    }
+
+    function renderT5L2(body, s) {
+      if (s === 0) {
+        body.innerHTML = `
+          <div class="stack">
+            <h2 style="font-family:var(--font-display); font-size:16px; margin:0; color:#99f6e4;">Rainbow Prismatics & Global Media Evidence</h2>
+            <p style="font-size:12px; color:var(--text-sub); line-height:1.55; margin:0;">
+              Iridescent clouds and circumhorizontal arcs ("fire rainbows") occur when sunlight refracts through ${parseTerms('[[radionic_ships|Radionic Cloud Fields]]')} and ${parseTerms('[[fall_holes|Fall Holes]]')} at favorable angles, often lighting up nearby Mobile Scout clusters.
+            </p>
+            <div class="card emerald-aura stack-sm" style="font-size:11.5px; color:var(--text-sub); line-height:1.55;">
+              <div><strong style="color:#fde68a;">"Two of Something Proves the Something":</strong> Book III's core evidentiary rule—matching identical polarity geometries across independent continents and archives proves structured magnetic fields rather than random wind.</div>
+              <div><strong style="color:#99f6e4;">Media & Broadcast Backdrops:</strong> Once trained, you can spot Anchor arrays and Mother/Father fields in everyday weather photos, news broadcasts, and film/TV backdrops.</div>
+            </div>
+          </div>
+        `;
+      } else if (s === 1) {
+        const inArc = t5SunAngle >= 18 && t5SunAngle <= 32;
+        const foundCnt = t5MediaFound.filter(Boolean).length;
+        body.innerHTML = `
+          <div class="stack-sm">
+            <div class="row-between">
+              <h2 style="font-family:var(--font-display); font-size:14.5px; margin:0; color:#99f6e4;">Prismatic Angle & Media Spotter</h2>
+              <span class="badge" style="background:rgba(94,190,196,0.2); color:#99f6e4;">Media Logged ${foundCnt}/3</span>
+            </div>
+            <div class="card stack-sm" style="padding:10px;">
+              <div class="row-between" style="font-size:11px;"><strong>Solar Incidence Angle: ${t5SunAngle}°</strong><span style="color:${inArc ? '#6ee7b7' : 'var(--text-muted)'};">${inArc ? '✦ Circumhorizontal Arc Active!' : 'Adjust to 18°–32°'}</span></div>
+              <input type="range" min="5" max="55" value="${t5SunAngle}" oninput="t5SunAngle=+this.value; renderStep();" />
+              <div style="height:10px; border-radius:99px; background:${inArc ? 'linear-gradient(90deg,#ef4444,#f59e0b,#10b981,#38bdf8,#a78bfa)' : '#1e293b'}; transition:all 0.25s;"></div>
+            </div>
+            <div class="stack-sm">
+              <button onclick="t5MediaFound[0]=true; renderStep();" class="quiz-opt ${t5MediaFound[0] ? 'ok' : ''}">1. News Broadcast Skyline → Tap to log Negative Cotton-Wad Anchor Array</button>
+              <button onclick="t5MediaFound[1]=true; renderStep();" class="quiz-opt ${t5MediaFound[1] ? 'ok' : ''}">2. Architectural Plaza Photo → Tap to log Positive Flying-V Anchor Field</button>
+              <button onclick="t5MediaFound[2]=true; renderStep();" class="quiz-opt ${t5MediaFound[2] ? 'ok' : ''}">3. Film Opening Credits → Tap to log Horizontal Mother Ship Tube Field</button>
+            </div>
+          </div>
+        `;
+      } else if (s === 2) {
+        body.innerHTML = `
+          <div class="stack">
+            <h2 style="font-family:var(--font-display); font-size:15.5px; margin:0; color:#99f6e4;">Independent Reproducibility · Starrgrams 13–15</h2>
+            <div class="card emerald-aura" style="font-size:12.5px; color:#e2e8f0; line-height:1.6;">
+              Whether captured over Brantford, Ontario, coastal Nova Scotia, Australia, or unremarked in a televised weather report, identical polarity geometries repeat worldwide because the underlying 4D magnetic field rules are invariant.
+            </div>
+          </div>
+        `;
+      } else {
+        const qs = [
+          { q: '1. What causes circumhorizontal rainbow arcs in Radionic cloud formations?', o: ['Burning atmospheric gases', 'Sunlight refracting through Radionic cloud fields and Fall Holes at favorable angles', 'Camera lens flares only'], a: 1, exp: 'Starrgram 15 explains these are sun-caused prismatic effects upon Radionic clouds and Fall Holes.' },
+          { q: '2. What is Book III’s rule for verifying Radionic patterns across independent locations?', o: ['Two of something proves the something', 'Only satellite photos are valid', 'Every cloud must last 24 hours'], a: 0, exp: 'Matching identical field structures across independent captures confirms non-random magnetic geometry.' }
+        ];
+        const ok = qs.every((x, i) => t5q2[i] === x.a);
+        if (ok) completeLesson('t5_l2');
+        body.innerHTML = renderQuizHTML('Lesson 2 Mastery Check', qs, t5q2, 't5q2', ok, 't5_l3', 'Next: Mobile Scouts & Fence Posts →');
+      }
+    }
+
+    function renderT5L3(body, s) {
+      if (s === 0) {
+        body.innerHTML = `
+          <div class="stack">
+            <h2 style="font-family:var(--font-display); font-size:16px; margin:0; color:#99f6e4;">The 4th Octave & Visible Ship Condensates</h2>
+            <p style="font-size:12px; color:var(--text-sub); line-height:1.55; margin:0;">
+              Of the 49 levels (7 octaves) in the 4th dimension, the <strong>4th octave</strong> bridges lower and higher astral planes and is the busiest operational zone for Armageddon cleanup and ${parseTerms('[[mobile_scout_ships|Mobile Scout Ships]]')}.
+            </p>
+            <div class="card emerald-aura stack-sm" style="font-size:11.5px; color:var(--text-sub); line-height:1.55;">
+              <div><strong style="color:#f8fafc;">Mobile Scout Ships:</strong> Most numerous craft; produce minimal radials. Virtual 3D visibility renders <strong>Positive</strong> poles as molybdenum-silver saucers/pills ("silver M&Ms") and <strong>Negative</strong> poles as dark blobs.</div>
+              <div><strong style="color:#fde68a;">Anchor "Fence Posts" & Semaphores:</strong> Before anchoring a full field, Anchor Ships can appear condensated like a vertical fence post or semaphore arm standing on a diffuse "skateboard" foot—<strong>dark body</strong> for Negative, <strong>light body on a dark foot</strong> for Positive.</div>
+            </div>
+          </div>
+        `;
+      } else if (s === 1) {
+        const matched = T5_COND_PROFILES.filter(p => t5CondMap[p.id] === p.ans).length;
+        body.innerHTML = `
+          <div class="stack-sm">
+            <div class="row-between">
+              <h2 style="font-family:var(--font-display); font-size:14.5px; margin:0; color:#99f6e4;">Condensate Polarity Workbench</h2>
+              <span class="badge" style="background:rgba(94,190,196,0.2); color:#99f6e4;">Matched ${matched}/4</span>
+            </div>
+            <div class="stack-sm">
+              ${T5_COND_PROFILES.map(p => {
+                const isOk = t5CondMap[p.id] === p.ans;
+                const isSel = t5CondSel === p.id;
+                return `
+                  <button onclick="t5CondSel='${p.id}'; renderStep();" class="quiz-opt ${isOk ? 'ok' : ''}" style="${isSel && !isOk ? 'border-color:#5ebec4; background:rgba(94,190,196,0.14);' : ''}">
+                    <div class="row-between">
+                      <span>${p.label}</span>
+                      <span class="dim-pill" style="color:${isOk ? '#6ee7b7' : '#99f6e4'};">${isOk ? '✓ Matched' : (isSel ? 'Selected' : 'Tap')}</span>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div class="grid-2" style="margin-top:4px;">
+              <button onclick="assignT5Cond('scout_pos')" class="btn btn-ghost btn-sm">Scout · Positive (+)</button>
+              <button onclick="assignT5Cond('scout_neg')" class="btn btn-ghost btn-sm">Scout · Negative (−)</button>
+              <button onclick="assignT5Cond('anchor_neg')" class="btn btn-ghost btn-sm">Anchor · Negative (−)</button>
+              <button onclick="assignT5Cond('anchor_pos')" class="btn btn-ghost btn-sm">Anchor · Positive (+)</button>
+            </div>
+          </div>
+        `;
+      } else if (s === 2) {
+        const srcObj = SOURCES.find(x => x.id === 'b3_starrgram_16');
+        body.innerHTML = `
+          <div class="stack">
+            <h2 style="font-family:var(--font-display); font-size:15.5px; margin:0; color:#99f6e4;">Grounded Source · ${srcObj.book}</h2>
+            ${srcObj.chunks.map(c => `
+              <div class="card emerald-aura stack-sm">
+                <span class="dim-pill" style="width:fit-content; color:#34d399; font-family:monospace;">${c.cid}</span>
+                <p style="font-size:12.5px; color:#e2e8f0; line-height:1.6; margin:0;">${parseTerms(c.text)}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        const qs = [
+          { q: '1. Which sub-band of the 4th dimension is the busiest zone for Armageddon cleanup and Mobile Scouts?', o: ['1st octave', '4th octave (bridging lower three and higher three astral planes)', '49th level only'], a: 1, exp: 'Starrgram 16 identifies the 4th octave of the 4th dimension as the primary operational bridge.' },
+          { q: '2. How does a Positive Anchor Ship semaphore/banana condensate obey polarity shading rules?', o: ['Dark body on a light foot', 'Light condensation body on a dark condensated foot', 'Invisible in all light'], a: 1, exp: 'Negative Anchor fence posts are dark-bodied; Positive semaphore forms have a light body on a dark foot.' }
+        ];
+        const ok = qs.every((x, i) => t5q3[i] === x.a);
+        if (ok) completeLesson('t5_l3');
+        body.innerHTML = renderQuizHTML('Lesson 3 Mastery Check', qs, t5q3, 't5q3', ok, 't5_l4', 'Next: Sylphs, Sprites & Pleiadian Fleet →');
+      }
+    }
+
+    function assignT5Cond(code) {
+      if (!t5CondSel) return;
+      const prof = T5_COND_PROFILES.find(x => x.id === t5CondSel);
+      if (prof && prof.ans === code) {
+        t5CondMap[prof.id] = code;
+        const nextUn = T5_COND_PROFILES.find(x => t5CondMap[x.id] !== x.ans);
+        t5CondSel = nextUn ? nextUn.id : null;
+      }
+      renderStep();
+    }
+
+    function renderT5L4(body, s) {
+      if (s === 0) {
+        body.innerHTML = `
+          <div class="stack">
+            <h2 style="font-family:var(--font-display); font-size:16px; margin:0; color:#99f6e4;">Sylphs, Sprites & The Auxiliary Pleiadian Fleet</h2>
+            <div class="card emerald-aura stack-sm" style="font-size:11.5px; color:var(--text-sub); line-height:1.55;">
+              <div><strong style="color:#fde68a;">Sprites vs. Sylphs:</strong> <strong>Sprites</strong> are 3D partially sentient beings just above the human visible spectrum (seen by animals and digital cameras). ${parseTerms('[[sylphs|Sylphs]]')} are 4D astral <em>Midway Spirits</em> (originally initiating fauna for Andromeda); non-Luciferian lines became Sylphs (historically Dragons, Thunderbirds, Wingmakers), while Luciferian-aligned ones shrank into Gremlins.</div>
+              <div><strong style="color:#99f6e4;">Sylph Recognition Rule:</strong> Sylphs form <strong>self-contained</strong> water-molecule condensations with <strong>zero outward radial lines</strong>, showing long necks and beaks across sky-schooner, reptilian, or bird-like sizes.</div>
+              <div><strong style="color:#38bdf8;">Auxiliary Pleiadian Fleet:</strong> Distinct from the small outer-ego Ashtar faction, the sanctioned ${parseTerms('[[pleiadian_fleet|Auxiliary Pleiadian Fleet]]')} assists the Heavenly Host during Earth's Aquarian return to 5D.</div>
+            </div>
+          </div>
+        `;
+      } else if (s === 1) {
+        body.innerHTML = `
+          <div class="stack-sm">
+            <div class="row-between">
+              <h2 style="font-family:var(--font-display); font-size:14.5px; margin:0; color:#99f6e4;">Entity vs. Ship Radial Filter</h2>
+              <button onclick="t5ShowRadials=!t5ShowRadials; renderStep();" class="btn btn-teal btn-sm">${t5ShowRadials ? 'Mode: Radionic Ship' : 'Mode: Self-Contained Sylph'}</button>
+            </div>
+            <div class="canvas-box"><canvas id="cT5Sylph"></canvas><div class="canvas-tag">${t5ShowRadials ? 'Outward Magnetic Radials → Radionic Craft' : 'Zero Outward Radials + Long Neck → 4D Sylph'}</div></div>
+            <div class="grid-3">
+              <button onclick="t5EntityTab='sylph'; t5ShowRadials=false; renderStep();" class="btn btn-sm ${t5EntityTab==='sylph'?'btn-emerald':'btn-ghost'}">4D Sylph</button>
+              <button onclick="t5EntityTab='sprite'; t5ShowRadials=false; renderStep();" class="btn btn-sm ${t5EntityTab==='sprite'?'btn-emerald':'btn-ghost'}">3D Sprite</button>
+              <button onclick="t5EntityTab='pleiadian'; t5ShowRadials=true; renderStep();" class="btn btn-sm ${t5EntityTab==='pleiadian'?'btn-emerald':'btn-ghost'}">Pleiadian Ally</button>
+            </div>
+            <div class="card" style="font-size:11.5px; color:var(--text-sub); line-height:1.5; padding:10px;">
+              ${t5EntityTab === 'sylph'
+                ? '<strong>4D Sylph:</strong> Self-contained condensation, long neck & beak silhouette, rides jet streams, and helps clear chemtrail haze.'
+                : t5EntityTab === 'sprite'
+                ? '<strong>3D Sprite:</strong> Lives in 3D just above human visible light; captured by digital cameras whose UV cutoff sits above human vision.'
+                : '<strong>Auxiliary Pleiadian Fleet:</strong> Sanctioned positive adjunct fleet working in harmony with the Heavenly Host during Aquarius.'}
+            </div>
+          </div>
+        `;
+        startT5SylphCanvas();
+      } else if (s === 2) {
+        const srcObj = SOURCES.find(x => x.id === 'b3_starrgram_16');
+        body.innerHTML = `
+          <div class="stack">
+            <h2 style="font-family:var(--font-display); font-size:15.5px; margin:0; color:#99f6e4;">Grounded Source · ${srcObj.book}</h2>
+            ${srcObj.chunks.map(c => `
+              <div class="card emerald-aura stack-sm">
+                <span class="dim-pill" style="width:fit-content; color:#34d399; font-family:monospace;">${c.cid}</span>
+                <p style="font-size:12.5px; color:#e2e8f0; line-height:1.6; margin:0;">${parseTerms(c.text)}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        const qs = [
+          { q: '1. How do you distinguish a 4D Sylph cloud condensation from a Radionnic Ship field?', o: ['Sylphs always converge 10° above the horizon', 'Sylphs form self-contained condensations with long necks/beaks and zero outward radial lines', 'Sylphs only appear underground'], a: 1, exp: 'Starrgram 10 notes Sylph ionizations are self-contained and do not extend outward into radial arrays.' },
+          { q: '2. Why can digital cameras photograph 3D Sprites that are invisible to the naked human eye?', o: ['Cameras detect X-rays', 'Digital sensors cut off infrared below human sight, but leave the upper band open up to ultraviolet', 'Sprites emit radio waves only'], a: 1, exp: 'Starrgram 10 explains digital camera sensors extend above normal human visible light up to the UV cutoff.' },
+          { q: '3. How does Book III characterize the Auxiliary Pleiadian Fleet?', o: ['A sanctioned positive adjunct fleet assisting the Heavenly Host (distinct from the small Ashtar group)', 'Identical to quarantined tin pots', 'A 1D phenomenon'], a: 0, exp: 'Starrgram 19 distinguishes the large, sanctioned positive Pleiadian Fleet from the small outer-ego Ashtar group.' }
+        ];
+        const ok = qs.every((x, i) => t5q4[i] === x.a);
+        if (ok) completeLesson('t5_l4');
+        body.innerHTML = renderQuizHTML('Track 5 Final Sky Audit', qs, t5q4, 't5q4', ok, null, 'Complete Tracks 1–5 & View Mastery Badges ✓');
+      }
+    }
+
+    function startT5SylphCanvas() {
+      const s = setupCanvas('cT5Sylph', 165);
+      if (!s) return;
+      const { ctx, w, h } = s;
+      ctx.clearRect(0, 0, w, h);
+      const cx = w / 2, cy = h / 2 + 6;
+
+      if (t5ShowRadials) {
+        for (let i = -6; i <= 6; i++) {
+          ctx.beginPath();
+          ctx.moveTo(cx + i * 11, cy - 8);
+          ctx.lineTo(cx + i * 16, 14);
+          ctx.strokeStyle = 'rgba(94,190,196,0.55)';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = 'rgba(248,250,252,0.86)';
+      ctx.beginPath();
+      ctx.moveTo(cx - 65, cy + 8);
+      ctx.quadraticCurveTo(cx - 20, cy - 16, cx + 22, cy - 6);
+      ctx.quadraticCurveTo(cx + 52, cy - 28, cx + 72, cy - 34);
+      ctx.lineTo(cx + 84, cy - 30);
+      ctx.quadraticCurveTo(cx + 55, cy - 14, cx + 32, cy + 10);
+      ctx.quadraticCurveTo(cx - 15, cy + 18, cx - 65, cy + 8);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    let gCat = 'All', gBmOnly = false, gActiveId = null;
+    function initGlossary() {
+      const cats = ['All', ...Object.keys(CAT_COLORS)];
+      document.getElementById('glossaryCats').innerHTML = cats.map(c =>
+        `<button onclick="gCat='${c}'; renderGlossary();" data-gc="${c}" class="pill-btn ${c==='All'?'active':''}">${c}</button>`
+      ).join('');
+      document.getElementById('glossarySearch').oninput = () => renderGlossary();
+      renderGlossary();
+    }
+    function toggleBmFilter() {
+      gBmOnly = !gBmOnly;
+      document.getElementById('bmFilterBtn').style.color = gBmOnly ? 'var(--gold-light)' : 'var(--text-sub)';
+      renderGlossary();
+    }
+    function renderGlossary() {
+      document.querySelectorAll('[data-gc]').forEach(b => b.classList.toggle('active', b.dataset.gc === gCat));
+      const q = (document.getElementById('glossarySearch').value || '').toLowerCase().trim();
+      const list = GLOSSARY.filter(g => {
+        if (gCat !== 'All' && g.category !== gCat) return false;
+        if (gBmOnly && !state.bookmarks.includes(g.id)) return false;
+        if (q && !g.term.toLowerCase().includes(q) && !(g.aliases||'').toLowerCase().includes(q) && !g.quick.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById('glossaryCount').textContent = `Showing ${list.length} of ${GLOSSARY.length} terms`;
+      document.getElementById('glossaryCards').innerHTML = list.map(g => `
+        <button onclick="openGlossary('${g.id}')" class="card" style="width:100%; text-align:left; cursor:pointer; padding:11px 13px;">
+          <div class="row-between">
+            <div style="font-family:var(--font-display); font-size:13.5px; font-weight:700; color:var(--text-main);">${g.term}</div>
+            <span class="dim-pill" style="color:var(--gold-light);">${g.mentions}${state.bookmarks.includes(g.id)?' ★':''}</span>
+          </div>
+          <div style="font-size:10px; color:${CAT_COLORS[g.category] || '#c8a45d'}; margin:2px 0 4px; font-weight:600;">${g.category}</div>
+          <div style="font-size:11.5px; color:var(--text-muted); line-height:1.4;">${g.quick}</div>
+        </button>
+      `).join('');
+    }
+    function openGlossary(id) {
+      const g = getGlossaryEntry(id);
+      gActiveId = id;
+      document.getElementById('gmCat').textContent = g.category;
+      document.getElementById('gmTerm').textContent = g.term;
+      document.getElementById('gmAlias').textContent = g.aliases ? 'Also: ' + g.aliases : '';
+      document.getElementById('gmAnchor').textContent = '◈ ' + g.anchor;
+      document.getElementById('gmQuick').textContent = g.quick;
+      document.getElementById('gmDetail').textContent = g.detail;
+      document.getElementById('gmSource').textContent = g.source;
+      const tot = Math.max(1, g.books[0] + g.books[1] + g.books[2]);
+      document.getElementById('gmMentions').textContent = `${g.mentions} mentions`;
+      document.getElementById('gmB1').style.width = (g.books[0]/tot*100) + '%';
+      document.getElementById('gmB2').style.width = (g.books[1]/tot*100) + '%';
+      document.getElementById('gmB3').style.width = (g.books[2]/tot*100) + '%';
+      document.getElementById('gmCounts').innerHTML = `<span>Book I: ${g.books[0]}</span><span>Book II: ${g.books[1]}</span><span>Book III: ${g.books[2]}</span>`;
+      document.getElementById('gmBmBtn').style.color = state.bookmarks.includes(id) ? 'var(--gold-light)' : 'var(--text-muted)';
+      document.getElementById('gmRelated').innerHTML = (g.related||[]).map(rid => {
+        const rel = getGlossaryEntry(rid);
+        return `<button onclick="openGlossary('${rid}')" class="btn btn-ghost btn-sm" style="color:var(--gold-light);">${rel.term}</button>`;
+      }).join('');
+      document.getElementById('gmModal').classList.remove('hidden');
+    }
+    function toggleActiveBm() {
+      const i = state.bookmarks.indexOf(gActiveId);
+      if (i >= 0) state.bookmarks.splice(i, 1); else state.bookmarks.push(gActiveId);
+      saveState(); openGlossary(gActiveId); renderGlossary();
+    }
+    function closeGlossary() { document.getElementById('gmModal').classList.add('hidden'); }
+    function locateInGraph() {
+      const id = gActiveId; closeGlossary(); closePlayer();
+      switchTab('graph'); setGraphMode('network');
+      setTimeout(() => selectGraphNode(id), 50);
+    }
+
+    let gMode = 'network', gCatFilter = 'All', gNodes = [], gEdges = [], gSel = null, gCam = { x: 0, y: 0, z: 1 }, gPan = false, gPanStart = { x: 0, y: 0 };
+    function setGraphMode(m) {
+      gMode = m;
+      document.getElementById('graphNetWrap').classList.toggle('hidden', m !== 'network');
+      document.getElementById('graphRailWrap').classList.toggle('hidden', m === 'network');
+      document.getElementById('gModeNet').style.background = m==='network' ? 'rgba(200,164,93,0.22)' : 'transparent';
+      document.getElementById('gModeNet').style.color = m==='network' ? 'var(--gold-light)' : 'var(--text-muted)';
+      document.getElementById('gModeRail').style.background = m==='rail' ? 'rgba(200,164,93,0.22)' : 'transparent';
+      document.getElementById('gModeRail').style.color = m==='rail' ? 'var(--gold-light)' : 'var(--text-muted)';
+      if (m === 'network') requestAnimationFrame(() => { resizeGraph(); drawGraph(); });
+    }
+    function initGraph() {
+      const cats = ['All', ...Object.keys(CAT_COLORS)];
+      document.getElementById('graphCatPills').innerHTML = cats.map(c => `<button onclick="gCatFilter='${c}'; document.querySelectorAll('[data-grc]').forEach(b=>b.classList.toggle('active',b.dataset.grc==='${c}')); drawGraph();" data-grc="${c}" class="pill-btn ${c==='All'?'active':''}">${c}</button>`).join('');
+      const keys = Object.keys(CAT_COLORS);
+      gNodes = GLOSSARY.map(g => {
+        const ci = keys.indexOf(g.category), items = GLOSSARY.filter(x => x.category === g.category), pos = items.indexOf(g);
+        const ang = (ci/keys.length)*Math.PI*2 - Math.PI/2 + ((pos/Math.max(1, items.length-1))-0.5)*0.75;
+        const ring = 90 + (pos % 4)*42;
+        return { id: g.id, label: g.term, cat: g.category, col: CAT_COLORS[g.category], x: Math.cos(ang)*ring, y: Math.sin(ang)*ring, r: Math.max(7, Math.min(17, 6 + Math.sqrt(g.mentions)*0.35)) };
+      });
+      const nm = Object.fromEntries(gNodes.map(n => [n.id, n]));
+      gNodes.forEach(n => (getGlossaryEntry(n.id).related||[]).forEach(rid => { if (nm[rid] && n.id < rid) gEdges.push({ a: n.id, b: rid }); }));
+
+      const c = document.getElementById('graphCanvas'); let down = null;
+      c.onpointerdown = e => { gPan = true; down = { x: e.clientX, y: e.clientY }; gPanStart = { x: e.clientX - gCam.x, y: e.clientY - gCam.y }; };
+      window.addEventListener('pointermove', e => { if (!gPan) return; gCam.x = e.clientX - gPanStart.x; gCam.y = e.clientY - gPanStart.y; drawGraph(); });
+      window.addEventListener('pointerup', e => {
+        if (!gPan) return; gPan = false;
+        if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) {
+          const r = c.getBoundingClientRect(), wx = (e.clientX - r.left - r.width/2 - gCam.x)/gCam.z, wy = (e.clientY - r.top - r.height/2 - gCam.y)/gCam.z;
+          const hit = gNodes.find(n => (gCatFilter==='All' || n.cat===gCatFilter) && Math.hypot(wx-n.x, wy-n.y) <= n.r + 8);
+          if (hit) selectGraphNode(hit.id); else clearGraphSel();
+        }
+      });
+    }
+    function resizeGraph() {
+      const c = document.getElementById('graphCanvas'), b = document.getElementById('graphBox');
+      if (!c || !b) return;
+      const r = b.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      c.width = r.width * dpr; c.height = r.height * dpr;
+      c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function zoomGraph(f) { gCam.z = Math.max(0.5, Math.min(2.4, gCam.z*f)); drawGraph(); }
+    function resetGraph() { gCam = { x: 0, y: 0, z: 1 }; clearGraphSel(); }
+    function selectGraphNode(id) {
+      const n = gNodes.find(x => x.id === id); if (!n) return;
+      gSel = n; gCam.x = -n.x*gCam.z; gCam.y = -n.y*gCam.z - 25; drawGraph();
+      const g = getGlossaryEntry(id);
+      document.getElementById('gnCat').textContent = g.category;
+      document.getElementById('gnTitle').textContent = g.term;
+      document.getElementById('gnQuick').textContent = g.quick;
+      document.getElementById('gnMeta').textContent = `${g.mentions} mentions`;
+      document.getElementById('gnOpenBtn').onclick = () => openGlossary(id);
+      document.getElementById('graphNodePop').classList.remove('hidden');
+    }
+    function clearGraphSel() { gSel = null; document.getElementById('graphNodePop').classList.add('hidden'); drawGraph(); }
+    function drawGraph() {
+      const c = document.getElementById('graphCanvas'); if (!c) return;
+      const r = c.getBoundingClientRect(); if (!r.width || !r.height) return;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#060d10'; ctx.fillRect(0,0,r.width,r.height);
+      ctx.save(); ctx.translate(r.width/2 + gCam.x, r.height/2 + gCam.y); ctx.scale(gCam.z, gCam.z);
+      const nm = Object.fromEntries(gNodes.map(n => [n.id, n]));
+      gEdges.forEach(e => {
+        const a = nm[e.a], b = nm[e.b]; if (!a || !b) return;
+        const hi = gSel && (e.a===gSel.id || e.b===gSel.id);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = hi ? 'rgba(232,204,136,0.85)' : 'rgba(148,163,184,0.16)'; ctx.lineWidth = hi ? 1.8 : 0.8; ctx.stroke();
+      });
+      gNodes.forEach(n => {
+        if (gCatFilter !== 'All' && n.cat !== gCatFilter) return;
+        const isS = gSel && gSel.id === n.id;
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI*2); ctx.fillStyle = isS ? '#fff4d2' : n.col; ctx.fill();
+        ctx.font = `${isS?'700':'500'} 9.5px sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = isS ? '#fff4d2' : '#cbd5e1';
+        ctx.fillText(n.label.length > 20 ? n.label.slice(0,18)+'…' : n.label, n.x, n.y + n.r + 11);
+      });
+      ctx.restore();
+    }
+    function renderRail() {
+      document.getElementById('railList').innerHTML = RAIL_18D.map(grp => `
+        <div class="stack-sm">
+          <div style="font-size:10.5px; font-weight:700; text-transform:uppercase; color:${grp.col};">${grp.zone}</div>
+          ${grp.items.map(d => `
+            <details class="dim-item">
+              <summary>
+                <div class="row"><span class="badge" style="background:${grp.col}22; color:${grp.col}; border:1px solid ${grp.col}55;">${d.d}</span><strong style="font-size:12px;">${d.name}</strong></div>
+                <span style="color:var(--text-muted);">▾</span>
+              </summary>
+              <div style="padding:0 12px 12px; font-size:11.5px; color:var(--text-sub); line-height:1.5;">
+                <p style="margin:0 0 8px;">${d.role}</p>
+                <div class="row" style="flex-wrap:wrap; margin-bottom:6px;">${d.terms.map(id => `<button onclick="openGlossary('${id}')" class="btn btn-ghost btn-sm" style="color:var(--gold-light);">${getGlossaryEntry(id).term}</button>`).join('')}</div>
+                ${d.lesson ? `<button onclick="openPlayer('${d.lesson}')" class="btn btn-emerald btn-sm">▶ Launch ${d.lesson}</button>` : ''}
+              </div>
+            </details>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    let activeSrcBook = 3, activeSrc = 'b3_starrgram_01';
+    function setSourceBook(b) {
+      activeSrcBook = b;
+      [1, 2, 3].forEach(num => {
+        const btn = document.getElementById(`srcBook${num}Btn`);
+        const isAct = b === num;
+        btn.style.background = isAct ? (num === 3 ? 'rgba(94,190,196,0.22)' : 'rgba(200,164,93,0.22)') : 'transparent';
+        btn.style.color = isAct ? (num === 3 ? '#99f6e4' : 'var(--gold-light)') : 'var(--text-muted)';
+      });
+      const list = SOURCES.filter(s => s.bookNum === b);
+      if (list.length && !list.some(s => s.id === activeSrc)) activeSrc = list[0].id;
+      initSource();
+    }
+    function initSource() {
+      const list = SOURCES.filter(s => s.bookNum === activeSrcBook);
+      document.getElementById('sourcePills').innerHTML = list.map(s =>
+        `<button onclick="selectSource('${s.id}')" data-src="${s.id}" class="pill-btn ${s.id===activeSrc?'active':''}">${s.label}</button>`
+      ).join('');
+      renderSource();
+    }
+    function selectSource(id) {
+      activeSrc = id;
+      document.querySelectorAll('[data-src]').forEach(b => b.classList.toggle('active', b.dataset.src === id));
+      renderSource();
+    }
+    function renderSource() {
+      const s = SOURCES.find(x => x.id === activeSrc); if (!s) return;
+      document.getElementById('sourceBody').innerHTML = `
+        <div class="card stack">
+          <div style="border-bottom:1px solid var(--border-gold); padding-bottom:10px;">
+            <div style="font-size:10px; text-transform:uppercase; color:var(--gold-light); font-weight:700;">${s.book}</div>
+            <h2 style="font-family:var(--font-display); font-size:16px; margin:4px 0 0;">${s.title}</h2>
+          </div>
+          ${s.chunks.map(c => `
+            <div class="stack-sm">
+              <span class="dim-pill" style="width:fit-content; color:#34d399; border-color:rgba(16,185,129,0.4); font-family:monospace;">${c.cid}</span>
+              <p style="font-size:13px; color:#e2e8f0; line-height:1.65; margin:0;">${parseTerms(c.text)}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    document.getElementById('expandBtn').onclick = () => {
+      const f = document.getElementById('phoneFrame');
+      const exp = f.classList.toggle('expanded');
+      document.getElementById('expandBtn').textContent = exp ? '📱 Phone Frame' : '⛶ Expand View';
+      if (activeTab === 'graph' && gMode === 'network') setTimeout(() => { resizeGraph(); drawGraph(); }, 320);
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateProgress();
+      renderTracks();
+      initGlossary();
+      initGraph();
+      renderRail();
+      setSourceBook(3);
+      switchTab(state.lastTab || 'learn');
+    });
+  </script>
+
+  <!-- CUBIT_COMPANION_BRIDGE_V2_START -->
+  <div id="cubitLinkModal" class="hidden modal-backdrop" onclick="if(event.target===this) closeCubitAppModal()">
+    <div class="sheet stack">
+      <div style="width: 38px; height: 4px; border-radius: 99px; background: rgba(200,164,93,0.45); margin: 0 auto;"></div>
+      <div class="row-between">
+        <h3 style="font-family: var(--font-display); font-size: 16px; margin: 0;">Companion Reader &amp; Offline Setup</h3>
+        <button onclick="closeCubitAppModal()" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div class="card emerald-aura stack-sm">
+        <div style="font-size: 10.5px; text-transform: uppercase; font-weight: 700; color: #34d399;">Companion App Link (📖 Reader)</div>
+        <p style="font-size: 11px; color: var(--text-sub); margin: 0; line-height: 1.45;">
+          Defaults automatically to <code>../02_The_Revelatorium_Reader_App/index.html</code> (works both locally and on GitHub Pages). Override below with any hosted URL or direct download link:
+        </p>
+        <div class="row">
+          <input id="readerUrlInput" class="search-input" type="url" placeholder="../02_The_Revelatorium_Reader_App/index.html" />
+          <button onclick="saveReaderUrl()" class="btn btn-gold btn-sm" style="flex-shrink: 0;">Save</button>
+        </div>
+        <button onclick="openCompanionReader()" class="btn btn-emerald btn-sm" style="width: 100%;">
+          Open The Revelatorium Reader →
+        </button>
+      </div>
+      <div class="card stack-sm">
+        <div style="font-size: 10.5px; text-transform: uppercase; font-weight: 700; color: var(--gold-light);">Portable Offline Copy</div>
+        <button onclick="downloadCubitOfflineHtml()" class="btn btn-ghost btn-sm" style="width: 100%;">
+          ⬇ Download Standalone The Cubit Copy (.html)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CUBIT_READER_URL_KEY = 'the_cubit_companion_reader_url';
+    const SHARED_BM_KEY = 'revelatorium_shared_bookmarks_v1';
+
+    const LESSON_TO_READER_SECTION = {
+      t1_l1: 'book_1_starrgram_01',
+      t1_l2: 'book_1_starrgram_03',
+      t1_l3: 'book_1_starrgram_04',
+      t1_l4: 'book_1_starrgram_05',
+      t1_l5: 'book_1_starrgram_06',
+      t2_l1: 'book_1_starrgram_07',
+      t2_l2: 'book_1_starrgram_08',
+      t2_l3: 'book_1_starrgram_09',
+      t2_l4: 'book_1_starrgram_10',
+      t2_l5: 'book_1_starrgram_12',
+      t3_l1: 'book_2_starrgram_01',
+      t3_l2: 'book_2_starrgram_03',
+      t3_l3: 'book_2_starrgram_10',
+      t3_l4: 'book_2_starrgram_21'
+    };
+
+    function getCompanionReaderUrl(sectionId) {
+      let base = '../02_The_Revelatorium_Reader_App/index.html';
+      try {
+        const saved = (localStorage.getItem(CUBIT_READER_URL_KEY) || '').trim();
+        if (saved) base = saved;
+      } catch (e) {}
+      if (sectionId) {
+        const sep = base.includes('?') ? '&' : '?';
+        return `${base}${sep}section=${encodeURIComponent(sectionId)}`;
+      }
+      return base;
+    }
+
+    function openCompanionReader(sectionId) {
+      window.location.href = getCompanionReaderUrl(sectionId);
+    }
+
+    function openCurrentLessonInReader() {
+      const secId = (typeof curLesson !== 'undefined' && curLesson) ? LESSON_TO_READER_SECTION[curLesson] : null;
+      openCompanionReader(secId || '');
+    }
+
+    function openCubitAppModal() {
+      const inp = document.getElementById('readerUrlInput');
+      if (inp) {
+        try { inp.value = localStorage.getItem(CUBIT_READER_URL_KEY) || ''; } catch (e) {}
+      }
+      const modal = document.getElementById('cubitLinkModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeCubitAppModal() {
+      const modal = document.getElementById('cubitLinkModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function saveReaderUrl() {
+      const val = (document.getElementById('readerUrlInput')?.value || '').trim();
+      try { localStorage.setItem(CUBIT_READER_URL_KEY, val); } catch (e) {}
+      closeCubitAppModal();
+    }
+
+    function downloadCubitOfflineHtml() {
+      const docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'the_cubit_offline.html';
+      a.click();
+    }
+
+    // Sync shared glossary stars & handle incoming ?lesson= / ?term= deep-links
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const sharedRaw = localStorage.getItem(SHARED_BM_KEY);
+        if (sharedRaw && typeof state !== 'undefined') {
+          const sharedList = JSON.parse(sharedRaw);
+          if (Array.isArray(sharedList)) {
+            state.bookmarks = Array.from(new Set([...(state.bookmarks || []), ...sharedList]));
+            if (typeof saveState === 'function') saveState();
+            if (typeof renderGlossary === 'function') renderGlossary();
+          }
+        }
+        if (typeof toggleActiveBm === 'function') {
+          const origToggle = toggleActiveBm;
+          window.toggleActiveBm = function() {
+            origToggle();
+            try { localStorage.setItem(SHARED_BM_KEY, JSON.stringify(state.bookmarks || [])); } catch (e) {}
+          };
+        }
+      } catch (e) {}
+
+      // Add "📖 Full Text" button next to "Source" in Lesson Player header
+      const srcBtn = document.querySelector('#playerOverlay button[onclick="jumpPlayerToSource()"]');
+      if (srcBtn && !document.getElementById('playerReaderBtn')) {
+        const rBtn = document.createElement('button');
+        rBtn.id = 'playerReaderBtn';
+        rBtn.className = 'btn btn-ghost btn-sm';
+        rBtn.style.cssText = 'color: #e8cc88; border-color: rgba(200,164,93,0.45);';
+        rBtn.textContent = '📖 Read';
+        rBtn.title = 'Read full Starrgram in The Revelatorium Reader';
+        rBtn.onclick = openCurrentLessonInReader;
+        srcBtn.parentElement.insertBefore(rBtn, srcBtn);
+      }
+
+      // Handle incoming ?lesson= or ?term= deep-links
+      const params = new URLSearchParams(window.location.search);
+      const lessonId = params.get('lesson');
+      const termId = params.get('term');
+      if (lessonId && typeof openPlayer === 'function') {
+        setTimeout(() => openPlayer(lessonId), 120);
+      } else if (termId && typeof openGlossary === 'function') {
+        if (typeof switchTab === 'function') switchTab('glossary');
+        setTimeout(() => openGlossary(termId), 120);
+      }
+    });
+
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+  <!-- CUBIT_COMPANION_BRIDGE_V2_END -->
+
+</body>
+</html>

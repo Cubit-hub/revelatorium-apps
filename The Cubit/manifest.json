@@ -1,0 +1,19 @@
+{
+  "name": "The Cubit \u2014 Interactive Revelatorium Companion",
+  "short_name": "The Cubit",
+  "description": "Interactive geometry labs, 18D octave rail, concept network, and corpus glossary for The Revelatorium Trilogy.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#030709",
+  "theme_color": "#060d10",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

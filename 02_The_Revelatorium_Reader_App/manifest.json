@@ -1,0 +1,19 @@
+{
+  "name": "The Revelatorium \u2014 Companion Reader (Books I & II)",
+  "short_name": "Revelatorium",
+  "description": "Front-to-back contemplative reader with adaptive Daily Read pacing, tap-to-define corpus glossary, and Obsidian study journal for Books I & II.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#030709",
+  "theme_color": "#060d10",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

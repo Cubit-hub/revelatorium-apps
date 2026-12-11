@@ -1,0 +1,4 @@
+﻿.obsidian/
+*.exe
+*.bak.html
+__pycache__/

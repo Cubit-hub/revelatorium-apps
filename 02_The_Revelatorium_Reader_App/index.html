@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Revelatorium — Companion Reader (Books I &amp; II)</title>
+  <meta name="theme-color" content="#060d10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Revelatorium" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg-outer: #030709;
+      --bg-obsidian: #060d10;
+      --bg-surface: #0c1a1e;
+      --bg-surface-2: #12252b;
+      --border-gold: rgba(200, 164, 93, 0.28);
+      --border-emerald: rgba(16, 185, 129, 0.28);
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --red: #ef4444;
+      --red-soft: #f87171;
+      --yellow: #eab308;
+      --yellow-bright: #facc15;
+      --blue: #38bdf8;
+      --blue-deep: #0ea5e9;
+      --white: #f8fafc;
+      --pink: #f472b6;
+      --emerald: #10b981;
+      --gold: #c8a45d;
+      --gold-light: #e8cc88;
+      --amber: #f59e0b;
+      --teal: #5ebec4;
+      --purple: #a78bfa;
+      --periwinkle: #7c93e8;
+      --font-display: Georgia, "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: var(--bg-outer); color: var(--text-main);
+      font-family: var(--font-sans); overflow: hidden;
+    }
+
+    .stage {
+      width: 100vw; height: 100dvh;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 42%, rgba(16, 185, 129, 0.14) 0%, rgba(200, 164, 93, 0.06) 38%, #030709 78%);
+      position: relative;
+    }
+
+    .phone-frame {
+      position: relative; width: 100%; height: 100dvh; max-width: 440px;
+      background: var(--bg-obsidian);
+      display: flex; flex-direction: column; overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    @media (min-width: 500px) {
+      .phone-frame:not(.expanded) {
+        height: min(93vh, 880px);
+        border-radius: 36px;
+        border: 1.5px solid rgba(200, 164, 93, 0.32);
+        box-shadow: 0 0 0 8px rgba(12, 26, 30, 0.92), 0 0 0 9px rgba(16, 185, 129, 0.2), 0 28px 80px rgba(0, 0, 0, 0.92);
+      }
+      .phone-frame.expanded { max-width: 100vw; height: 100dvh; border-radius: 0; border: none; box-shadow: none; }
+    }
+
+    .expand-btn {
+      display: none; position: fixed; top: 14px; right: 14px; z-index: 60;
+      padding: 7px 14px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      color: var(--text-sub); background: rgba(12, 26, 30, 0.92);
+      border: 1px solid var(--border-gold); cursor: pointer;
+    }
+    @media (min-width: 500px) { .expand-btn { display: flex; align-items: center; gap: 6px; } }
+
+    .app-header {
+      flex-shrink: 0; padding: 12px 14px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: rgba(6, 13, 16, 0.96); border-bottom: 1px solid var(--border-gold);
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-icon {
+      width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+      background: var(--bg-surface); border: 1px solid rgba(200, 164, 93, 0.45);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-title { font-family: var(--font-display); font-size: 13.5px; font-weight: 700; letter-spacing: 0.8px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 9.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; margin: 1px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .progress-pill {
+      display: flex; align-items: center; gap: 5px; padding: 5px 9px; flex-shrink: 0;
+      border-radius: 999px; background: var(--bg-surface); border: 1px solid var(--border-gold);
+      font-size: 10px; font-weight: 700; color: var(--gold-light); cursor: pointer;
+    }
+    .pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+
+    .main-scroll {
+      flex: 1; overflow-y: auto; position: relative;
+      background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.08) 0%, var(--bg-obsidian) 55%);
+    }
+    .main-scroll::-webkit-scrollbar, .no-scroll::-webkit-scrollbar { display: none; }
+    .main-scroll, .no-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+
+    .bottom-nav {
+      flex-shrink: 0; display: grid; grid-template-columns: repeat(4, 1fr);
+      background: rgba(8, 17, 21, 0.98); border-top: 1px solid var(--border-gold);
+      padding: 6px 8px; z-index: 20;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--text-muted); min-height: 44px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 6px 4px; border-radius: 12px; cursor: pointer; font-size: 10px; font-weight: 600; gap: 3px;
+      transition: all 0.15s;
+    }
+    .nav-btn.active { color: var(--gold-light); background: rgba(200, 164, 93, 0.12); }
+
+    .hidden { display: none !important; }
+    .pad { padding: 14px 14px 32px; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+    .card {
+      background: linear-gradient(155deg, rgba(14, 30, 35, 0.92), rgba(8, 18, 22, 0.96));
+      border: 1px solid var(--border-gold); border-radius: 16px; padding: 14px;
+    }
+    .emerald-aura {
+      background: radial-gradient(circle at 50% 45%, rgba(16, 185, 129, 0.16) 0%, rgba(10, 26, 30, 0.94) 68%, rgba(6, 13, 16, 0.98) 100%);
+      border-color: var(--border-emerald);
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.6px;
+    }
+    .dim-pill {
+      padding: 2px 6px; border-radius: 6px; font-size: 9.5px; font-weight: 600;
+      background: rgba(6, 13, 16, 0.8); border: 1px solid rgba(255, 255, 255, 0.12); color: var(--text-muted);
+    }
+
+    .btn {
+      border: none; border-radius: 12px; padding: 9px 14px; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: transform 0.12s, filter 0.15s; min-height: 40px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+    .btn-gold { background: linear-gradient(90deg, var(--gold), var(--gold-light)); color: #060d10; }
+    .btn-emerald { background: linear-gradient(90deg, #059669, #10b981); color: #04120d; }
+    .btn-ghost { background: var(--bg-surface-2); color: var(--text-sub); border: 1px solid rgba(200, 164, 93, 0.25); }
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 9px; min-height: 34px; }
+
+    .term-pill {
+      display: inline; color: var(--gold-light);
+      border-bottom: 1px dashed rgba(200, 164, 93, 0.78);
+      background: rgba(200, 164, 93, 0.12); padding: 0 3px; border-radius: 4px;
+      cursor: pointer; font-weight: 600;
+    }
+    .term-pill:hover { background: rgba(200, 164, 93, 0.28); }
+    .no-glossary-hl .term-pill {
+      color: inherit; border-bottom: none; background: transparent; padding: 0; font-weight: inherit;
+    }
+
+    .pills-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .pill-btn {
+      flex-shrink: 0; padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: var(--bg-surface); color: var(--text-muted); border: 1px solid rgba(255,255,255,0.1); cursor: pointer;
+    }
+    .pill-btn.active { background: rgba(200, 164, 93, 0.2); color: var(--gold-light); border-color: var(--gold); }
+
+    .search-input, .note-textarea {
+      width: 100%; padding: 9px 12px; border-radius: 12px; font-size: 12px;
+      background: var(--bg-surface); border: 1px solid var(--border-gold); color: var(--text-main); outline: none;
+      font-family: var(--font-sans);
+    }
+    .search-input:focus, .note-textarea:focus { border-color: var(--gold-light); }
+
+    .progress-bar-bg { width: 100%; height: 6px; border-radius: 999px; background: var(--bg-surface-2); overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--emerald), var(--gold), var(--yellow-bright)); transition: width 0.35s ease; }
+
+    .seg-bar { display: flex; gap: 4px; }
+    .seg { flex: 1; height: 5px; border-radius: 999px; background: var(--bg-surface-2); border: none; cursor: pointer; padding: 0; }
+    .seg.on { background: var(--gold); }
+    .seg.on-b2 { background: var(--purple); }
+    .seg.read { background: var(--emerald); }
+
+    .overlay {
+      position: absolute; inset: 0; z-index: 35; background: var(--bg-obsidian);
+      display: flex; flex-direction: column;
+    }
+    .modal-backdrop {
+      position: absolute; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.78);
+      display: flex; align-items: flex-end;
+    }
+    .sheet {
+      width: 100%; max-height: 85%; background: var(--bg-surface);
+      border-top: 1.5px solid rgba(200, 164, 93, 0.5); border-radius: 24px 24px 0 0;
+      padding: 16px 18px 24px; overflow-y: auto; animation: slideUp 0.22s ease-out;
+    }
+    @keyframes slideUp { from { transform: translateY(40px); opacity: 0.5; } to { transform: translateY(0); opacity: 1; } }
+
+    .reader-surface-obsidian { background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.06) 0%, #060d10 60%); color: #e2e8f0; }
+    .reader-surface-sepia { background: #f4ede0; color: #241c14; }
+    .reader-surface-sepia .prose-card { background: #fbf7ef; border-color: rgba(146, 108, 46, 0.28); color: #241c14; }
+    .reader-surface-sepia .term-pill { color: #8b5a00; background: rgba(180, 120, 20, 0.12); border-bottom-color: rgba(139, 90, 0, 0.65); }
+    .reader-surface-sepia .chunk-meta { color: #6b5b49; }
+    .reader-surface-day { background: #f8fafc; color: #0f172a; }
+    .reader-surface-day .prose-card { background: #ffffff; border-color: rgba(15, 23, 42, 0.14); color: #0f172a; }
+    .reader-surface-day .term-pill { color: #9a6700; background: rgba(200, 164, 93, 0.18); border-bottom-color: #9a6700; }
+    .reader-surface-day .chunk-meta { color: #475569; }
+
+    .prose-body p { margin: 0 0 1.05em; }
+    .prose-body p:last-child { margin-bottom: 0; }
+    .font-serif { font-family: var(--font-display); }
+    .font-sans { font-family: var(--font-sans); }
+
+    .stat-tile {
+      background: rgba(6, 13, 16, 0.72); border: 1px solid rgba(200, 164, 93, 0.2);
+      border-radius: 12px; padding: 9px 10px; text-align: center;
+    }
+    .stat-val { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--gold-light); }
+    .stat-lbl { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); margin-top: 2px; }
+
+    .queue-item {
+      padding: 11px 12px; border-radius: 13px;
+      background: linear-gradient(155deg, #10252b, #0a171b);
+      border: 1px solid rgba(200, 164, 93, 0.35);
+      cursor: pointer; transition: border-color 0.15s;
+    }
+    .queue-item:hover { border-color: var(--gold-light); }
+    .queue-item.done { border-color: rgba(16, 185, 129, 0.45); opacity: 0.85; }
+
+    /* Read Aloud Audio Controls & Active Paragraph Highlight */
+    .audio-bar {
+      margin-top: 9px; padding: 10px; border-radius: 13px;
+      background: linear-gradient(155deg, rgba(16, 42, 48, 0.96), rgba(8, 20, 24, 0.98));
+      border: 1px solid rgba(16, 185, 129, 0.42);
+    }
+    .audio-select {
+      width: 100%; padding: 6px 9px; border-radius: 9px; font-size: 11px;
+      background: var(--bg-obsidian); border: 1px solid var(--border-gold);
+      color: var(--text-main); outline: none; font-family: var(--font-sans);
+    }
+    .prose-body p { transition: background 0.25s, border-color 0.25s; border-left: 2.5px solid transparent; padding-left: 0; }
+    .prose-body p.tts-active {
+      background: rgba(16, 185, 129, 0.14);
+      border-left: 2.5px solid var(--emerald);
+      padding: 6px 8px;
+      border-radius: 0 8px 8px 0;
+    }
+    .reader-surface-sepia .prose-body p.tts-active { background: rgba(16, 185, 129, 0.16); }
+    .reader-surface-day .prose-body p.tts-active { background: rgba(16, 185, 129, 0.13); }
+    .swipe-hint { font-size: 9.5px; color: var(--text-muted); text-align: center; opacity: 0.8; }
+
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <button id="expandBtn" class="expand-btn">⛶ Expand View</button>
+
+    <div id="phoneFrame" class="phone-frame">
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg viewBox="0 0 36 36" width="21" height="21">
+              <circle cx="18" cy="18" r="11" fill="none" stroke="#ef4444" stroke-width="1.6" />
+              <polygon points="18,5 29.3,11.5 29.3,24.5 18,31 6.7,24.5 6.7,11.5" fill="none" stroke="#facc15" stroke-width="1.4" />
+              <line x1="18" y1="5" x2="18" y2="31" stroke="#38bdf8" stroke-width="1.1" />
+              <line x1="6.7" y1="11.5" x2="29.3" y2="24.5" stroke="#38bdf8" stroke-width="1.1" />
+              <line x1="29.3" y1="11.5" x2="6.7" y2="24.5" stroke="#38bdf8" stroke-width="1.1" />
+              <circle cx="18" cy="18" r="2" fill="#f8fafc" />
+            </svg>
+          </div>
+          <div style="min-width:0;">
+            <h1 class="brand-title">THE REVELATORIUM</h1>
+            <p id="headerSub" class="brand-sub">Daily Read · Books I &amp; II</p>
+          </div>
+        </div>
+        <div class="row" style="gap: 6px; flex-shrink: 0;">
+          <button onclick="openCompanionApp()" class="progress-pill" style="border-color: rgba(16,185,129,0.45); color: #6ee7b7;" title="Switch to The Cubit Companion App">
+            ◈ The Cubit
+          </button>
+          <button onclick="openSettings()" class="progress-pill" title="Daily Cadence &amp; App Setup">
+            <span class="pulse-dot"></span>
+            <span id="headerProgress">Day 1 · 0%</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="mainScroll" class="main-scroll">
+        <section id="tab-today" class="pad stack">
+          <div id="corpusBanner" class="hidden card" style="border-color: var(--amber); padding: 11px 13px;">
+            <div class="row-between">
+              <span class="badge" style="background: rgba(245,158,11,0.2); color: #fde68a; border: 1px solid rgba(245,158,11,0.5);">Starter Preview Mode</span>
+              <button onclick="openSettings()" class="btn btn-gold btn-sm">Load Full Books →</button>
+            </div>
+            <p style="font-size: 11.5px; color: var(--text-sub); margin: 7px 0 0; line-height: 1.45;">
+              Showing starter sections (including Book II Starrgrams 25 &amp; 26). Run <code>python build_reader_data.py</code> or tap <strong>Load Full Books</strong> to import all chapters from <code>01_The_Cubit_Theory_App/chunks.json</code>.
+            </p>
+          </div>
+
+          <div class="card emerald-aura stack">
+            <div class="row-between">
+              <span id="dayBadge" class="badge" style="background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.45);">
+                Day 1 · Front-to-Back Path
+              </span>
+              <button onclick="openSettings()" class="btn btn-ghost btn-sm" style="min-height: 28px; padding: 3px 9px; font-size: 10.5px;">⚙ Pace</button>
+            </div>
+
+            <div>
+              <h2 style="font-family: var(--font-display); font-size: 18px; margin: 0 0 4px;">Today’s Daily Read</h2>
+              <p id="todaySubtitle" style="font-size: 12px; color: var(--text-sub); margin: 0; line-height: 1.45;">
+                Digestible sequential portions across Book I &amp; Book II.
+              </p>
+            </div>
+
+            <div class="grid-3">
+              <div class="stat-tile">
+                <div id="statStreak" class="stat-val">1d</div>
+                <div class="stat-lbl">Streak</div>
+              </div>
+              <div class="stat-tile">
+                <div id="statToday" class="stat-val">0/4</div>
+                <div class="stat-lbl">Today</div>
+              </div>
+              <div class="stat-tile">
+                <div id="statEta" class="stat-val">—</div>
+                <div class="stat-lbl">Est. Finish</div>
+              </div>
+            </div>
+
+            <div>
+              <div class="row-between" style="font-size: 11px; color: var(--text-muted); margin-bottom: 5px;">
+                <span>Books I &amp; II Completion</span>
+                <span id="overallPctLabel" style="color: var(--gold-light); font-weight: 700;">0% (0/0 chunks)</span>
+              </div>
+              <div class="progress-bar-bg"><div id="overallBar" class="progress-bar-fill" style="width: 0%;"></div></div>
+            </div>
+
+            <div class="row">
+              <button id="startDailyBtn" onclick="startTodaysRead()" class="btn btn-gold" style="flex: 1;">
+                Begin Today’s Reading →
+              </button>
+              <button onclick="readAheadBonus()" class="btn btn-ghost" title="Unlock another daily portion">
+                +1 Portion
+              </button>
+            </div>
+          </div>
+
+          <div class="row-between" style="padding: 0 2px;">
+            <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--gold-light);">Up Next in Your Queue</span>
+            <span id="todayEstTime" style="font-size: 11px; color: var(--text-muted);">~8 min read</span>
+          </div>
+
+          <div id="dailyQueueList" class="stack-sm"></div>
+        </section>
+
+        <section id="tab-books" class="hidden pad stack">
+          <div class="grid-3" style="background: var(--bg-surface); padding: 4px; border-radius: 12px; border: 1px solid var(--border-gold);">
+            <button id="bkFilterAll" onclick="setBookFilter('all')" class="btn btn-sm" style="background: rgba(200,164,93,0.22); color: var(--gold-light);">All (I &amp; II)</button>
+            <button id="bkFilter1" onclick="setBookFilter('book_1')" class="btn btn-sm" style="background: transparent; color: var(--text-muted);">Book I</button>
+            <button id="bkFilter2" onclick="setBookFilter('book_2')" class="btn btn-sm" style="background: transparent; color: var(--text-muted);">Book II</button>
+          </div>
+
+          <input id="bookSearch" class="search-input" type="text" placeholder="Search Starrgrams, Thumbnails, Quotations, or topics..." />
+
+          <div id="bookHeaderCard" class="card emerald-aura" style="padding: 12px 14px;"></div>
+          <div id="sectionsList" class="stack-sm"></div>
+        </section>
+
+        <section id="tab-glossary" class="hidden pad stack">
+          <div class="row">
+            <input id="glossarySearch" class="search-input" type="text" placeholder="Search 89 corpus terms, aliases, or definitions..." />
+            <button id="bmFilterBtn" onclick="toggleBmFilter()" class="btn btn-ghost btn-sm" style="flex-shrink:0;">Saved ★</button>
+          </div>
+          <div id="glossaryCats" class="pills-row no-scroll"></div>
+          <div class="row-between" style="font-size: 11px; color: var(--text-muted);">
+            <span id="glossaryCount">Showing terms</span>
+            <span style="color: var(--emerald);">Tap any term in text to define</span>
+          </div>
+          <div id="glossaryCards" class="stack-sm"></div>
+        </section>
+
+        <section id="tab-journal" class="hidden pad stack">
+          <div class="card emerald-aura stack-sm">
+            <div class="row-between">
+              <div>
+                <div style="font-size: 10px; text-transform: uppercase; font-weight: 700; color: var(--emerald); letter-spacing: 0.7px;">Obsidian Vault Bridge</div>
+                <h2 style="font-family: var(--font-display); font-size: 16px; margin: 2px 0;">Study Highlights &amp; Notes</h2>
+              </div>
+              <button onclick="exportObsidianMarkdown()" class="btn btn-gold btn-sm">Export .md</button>
+            </div>
+            <p style="font-size: 11.5px; color: var(--text-sub); margin: 0; line-height: 1.45;">
+              Save passages or personal reflections while reading. Export generates a YAML-tagged Markdown file ready for your <strong>The Cubit</strong> Obsidian vault.
+            </p>
+          </div>
+
+          <div id="journalStats" class="row-between" style="font-size: 11px; color: var(--text-muted); padding: 0 2px;"></div>
+          <div id="journalList" class="stack-sm"></div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav">
+        <button onclick="switchTab('today')" data-tab="today" class="nav-btn active">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          Today
+        </button>
+        <button onclick="switchTab('books')" data-tab="books" class="nav-btn">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Books
+        </button>
+        <button onclick="switchTab('glossary')" data-tab="glossary" class="nav-btn">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+          Glossary
+        </button>
+        <button onclick="switchTab('journal')" data-tab="journal" class="nav-btn">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          Journal
+        </button>
+      </nav>
+
+      <div id="readerOverlay" class="hidden overlay">
+        <div style="padding: 11px 14px 9px; background: #081216; border-bottom: 1px solid var(--border-gold);">
+          <div class="row-between" style="margin-bottom: 8px;">
+            <div style="min-width: 0; flex: 1;">
+              <div id="rBookTag" style="font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--gold-light); font-weight: 700;"></div>
+              <div id="rTitle" style="font-family: var(--font-display); font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
+            </div>
+            <div class="row" style="flex-shrink: 0; gap: 5px;">
+              <button id="ttsHeaderBtn" onclick="toggleAudioBar()" class="btn btn-ghost btn-sm" style="color: #6ee7b7; border-color: rgba(16,185,129,0.45);" title="Read Aloud Audio">🔊</button>
+              <button onclick="toggleComfortBar()" class="btn btn-ghost btn-sm" title="Typography &amp; Theme">Aa</button>
+              <button onclick="closeReader()" class="btn btn-ghost btn-sm" title="Close Reader">✕</button>
+            </div>
+          </div>
+          <div id="rSegments" class="seg-bar"></div>
+
+          
+          <!-- Read Aloud Audio Bar -->
+          <div id="audioBar" class="hidden audio-bar stack-sm">
+            <div class="row-between">
+              <div class="row" style="gap: 6px;">
+                <span id="ttsStatusDot" class="pulse-dot" style="opacity: 0.35;"></span>
+                <span id="ttsStatusLabel" style="font-size: 10.5px; font-weight: 700; color: #6ee7b7; text-transform: uppercase; letter-spacing: 0.5px;">Read Aloud Ready</span>
+              </div>
+              <div class="row" style="gap: 5px;">
+                <button id="ttsPlayBtn" onclick="toggleTtsPlay()" class="btn btn-emerald btn-sm" style="min-height: 30px; padding: 3px 11px;">▶ Listen</button>
+                <button onclick="stopTts()" class="btn btn-ghost btn-sm" style="min-height: 30px; padding: 3px 9px;" title="Stop">■</button>
+              </div>
+            </div>
+            <div class="row-between" style="gap: 6px;">
+              <div class="row" style="gap: 4px;">
+                <button onclick="setTtsRate(0.85)" id="rate-085" class="btn btn-ghost btn-sm" style="min-height: 26px; padding: 2px 7px; font-size: 10px;">0.85×</button>
+                <button onclick="setTtsRate(1.0)" id="rate-100" class="btn btn-gold btn-sm" style="min-height: 26px; padding: 2px 7px; font-size: 10px;">1.0×</button>
+                <button onclick="setTtsRate(1.2)" id="rate-120" class="btn btn-ghost btn-sm" style="min-height: 26px; padding: 2px 7px; font-size: 10px;">1.2×</button>
+                <button onclick="setTtsRate(1.4)" id="rate-140" class="btn btn-ghost btn-sm" style="min-height: 26px; padding: 2px 7px; font-size: 10px;">1.4×</button>
+              </div>
+              <button id="ttsAutoBtn" onclick="toggleTtsAuto()" class="btn btn-ghost btn-sm" style="min-height: 26px; padding: 2px 8px; font-size: 10px; color: #6ee7b7;">Auto-Next: On</button>
+            </div>
+            <select id="ttsVoiceSelect" class="audio-select" onchange="setTtsVoice(this.value)"></select>
+          </div>
+
+          <div id="comfortBar" class="hidden card" style="margin-top: 9px; padding: 10px; background: #0b181d;">
+            <div class="row-between" style="margin-bottom: 8px;">
+              <span style="font-size: 10.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Text Size</span>
+              <div class="row">
+                <button onclick="setFontSize(14)" class="btn btn-ghost btn-sm" style="min-height: 28px; padding: 2px 8px;">S</button>
+                <button onclick="setFontSize(16)" class="btn btn-ghost btn-sm" style="min-height: 28px; padding: 2px 8px;">M</button>
+                <button onclick="setFontSize(18)" class="btn btn-ghost btn-sm" style="min-height: 28px; padding: 2px 8px;">L</button>
+                <button onclick="setFontSize(20)" class="btn btn-ghost btn-sm" style="min-height: 28px; padding: 2px 8px;">XL</button>
+              </div>
+            </div>
+            <div class="row-between" style="margin-bottom: 8px;">
+              <span style="font-size: 10.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Theme</span>
+              <div class="row">
+                <button onclick="setReaderTheme('obsidian')" class="btn btn-ghost btn-sm" style="min-height: 28px; padding: 2px 8px;">Obsidian</button>
+                <button onclick="setReaderTheme('sepia')" class="btn btn-ghost btn-sm" style="min-height: 28px; padding: 2px 8px;">Sepia</button>
+                <button onclick="setReaderTheme('day')" class="btn btn-ghost btn-sm" style="min-height: 28px; padding: 2px 8px;">Day</button>
+              </div>
+            </div>
+            <div class="row-between">
+              <button onclick="toggleFontFamily()" id="fontFamBtn" class="btn btn-ghost btn-sm" style="min-height: 28px;">Font: Serif</button>
+              <button onclick="toggleGlossaryHighlight()" id="hlToggleBtn" class="btn btn-ghost btn-sm" style="min-height: 28px;">Terms: Highlighted</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="rBody" class="main-scroll pad reader-surface-obsidian"></div>
+
+        <div class="row-between" style="padding: 10px 14px; background: #081216; border-top: 1px solid var(--border-gold);">
+          <button id="rPrevBtn" onclick="prevChunk()" class="btn btn-ghost btn-sm">← Prev</button>
+          <span id="rCounter" style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Chunk 1 of 1</span>
+          <button id="rNextBtn" onclick="nextChunk()" class="btn btn-gold btn-sm">Mark Read &amp; Next →</button>
+        </div>
+      </div>
+
+      <div id="gmModal" class="hidden modal-backdrop" onclick="if(event.target===this) closeGlossary()">
+        <div class="sheet stack">
+          <div style="width: 38px; height: 4px; border-radius: 99px; background: rgba(200,164,93,0.45); margin: 0 auto;"></div>
+          <div class="row-between" style="align-items: flex-start;">
+            <div>
+              <div id="gmCat" style="font-size: 10px; text-transform: uppercase; font-weight: 700; color: var(--text-muted);"></div>
+              <h3 id="gmTerm" style="font-family: var(--font-display); font-size: 18px; margin: 2px 0;"></h3>
+              <div id="gmAlias" style="font-size: 10.5px; color: var(--text-muted);"></div>
+            </div>
+            <div class="row">
+              <button id="gmBmBtn" onclick="toggleActiveBm()" class="btn btn-ghost btn-sm">★</button>
+              <button onclick="closeGlossary()" class="btn btn-ghost btn-sm">✕</button>
+            </div>
+          </div>
+          <div id="gmAnchor" class="badge" style="background: rgba(200,164,93,0.14); color: var(--gold-light); border: 1px solid var(--border-gold); width: fit-content;"></div>
+          <div class="card" style="padding: 11px;">
+            <div style="font-size: 10px; text-transform: uppercase; color: var(--gold); font-weight: 700; margin-bottom: 4px;">Quick Card</div>
+            <p id="gmQuick" style="font-size: 12px; margin: 0; line-height: 1.5;"></p>
+          </div>
+          <div>
+            <div style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 4px;">Corpus Detail</div>
+            <p id="gmDetail" style="font-size: 12px; color: var(--text-sub); margin: 0; line-height: 1.55;"></p>
+          </div>
+          <div class="card" style="padding: 10px;">
+            <div class="row-between" style="font-size: 11px; margin-bottom: 6px;">
+              <span style="color: var(--text-muted);">Trilogy Mentions</span>
+              <span id="gmMentions" style="color: var(--gold-light); font-weight: 700;"></span>
+            </div>
+            <div style="height: 7px; border-radius: 99px; background: #162038; overflow: hidden; display: flex;">
+              <div id="gmB1" style="background: #c8a45d;"></div>
+              <div id="gmB2" style="background: #a78bfa;"></div>
+              <div id="gmB3" style="background: #5ebec4;"></div>
+            </div>
+            <div id="gmCounts" class="row-between" style="font-size: 10px; color: var(--text-muted); margin-top: 5px;"></div>
+          </div>
+          <div style="font-size: 11px; color: var(--text-muted);">Primary Source: <span id="gmSource" style="color: var(--text-sub);"></span></div>
+          <div>
+            <div style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 6px;">Related Concepts</div>
+            <div id="gmRelated" class="row" style="flex-wrap: wrap;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="noteModal" class="hidden modal-backdrop" onclick="if(event.target===this) closeNoteModal()">
+        <div class="sheet stack">
+          <div style="width: 38px; height: 4px; border-radius: 99px; background: rgba(200,164,93,0.45); margin: 0 auto;"></div>
+          <div class="row-between">
+            <h3 style="font-family: var(--font-display); font-size: 16px; margin: 0;">Save Passage &amp; Reflection</h3>
+            <button onclick="closeNoteModal()" class="btn btn-ghost btn-sm">✕</button>
+          </div>
+          <div id="notePassagePreview" class="card emerald-aura" style="font-size: 11.5px; color: var(--text-sub); line-height: 1.5; max-height: 110px; overflow-y: auto;"></div>
+          <textarea id="noteInput" class="note-textarea" rows="4" placeholder="Write your insight, cross-reference, or question for Obsidian..."></textarea>
+          <button onclick="saveNoteEntry()" class="btn btn-gold" style="width: 100%;">Save to Study Journal ★</button>
+        </div>
+      </div>
+
+      <div id="settingsModal" class="hidden modal-backdrop" onclick="if(event.target===this) closeSettings()">
+        <div class="sheet stack">
+          <div style="width: 38px; height: 4px; border-radius: 99px; background: rgba(200,164,93,0.45); margin: 0 auto;"></div>
+          <div class="row-between">
+            <h3 style="font-family: var(--font-display); font-size: 16px; margin: 0;">Daily Read &amp; App Setup</h3>
+            <button onclick="closeSettings()" class="btn btn-ghost btn-sm">✕</button>
+          </div>
+
+          <div class="card stack-sm">
+            <div style="font-size: 10.5px; text-transform: uppercase; font-weight: 700; color: var(--gold-light);">Daily Reading Pace</div>
+            <div class="grid-2">
+              <button onclick="setCadence('light')" id="cad-light" class="btn btn-ghost btn-sm">Light · 2 chunks (~5m)</button>
+              <button onclick="setCadence('standard')" id="cad-standard" class="btn btn-ghost btn-sm">Standard · 4 chunks (~10m)</button>
+              <button onclick="setCadence('deep')" id="cad-deep" class="btn btn-ghost btn-sm">Deep · 8 chunks (~20m)</button>
+              <button onclick="setCadence('starrgram')" id="cad-starrgram" class="btn btn-ghost btn-sm">1 Full Starrgram / day</button>
+            </div>
+            <div class="row-between" style="margin-top: 4px;">
+              <span style="font-size: 11px; color: var(--text-muted);">Fell behind schedule?</span>
+              <button onclick="recalibrateToday()" class="btn btn-emerald btn-sm">Catch Up from Here</button>
+            </div>
+          </div>
+
+          <div class="card emerald-aura stack-sm">
+            <div style="font-size: 10.5px; text-transform: uppercase; font-weight: 700; color: #34d399;">Full Corpus Data (Books I &amp; II)</div>
+            <p id="corpusStatusText" style="font-size: 11.5px; color: var(--text-sub); margin: 0; line-height: 1.45;"></p>
+            <label class="btn btn-gold btn-sm" style="width: 100%; cursor: pointer;">
+              Select <code>chunks.json</code> &amp; <code>glossary.json</code> from <code>01_The_Cubit_Theory_App</code>
+              <input id="jsonFilePicker" type="file" accept=".json" multiple class="hidden" onchange="handleJsonFiles(this.files)" />
+            </label>
+            <button id="exportBundleBtn" onclick="downloadJsBundle()" class="hidden btn btn-ghost btn-sm" style="width: 100%;">
+              Download <code>revelatorium_books_data.js</code> for Offline Sync
+            </button>
+          </div>
+
+          <div class="card stack-sm">
+            <div style="font-size: 10.5px; text-transform: uppercase; font-weight: 700; color: var(--gold-light);">Companion App Link (◈ The Cubit)</div>
+            <p style="font-size: 11px; color: var(--text-muted); margin: 0; line-height: 1.4;">
+              Defaults automatically to <code>../01_The_Cubit_Theory_App/index.html</code> (works both locally and on GitHub Pages). Optionally override with a custom URL or direct APK/download link:
+            </p>
+            <div class="row">
+              <input id="companionUrlInput" class="search-input" type="url" placeholder="../01_The_Cubit_Theory_App/index.html" />
+              <button onclick="saveCompanionUrl()" class="btn btn-gold btn-sm" style="flex-shrink: 0;">Save</button>
+            </div>
+            <button onclick="downloadStandaloneHtml()" class="btn btn-ghost btn-sm" style="width: 100%;">
+              ⬇ Download Standalone Reader Copy (.html)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="revelatorium_books_data.js" onerror="window.__NO_EXTERNAL_BUNDLE__=true;"></script>
+
+  <script>
+    const STORE_KEY = 'revelatorium_reader_v1_state';
+    const SHARED_BM_KEY = 'revelatorium_shared_bookmarks_v1';
+    const IMPORTED_CORPUS_KEY = 'revelatorium_reader_v1_imported_corpus';
+
+    const CAT_COLORS = {
+      'Creators & Trinity': '#ef4444',
+      'Core Geometry & Cubistics': '#facc15',
+      'Dimensions & Cosmology': '#7c93e8',
+      'Soul Atoms & Consciousness': '#a78bfa',
+      'Astrophysics & Cosmic Cycles': '#f59e0b',
+      'Rebellion & Earth History': '#f87171',
+      'Radionics & Atmospheric Phenomena': '#5ebec4'
+    };
+
+    const BUILTIN_GLOSSARY = [
+      { id: 'alpha_and_omega', term: 'Alpha and Omega', aliases: ['Father & Mother', 'The Creators', 'Alpha', 'Omega'], category: 'Creators & Trinity', mentions: 852, books: [380,370,102], anchor: '18D–14D · Sphere of Alpha & Cube of Omega', quick: 'Eternal Co-Equal Creators: Alpha (Father · Intelligence · Sphere) and Omega (Mother · Substance · Cube).', detail: 'Co-existed in the 18D Great Even Pool, sparked Light Created at 16D, and anchored the 14D Cube & Sphere.', source: 'Book I, Starrgrams 1–4; Book II, Starrgram 1', related: ['holy_trinity','great_even_pool_of_darkness','cube_and_sphere','light_created'] },
+      { id: 'holy_trinity', term: 'Holy Trinity', aliases: ['Family Principle', 'Heart and Center of Creation'], category: 'Creators & Trinity', mentions: 253, books: [143,95,15], anchor: '15D · Will, Desire & Action', quick: 'The 15th-dimensional un-materialized family principle of Father (Intelligence), Mother (Substance), and Only Begotten Son/Daughter (Energy).', detail: 'Formed on two permanent bridges of Light Created at 15D to convert falling frequencies into everlasting Creation.', source: 'Book I, Starrgrams 1 & 2; Book II, Starrgram 1', related: ['alpha_and_omega','only_begotten','light_created','cubit'] },
+      { id: 'only_begotten', term: 'Only Begotten Son/Daughter', aliases: ['Christ Consciousness', 'Only Begotten', 'Christ'], category: 'Creators & Trinity', mentions: 356, books: [205,134,17], anchor: '15D · Straight Lines, Starr of David & Y Factors', quick: 'The begotten third consciousness of the Trinity whose attribute is Energy (Action) and universal expression is Christ Consciousness.', detail: 'Forged from the permanent light bridge between Alpha and Omega, supplying active Energy and Co-Creative responsibility.', source: 'Book I, Starrgrams 2 & 3; Book II, Starrgram 1', related: ['holy_trinity','starr_of_david','y_factors'] },
+      { id: 'great_even_pool_of_darkness', term: 'Great Even Pool of Darkness', aliases: ['Even Pool', '18th Dimension'], category: 'Creators & Trinity', mentions: 328, books: [241,79,8], anchor: '18D · Causeless Zero-Energy Substrate', quick: 'Boundless 18th-dimensional pre-Creation state of Alpha and Omega composed of Intelligent Breath and Tiny Particles of Substance.', detail: 'Vibrations have no upper limit, but falling toward zero means cessation—the existential reason Creation was initiated.', source: 'Book I, Starrgrams 1 & 2', related: ['intelligent_breath','tiny_particles_of_substance','alpha_and_omega'] },
+      { id: 'intelligent_breath', term: 'Intelligent Breath', aliases: ['Pulsating Wave'], category: 'Creators & Trinity', mentions: 85, books: [64,19,2], anchor: '18D–17D · Sphere Pulse (Alpha)', quick: 'Singular pulsating wave of pure Intelligence and Thought that consolidated into Alpha (Father).', detail: 'Carries the active/positive principle of Will.', source: 'Book I, Starrgram 2', related: ['great_even_pool_of_darkness','tiny_particles_of_substance','alpha_and_omega'] },
+      { id: 'tiny_particles_of_substance', term: 'Tiny Particles of Substance', aliases: ['Standing-Wave Particles'], category: 'Creators & Trinity', mentions: 160, books: [118,36,6], anchor: '18D–17D · Cube Particles (Omega)', quick: 'Countless scattered standing-wave particles of pure Substance and Feeling that consolidated into Omega (Mother).', detail: 'Over 100,000 Tiny Particles nest inside every electron’s Cubistic Matrix.', source: 'Book I, Starrgrams 2 & 14', related: ['great_even_pool_of_darkness','unified_field_electron','alpha_and_omega'] },
+      { id: 'light_created', term: 'Light Created', aliases: ['Spark of Recognition'], category: 'Creators & Trinity', mentions: 18, books: [14,4,0], anchor: '16D · Permanent Light Bridge', quick: 'Non-degrading spark flashed when Alpha and Omega made direct contact of comparison.', detail: 'Captured permanently so frequencies never fall to zero.', source: 'Book I, Starrgram 2', related: ['alpha_and_omega','holy_trinity'] },
+      { id: 'intelligent_design', term: 'Intelligent Design of Creation', aliases: ['Intelligent Design'], category: 'Core Geometry & Cubistics', mentions: 239, books: [182,48,9], anchor: '18D–1D · Cube, Sphere & Straight Lines', quick: 'Child-simple and infinitely powerful geometric blueprint built solely from a Cube, Sphere, and Straight Lines.', detail: 'Repeats fractally from Paradise down to every Soul Atom and electron.', source: 'Book I, Preface & Starrgram 1', related: ['cubit','cubistics','eighteen_dimensions'] },
+      { id: 'point_and_center', term: 'Point and Center of Creation', aliases: ['Point and Center'], category: 'Core Geometry & Cubistics', mentions: 51, books: [39,11,1], anchor: '14D · Focal Zero-Point', quick: 'The single focal nexus where 16D Crisscrossing Lines lock onto the 14D Starr of David.', detail: 'Pure equilibrium of Induction and Radiation.', source: 'Book I, Starrgram 3', related: ['crisscrossing_lines','starr_of_david','square_of_consciousness'] },
+      { id: 'cube_and_sphere', term: 'Cube and Sphere of Alpha and Omega', aliases: ['Cube and Sphere'], category: 'Core Geometry & Cubistics', mentions: 284, books: [210,62,12], anchor: '14D · Yellow Cube + Red Sphere', quick: 'Cornerstone 14D master union: Mother’s Cube holding Father’s Sphere locked by Y Factors.', detail: 'Tilts corner-to-corner into the 13D Living Cubit.', source: 'Book I, Starrgram 4', related: ['cubit','alpha_and_omega','y_factors'] },
+      { id: 'cubit', term: 'Cubit', aliases: ['Living Cubit', 'Cubits'], category: 'Core Geometry & Cubistics', mentions: 480, books: [342,112,26], anchor: '13D · Isometric Hexagon Projection', quick: 'Not a "howlongisit" measure, but a "whatisit": the 14D Cube tilted corner-to-corner into a 6-sided hexagon.', detail: 'Unites Hexagon (Substance), Circle (Intelligence), Blue Y Factors (Staffs), White Starr (Christ), and 3 Rods.', source: 'Book I, Starrgrams 4 & 5', related: ['cube_and_sphere','cubistics','y_factors','starr_of_david','staff','rod'] },
+      { id: 'cubistics', term: 'Cubistics', aliases: ['Fractal Cubit Science'], category: 'Core Geometry & Cubistics', mentions: 96, books: [78,16,2], anchor: '13D–1D · Recursive Nesting', quick: 'Geometric science of expanding, rotating 90°, and permuting Cubits across macrocosm and microcosm.', detail: 'Generates the 1, 7, 19, 37, 61, 91, 127… series.', source: 'Book I, Starrgrams 6 & 14', related: ['cubit','cubistic_matrix','seven_permutations'] },
+      { id: 'cubistic_matrix', term: 'Cubistic Matrix', aliases: ['7-Cubit Matrix'], category: 'Core Geometry & Cubistics', mentions: 155, books: [112,34,9], anchor: '13D–7D · Rod-Guided 7-Cubit Grid', quick: 'Rod-guided 7-Cubit flower lattice where Staffs & Starrs connect continuously while Rods keep domains distinct.', detail: 'Avoids the honeycomb trap that would block Staff radiation.', source: 'Book I, Starrgram 6', related: ['cubit','cubistics','seven_permutations'] },
+      { id: 'starr_of_david', term: 'Starr of David', aliases: ['Inner Christ Light'], category: 'Core Geometry & Cubistics', mentions: 514, books: [298,176,40], anchor: '14D–3D · White 6-Pointed Star', quick: 'Formed from two interlocking Hearts: downward Upper Triangle (+ Son) and upward Lower Triangle (− Daughter).', detail: 'Locks the Red Circle at its 6 arm intersections and connects Pituitary (+) and Pineal (−) in the human body.', source: 'Book I, Starrgram 3; Book II, Starrgram 6', related: ['square_of_consciousness','pituitary_pineal','cubit'] },
+      { id: 'square_of_consciousness', term: 'Square of Consciousness', aliases: ['Mind'], category: 'Core Geometry & Cubistics', mentions: 54, books: [39,15,0], anchor: '14D–3D · 4-Corner Center Axis', quick: 'Four-corner Square ("Mind") inside the Starr’s center hexagon: constant Father–Mother axis × variable Son–Daughter Responsibility.', detail: 'Throttles EM field reach and Akasic moiré overtones via Free Will.', source: 'Book I, Starrgram 3', related: ['starr_of_david','akasic_records','reality'] },
+      { id: 'y_factors', term: 'Y Factors', aliases: ['Upper & Lower Y Factors'], category: 'Core Geometry & Cubistics', mentions: 203, books: [164,34,5], anchor: '13D · Front & Back Cube Edges', quick: 'Upright Y (Son, front edges) and Inverted Y (Daughter, rear edges) joining into 3 continuous Staffs.', detail: 'Part of the X, Y, and Z Energy Factors inside every Cubit.', source: 'Book I, Starrgrams 4 & 5', related: ['cubit','staff','x_y_z_factors'] },
+      { id: 'staff', term: 'Staff', aliases: ['Staff Lines', 'Staffs'], category: 'Core Geometry & Cubistics', mentions: 79, books: [56,21,2], anchor: '16D–3D · Continuous Corner-to-Corner', quick: 'Continuous corner-to-corner Substance pipelines descending from 16D; head-to-toe vertical axis in the human body.', detail: 'Inducts through crown down to Earth’s core for cleansing, then ascends back up to crown.', source: 'Book I, Starrgram 5; Book II, Starrgram 6', related: ['rod','cross_of_power','y_factors'] },
+      { id: 'rod', term: 'Rod', aliases: ['Rod Radials', 'Rods'], category: 'Core Geometry & Cubistics', mentions: 33, books: [24,9,0], anchor: '13D–3D · Midpoint-to-Face Radials', quick: 'Perpendicular midpoint-to-face radials starting fresh at each Cubit center; fore-and-aft midriff axis in the body.', detail: 'Mediates 4D auric gravity pull and preserves individual/domain uniqueness.', source: 'Book I, Starrgrams 5 & 6; Book II, Starrgram 6', related: ['staff','cross_of_power','cubistic_matrix'] },
+      { id: 'cross_of_power', term: 'Cross of Power', aliases: ['Celtic Cross Vortex'], category: 'Core Geometry & Cubistics', mentions: 23, books: [16,7,0], anchor: '5D–3D · Midriff Alignment', quick: 'Four open cone-shaped vortices (up, down, forward, back) formed when Staff & Rod snap into full alignment.', detail: 'Prepares the physical and 4D astral bodies for Transfiguration.', source: 'Book I, Starrgram 5; Book II, Starrgram 6', related: ['staff','rod','transfiguration'] },
+      { id: 'seven_permutations', term: 'Seven Permutations', aliases: ['Seven Days of Creation'], category: 'Core Geometry & Cubistics', mentions: 41, books: [32,9,0], anchor: '7D–1D · Thick vs. Thin Lines', quick: 'Seven combinations of Thick (Full) and Thin (Diminished) Intelligence, Energy, and Substance lines.', detail: 'Blueprints the 7 Super Universes, 7 Outer Dimensions, and 7 Dimensions of Consciousness.', source: 'Book I, Starrgram 6', related: ['cubistic_matrix','cubistics','outer_creation'] },
+      { id: 'reality', term: 'Reality', aliases: ['Un-Distorted Truth'], category: 'Dimensions & Cosmology', mentions: 329, books: [152,161,16], anchor: '18D–5D · Light Created Truth', quick: 'The totality of Creation as it truly exists in Light Created, contrasted with third-dimensional Mentallized Illusions.', detail: 'Experienced by aligning Thought, Feeling, and Action in the Ever-Present-Now.', source: 'Book I & Book II', related: ['mentallized_illusion','square_of_consciousness'] },
+      { id: 'eighteen_dimensions', term: 'Eighteen Dimensions', aliases: ['18 Dimensions'], category: 'Dimensions & Cosmology', mentions: 266, books: [189,64,13], anchor: '18D–1D · Cosmic Ladder', quick: '18D–15D Creators, 14D Interface, 13D–9D Inner Creation, 8D Void, 7D–5D Outer Creation, 4D–1D Galactic Underworld.', detail: 'Steps frequency down smoothly without falling to zero.', source: 'Book I, Starrgrams 7–13', related: ['inner_creation','eighth_dimension','outer_creation'] },
+      { id: 'inner_creation', term: 'Inner Creation', aliases: ['Paradise & Havona'], category: 'Dimensions & Cosmology', mentions: 251, books: [178,68,5], anchor: '13D–9D · Eternal Archetypes', quick: 'Perfected eternal realms (13D Understanding through 9D Harmony) surrounding the Island of Paradise.', detail: 'Projected across the 8D Void into Outer Creation.', source: 'Book I, Starrgrams 7 & 8', related: ['eighteen_dimensions','eighth_dimension'] },
+      { id: 'eighth_dimension', term: 'Eighth Dimension', aliases: ['8D Void', 'Void of Transmutation'], category: 'Dimensions & Cosmology', mentions: 73, books: [54,17,2], anchor: '8D · 90° Rotation Portal', quick: 'Transitional Void rotating Inner Creation 90° to project the 7 Outer Dimensions.', detail: 'Buffer lens between eternity and evolutionary time-space.', source: 'Book I, Starrgram 8', related: ['inner_creation','outer_creation'] },
+      { id: 'outer_creation', term: 'Outer Creation', aliases: ['Seven Super Universes'], category: 'Dimensions & Cosmology', mentions: 632, books: [315,254,63], anchor: '7D–5D · Evolutionary Realms', quick: '900-trillion-light-year evolutionary cosmos structured as a 7-petal Cubistic Matrix.', detail: 'Home to the 7 Super Universes and evolutionary Soul Atoms.', source: 'Book I, Starrgrams 6 & 9–12', related: ['seventh_dimension','sixth_dimension','fifth_dimension','seven_permutations'] },
+      { id: 'seventh_dimension', term: 'Seventh Dimension', aliases: ['Day of Rest', '7th Dimension'], category: 'Dimensions & Cosmology', mentions: 112, books: [76,34,2], anchor: '7D · Center of 7-Cubit Matrix', quick: 'Completion permutation (Full Intelligence, Energy & Substance) housing the Master Architectural Spheres.', detail: 'Inducts 7D Manna through the awakened Holy Grail center.', source: 'Book I, Starrgrams 6 & 9', related: ['seven_permutations','outer_creation','pituitary_pineal'] },
+      { id: 'fifth_dimension', term: 'Fifth Dimension', aliases: ['Morontia', '5th Dimension'], category: 'Dimensions & Cosmology', mentions: 558, books: [194,286,78], anchor: '5D · Perfection & Eden', quick: 'Morontial realm of Perfection, the true Garden of Eden, and humanity’s natural home.', detail: 'Destination of Transfiguration and Translation.', source: 'Book I, Starrgram 9; Book II, Starrgram 11', related: ['transfiguration','fourth_dimension'] },
+      { id: 'fourth_dimension', term: 'Fourth Dimension', aliases: ['49 Astral Levels', '4th Dimension'], category: 'Dimensions & Cosmology', mentions: 399, books: [142,188,69], anchor: '4D · 7×7 Astral Bands', quick: 'Expansive realm of 49 Astral Levels (7 octaves of 7); the 4th octave bridges lower and higher astral planes.', detail: 'Operational zone for clearing NPlus Static and astral restoration.', source: 'Book I, Starrgram 10; Book II, Starrgram 6', related: ['nplus_static','transfiguration','fifth_dimension'] },
+      { id: 'soul_atom', term: 'Soul Atom', aliases: ['Soul Atoms', 'Soul Atum'], category: 'Soul Atoms & Consciousness', mentions: 820, books: [248,524,48], anchor: '16D–5D · Seated at Pituitary', quick: 'Immortal individualized spark of Alpha & Omega with 199 Ovarian Atoms; sits upon the throne at the Pituitary.', detail: 'Journeys through Outer Creation in complementary Soul Mate pairs.', source: 'Book II, Starrgrams 1–6', related: ['ovarian_soul_atom','pituitary_pineal','cubit'] },
+      { id: 'ovarian_soul_atom', term: 'Ovarian Soul Atom', aliases: ['Ovarian Atoms', '199 Ovarian Atoms'], category: 'Soul Atoms & Consciousness', mentions: 90, books: [22,68,0], anchor: '13D–5D · 199-Atom Cluster', quick: '199 companion ovarian atoms nested within a primary Whole Soul Atom for multi-dimensional expression.', detail: 'Maintains harmonic resonance across incarnations.', source: 'Book II, Starrgram 2', related: ['soul_atom'] },
+      { id: 'soul_mate_pairs', term: 'Soul Mate Pairs', aliases: ['Soul Mate', 'Twin Flames'], category: 'Soul Atoms & Consciousness', mentions: 124, books: [28,96,0], anchor: '5D → 3D · Split Atom/Atum', quick: 'Complementary Male (Atom) and Female (Atum) pair split from a single Ovarian Soul Atom inside Earth’s 3D animal matrix.', detail: 'Almost always project into adjacent male/female astrophysical frequencies.', source: 'Book II, Starrgram 3', related: ['soul_atom','incarnation'] },
+      { id: 'incarnation', term: 'Incarnation', aliases: ['Re-incarnation', 'Projecting'], category: 'Soul Atoms & Consciousness', mentions: 215, books: [42,168,5], anchor: '5D → 3D · Outer Bodily Projection', quick: 'Forming an outer material body around your inner Soul Atom self in a dimension of physical light to be of Love and Service.', detail: 'Accumulates Adopted Fruit into the Soul Atom persona across Ascendant cycles.', source: 'Book II, Starrgrams 4 & 5', related: ['soul_atom','adopted_fruit','cosmic_egg'] },
+      { id: 'adopted_fruit', term: 'Adopted Fruit', aliases: ['Adopted Fruits'], category: 'Soul Atoms & Consciousness', mentions: 38, books: [14,24,0], anchor: 'Ascendancy · Inner Matrix Absorption', quick: 'Consciousness learning absorbed up into the inner Soul Atom persona at the end of each incarnation.', detail: 'Builds expanding Triune Christ awareness step by step.', source: 'Book II, Starrgram 5', related: ['incarnation','soul_atom'] },
+      { id: 'cosmic_egg', term: 'Cosmic Egg', aliases: ['Mini Starrgate'], category: 'Soul Atoms & Consciousness', mentions: 39, books: [8,31,0], anchor: '7D–4D · Incarnation Envelope', quick: 'Higher-frequency Substance envelope brought through the portal so the Upper Consciousness matrix stays 7D.', detail: 'Provides the 7th, 6th, 5th, and upper 4th dimensional vortex wrappings around a 3D projection.', source: 'Book II, Starrgram 4', related: ['incarnation','soul_atom'] },
+      { id: 'mentallized_illusion', term: 'Mentallized Illusion', aliases: ['Mentallized Illusions'], category: 'Soul Atoms & Consciousness', mentions: 118, books: [29,84,5], anchor: '4D–3D · Wayward Thinking', quick: 'Mankind’s accumulated wayward thinking over 3.5 million years veiling 3D awareness from 5D Reality.', detail: 'Dissolved through honest self-responsibility and heart alignment.', source: 'Book II, Preface & Starrgrams 9–10', related: ['nplus_static','reality','veil'] },
+      { id: 'nplus_static', term: 'NPlus Static', aliases: ['Astral Static'], category: 'Soul Atoms & Consciousness', mentions: 141, books: [31,98,12], anchor: '4D–3D · Negative Astral Residue', quick: 'Discordant emotional/mental static saturating lower 4D levels; drained into Earth’s core via vertical Staff flow.', detail: 'Cleared individually by harmonious Rod/Staff flow.', source: 'Book II, Starrgrams 6 & 9', related: ['staff','rod','mentallized_illusion'] },
+      { id: 'fountain_of_youth', term: 'Fountain of Youth', aliases: ['Holy Grail'], category: 'Soul Atoms & Consciousness', mentions: 42, books: [10,32,0], anchor: 'Cranial Center · Pituitary–Pineal', quick: 'Cup-shaped radiant center formed between the Pituitary and Pineal glands to induct rejuvenating 5D/7D Manna.', detail: 'Ignites when the Lower Triangle becomes a harmonious custodian.', source: 'Book II, Starrgrams 6 & 21', related: ['pituitary_pineal','transfiguration','seventh_dimension'] },
+      { id: 'pituitary_pineal', term: 'Pituitary', aliases: ['Pineal', 'Pituitary & Pineal Glands'], category: 'Soul Atoms & Consciousness', mentions: 64, books: [14,50,0], anchor: 'Head · Starr of David Anchors', quick: 'Pituitary (+ Upper Triangle, Soul Atom throne) & Pineal (− Lower Triangle, Third Eye) forming the Holy Grail cup between them.', detail: 'Passes outer perceptions upward through the unbreakable tether to your Whole Soul Atom.', source: 'Book II, Starrgrams 3 & 6', related: ['fountain_of_youth','starr_of_david','soul_atom'] },
+      { id: 'translation', term: 'Translation', aliases: ['Transfiguration'], category: 'Soul Atoms & Consciousness', mentions: 63, books: [18,45,0], anchor: '4D(33rd) → 5D Morontia', quick: 'Conscious transition from 3D/4D physicality into 5D Morontial life without experiencing physical death.', detail: 'Follows Transfiguration via the Cross of Power.', source: 'Book II, Starrgram 21', related: ['cross_of_power','fifth_dimension'] },
+      { id: 'age_of_aquarius', term: 'Age of Aquarius', aliases: ['Aquarius', 'Great Book'], category: 'Astrophysics & Cosmic Cycles', mentions: 95, books: [19,76,0], anchor: '25,000-Year Cosmic Clock', quick: 'Current 2,100-year dispensation pouring forth the Waters of Truth ("The Great Book") to lift Mankind back to 5D.', detail: 'Began following the end of the Piscean Age.', source: 'Book II, Preface & Starrgram 5', related: ['reality','fifth_dimension'] }
+    ];
+
+    const APPENDED_BOOK2_SECTIONS = [{"section_id": "book_2_starrgram_25", "book_id": "book_2", "book_num": 2, "book_title": "The Revelatorium of Alpha and Omega", "starrgram_num": 25, "label": "Book II · Starrgram 25", "title": "Cosmic Thumbnails", "word_count": 1607, "dimensions": ["18D", "14D", "5D", "3D"], "cubit_lessons": [], "chunks": [{"cid": "book_2_starrgram_25_c01", "word_count": 257, "text": "The current creation is over 900 trillion light years across.\n\nThere are only twenty-four Families in all of Creation.\n\nEarth has had some one hundred trillion Soul Atoms pass through in its root race activities so far.\n\nThe term sixth sense is a misnomer. There are actually one hundred and five additional senses.\n\nThe Eastern mystics who believe in seven chakras have it wrong. There are twelve.\n\nA cubit isn't a 'howlongisit', it is a 'whatisit'.\n\nThe term Astrology is also a misnomer. The correct term is 'Astrophysics'. Astrophysics is part and parcel of the 'Tree of Life'.\n\nHoroscopes are a popular miscreant. Horoscopes record Man's reactions to the frequencies of Astrophysics, not inevitabilities of life.\n\nThe Sun participates in astrophysical resonance chambers for other solar systems. No one has nothing to do.\n\nThere are only seven Saints in all of Creation.\n\nMelchizedek consciousness is the voice of Christ.\n\nFate does not pre-ordain your life, responsibility does. And therein lies the variable, to do or not to do.\n\nThe Revelatorium talks to you in the past, present, and future sense as all the same you. Since most of you don't believe in re-incarnation, most Earth writings are only able to talk to you in the past and present sense. Your past is without rule and your future is left blank. In the Revelatorium, everything is by rule and your future is revealed.\n\nIntelligence and Substance are the only two absolute opposites in existence.\n\nCreation is not of itself made and nothing in it has nothing to do."}, {"cid": "book_2_starrgram_25_c02", "word_count": 257, "text": "Beings in the higher dimensions do not sleep. Work gets done.\n\n'The last generation' is the parents of the baby boomers.\n\nAn angel spoke with the voice of a trumpet, meaning LOUD, LOUD, LOUD, so the message could get through loud and clear past the cobwebs.\n\nIt is only religious precept which views spiritual leadership as sombre robes speaking in sombre epithets. Jesus was very positive in his expression which is why so many people had so much trouble accepting his Divinity at the time. Everyone instead expected someone with piety dripping from their pores.\n\nEarth has but one race having many expressions. All Souls are the same which is why racial prejudice is so non sequitur. Likewise the Universe at large has but one race having many expressions. The consciousness is Christ. There is One and Only One Begotten Son and Daughter. We are all in the likeness and image of God.\n\nThe two witnesses of Christ are the Catholic and the Protestant methodologies. Both are undergoing re-enlightenments and will eventually emerge with a greater understanding of what they teach.\n\nThe seven churches (candlesticks) are, Seventh-day Adventists, Christian Scientists, 'I am' Society of Saint Germain, Evangelists, Rosicrucians, Theosophical Society, and Jehovah's Witnesses.\n\nYou will never see a hundred and forty four thousand 'chosen ones' walking around patting themselves on the back as there are no such privileged persons.\n\nMary is not the Mother of the Universe. Mary is the Mother of Jesus. Mary exemplified the expression of the Universal Mother Principle, from which arose the confusion."}, {"cid": "book_2_starrgram_25_c03", "word_count": 239, "text": "You can not fool Reality with an acrylic smile.\n\nThe path to enlightenment is not in what you know but in what you do.\n\nChrist took away the sins of the world, not by magical intervention but by teaching the 'One Law' of love and service one to another. In the living of which, sin is unknown.\n\nCreation is set up in only one way, the Creators, and an expression of Consciousness which serves the Creators known as Christ.\n\nThe Intelligent Design of Creation is the ultimate in simplicity, yet the ultimate in power without end.\n\nNothing of itself moves, and nothing moves for nothing.\n\nWhat Christ is and what your responsibilities are within that expression, is what The Revelatorium is all about.\n\nThe difference between an action which is freely given in the service of Christ in the spirit of Christ, versus one with strings attached and benefiting only self is that all Christ pure actions expand forever for the benefit of Creation, whereas all selfish acts eventually crunch down on themselves into nothing.\n\nFalse hearts stick out like sore thumbs to Reality.\n\nPeter's acceptance in consciousness that Jesus was indeed the Christ of prophecy was the rock upon which the kingdom was founded. Peter the guy was not the rock. Peter was the first of all to so truly accept Christ's Divinity. No small feat given the fears, pre-conceptions, and congested state of consciousness at the time."}, {"cid": "book_2_starrgram_25_c04", "word_count": 242, "text": "Consciousness is the key. Jesus manifested and exemplified Christ Consciousness to the masses two thousand years ago. Once you get the picture that consciousness is what it's all about, you get most of the picture about what's going on.\n\nYou form an arc in consciousness with someone every time you make an agreement with them.\n\nDwelling on your past squelches your future.\n\nPersonas are the universal faces of consciousness, the means by which one consciousness interfaces with another.\n\nNoah and his wife held an arc in consciousness between them, allowing them to maintain a safe haven against the world wide cataclysms following the collapse of Atlantis.\n\nThe Arc of the Covenant was an arc in consciousness between God and the Israelites, not a scroll in a box.\n\nOut of the sea (of consciousness) will arise a beast (lesser condition in consciousness) having the mouth of a Lion (England), feet of a bear (Russia), spots as unto a leopard (Europe), and seat of the Dragon (China). I.e., the Old World and its ways.\n\nThe two wounds by the sword and miraculous recoveries, are the first and second world wars.\n\nAn antichrist figure with flames issuing from its fingertips will never walk the planet. Read, 'beware of the antichrist', as plural, as in, 'those who are anti to Christ'. Which includes the two hundred planet antichrist coalition. They have shot their bolt and it was only a firecracker which went pop in the night."}, {"cid": "book_2_starrgram_25_c05", "word_count": 230, "text": "There is no person the Devil. The Devil is the archetype epitome of the conglomerate lesser condition of Man.\n\nThere is definitely God.\n\nThere are also negative intelligences roaming around in the lower astral hell states. Jesus officially cut their water off two thousand years ago by decree on the mount. They can not hold you in any way except to try and instill fear. And their days are definitely definitely numbered.\n\nSimilarly, the higher astral planes are home to higher negative intelligences. These also include those stuck in quasi fifth dimensional projections as they float around in the thousand or so tin pots quarantined here in the aftermath of the Luciferian Rebellion of the Cosmic Overplus.\n\nOther than for honey bees, butterflies, pharaoh ants and a few other such pristine examples, the insect world is almost entirely a by product of static.\n\nAll earth religions are part and parcel of the Mentallized Illusion and the faithful pay the price.\n\nFate does not pre-ordain your life, responsibility does.\n\nSome of these beings have established telepathic links with members of the Earth population, passing themselves off variously as ascended masters, spiritual guides, discarnate family members, UFO contacts, and historic figures. They tell wonderful and enlightening things, some even useful to a point. Just remember though, these are bozos who are outside the loop and their days are also definitely definitely numbered."}, {"cid": "book_2_starrgram_25_c06", "word_count": 236, "text": "Some meditators hypnotically doing mantras on the mental plane might be surprised to find that the five words of their mantra are actually names of five of the higher negative astral beings to whom energy is being directed by the attention on their frequency. The meditators might also be surprised to find that many such personal mantras are actually the same five names.\n\nThe Mentallized Illusion has a fateful ingredient, it condemns its adherents to mortal death.\n\nSafe redundancy has never been a problem in the higher Realities because no one ever competes.\n\nThose claiming to be the exclusive spokesman, or representative, or continuator of Christ's work, implying that Christ's work was not finished or that Christ somehow dropped the ball are deluding themselves. No such authority has ever been given, nor any such work ever not finished, nor any such ball ever dropped.\n\nYou continually die only because you continually choose to.\n\nIntelligence, Energy, and Substance is all there is.\n\nMale vs. female superiority is not office. Absolute Female/Male equality is an Absolute of Creation.\n\nBelieving in Jesus means believing in the things he taught and adopting them as your patent practices, not that he is going to do all your heavy lifting for you as most Christianities imply.\n\nAbominable Snowmen are not abominable. The seven foot tall Yetis, also called Sasquatch, Bigfoot, and Ice Giants, are the gentlest and shyest people on the planet."}, {"cid": "book_2_starrgram_25_c07", "word_count": 146, "text": "The mineral kingdom sustains the vegetable kingdom. The vegetable kingdom sustains the animal kingdom. Humankind sustains from inductions into the Holy Grail. All else are aberrations.\n\nMelchizedek is the super high frequency motivation to be of love and service to the Creation for the Creators in all thought, word, and deed.\n\nOut of the sea (of consciousness) will arise a second beast (New World), in the likeness and image of the first beast (same lesser conditions brought across the waters), and having two horns (North and South America).\n\nArmageddon will not occur half way up a mountainside somewhere in the Middle East. It is already occurring in the astral planes of the fourth dimension, specifically at the fourth level of the fourth octave, and it is already well underway.\n\nYou have a seven foot tall fifth dimensional body, and a nine foot tall seventh dimensional body."}]}, {"section_id": "book_2_starrgram_26", "book_id": "book_2", "book_num": 2, "book_title": "The Revelatorium of Alpha and Omega", "starrgram_num": 26, "label": "Book II · Starrgram 26", "title": "Cosmic Quotations", "word_count": 789, "dimensions": ["18D", "15D", "5D", "3D"], "cubit_lessons": [], "chunks": [{"cid": "book_2_starrgram_26_c01", "word_count": 247, "text": "Lies revealed are self destroyed.\n\nThe making of Eternity is daily work.\n\nCreation is from the lap of consciousness.\n\nThe mighty galaxies are loving communities of loving people.\n\nCreation is alive because the Creators are alive.\n\nBy their order the Creators work their darkness into light.\n\nPrinciple pre-empts practice every time.\n\nThe path to enlightenment is not in what you know but in what you do.\n\n'Get thee Wisdom. But above all get thee Understanding'.\n\nConsciousness expansion is a never ending process.\n\nYour Soul Atom is directly from the Father and Mother and there is nothing in between.\n\nThe microcosm is a perfect mirror of the macrocosm.\n\nThere are only twenty-four Families in all of Creation.\n\n'Gird up thy loins' does not mean to strap on a belt with a sword hanging down. It means to turn off the tap.\n\nThose who wait for Christ to solve their problems wait forever.\n\nFalse hearts stick out like sore thumbs in Reality.\n\nEvery expression in Creation is alive with light and love.\n\nThose who blame God for their problems, blame themselves twice.\n\nSafe redundancy has never been a problem in the higher Realities because no one ever competes.\n\nThe Male usurps the Female, meaning your intellect pre-empts your feelings.\n\nEnergy was brought into being by the Creators as the active means for expressing their Will and Desire into Action.\n\nYou and your inner Christ Self look at each other right in the eye and you need to look straight."}, {"cid": "book_2_starrgram_26_c02", "word_count": 254, "text": "The Sun participates in resonance chambers for other solar systems. No one has nothing to do.\n\nLove between two Beings reflects the absolute acceptance of each other's equality as absolute interfusion.\n\nCreation speaks to the common good, never to the self.\n\nThe gratifications of self are never without expense to others.\n\nYou can't fool Reality with an acrylic smile.\n\nCause always confirms itself in effect.\n\nHedonism is a very perilous mistress.\n\nPersonas are the universal face of consciousness, the means by which one consciousness interfaces with another.\n\nIntelligence, Energy, and Substance is all there is.\n\nFate does not pre-ordain your life, responsibility does. And therein lies the variable, to do or not to do.\n\nDwelling on your past squelches your future.\n\nThe simple operating logic of the Intelligent Design is infinitely flawless yet flawlessly infinite at every level.\n\nEarth has had some one hundred trillion Soul Atoms pass through its root race activities so far.\n\nOnce brought forth from Alpha and Omega, Soul Atoms are forever.\n\nThe Creation is the manifested Will, Desire, and Action of the Creators to expand themselves.\n\nMelchizedek consciousness is the universal voice of Christ.\n\nThe will, desire, and action to serve the Creation for the Creators is the true nature of cause.\n\nTo serve the Creation for the Creators in all thought, word, and deed is the true nature of responsibility.\n\nThe 'Order of Melchizedek' is not an Earth order.\n\nReality is that which is so in Creation.\n\nIllusions are beliefs about Reality which are not founded in fact."}, {"cid": "book_2_starrgram_26_c03", "word_count": 238, "text": "Philosophy is the mentallized illusion trying to find truth within itself, where truth is not found.\n\nIn their completion, the Creators are raised from silence to the spoken word.\n\nThe doorway to the universe is inner.\n\nCreation is well-behaved because Creation is well ordered according to rule.\n\nNothing in Creation ever of itself occurs and nothing in Creation ever occurs for nothing.\n\nThe current creation is over 900 trillion light years across.\n\nAsk not what Christ can do for you, ask what you can do for Christ.\n\nTranslating for others is the higher frequency equivalent of praying for others.\n\nFate does not pre-ordain your life, responsibility does.\n\nCreation is the Creators themselves, expanding themselves, within themselves.\n\nScience is the mentallized illusion trying to prove itself in fact, whereas fact proves Reality.\n\nYou die only because you continually choose to.\n\n'The last generation' are the parents of the baby boomers.\n\nThe Devil is the conglomerate lesser condition of Mankind looking towards an excuse.\n\nGod is the conglomerate greater faith of Mankind looking towards the Creators Alpha and Omega.\n\nYou form an arc in consciousness with someone every time you make an agreement.\n\nMale vs. female superiority is not office. Absolute Female/Male equality is an Absolute fact of Creation.\n\nA creator is responsible for their creation as long as that creation exists.\n\nReligion is the mentallized illusion trying to establish itself as Reality, whereas Reality is devoid of mentallized illusion."}, {"cid": "book_2_starrgram_26_c04", "word_count": 50, "text": "'Beware of those who set themselves up in temples and shrines'. Including the scientific community who deny Reality out of hand as their affliction.\n\nConsciousness is the key. Once you get the picture that consciousness is what it's all about, you get most of the picture about what's going on."}]}];
+
+    const STARTER_SECTIONS = [
+      {
+        section_id: 'book_1_00_preface',
+        book_id: 'book_1',
+        book_num: 1,
+        book_title: 'The Intelligent Design of Creation',
+        starrgram_num: null,
+        label: 'Book I · Preface',
+        title: 'Preface: The Revelatorium of Alpha and Omega',
+        word_count: 420,
+        dimensions: ['18D', '5D', '3D'],
+        cubit_lessons: [
+          { track_num: 1, track_title: 'Track 1 · The Living Cubit', lesson_title: 'Why Creation Began: From Silence to the First Spark', dimension_focus: ['18D','17D','16D','15D'], interactive_challenge: 'Match each Trinity Persona (Father/Mother/Son-Daughter) to its Attribute and Shape.' }
+        ],
+        chunks: [
+          {
+            cid: 'book_1_00_preface_c01',
+            word_count: 145,
+            text: "The Revelatorium of Alpha and Omega is a textbook about Reality. It is the first book of its kind ever to be revealed before Mankind.\n\nWhy now? Your time has come. The 'Great Book' is being opened at last. For the next two thousand years through the Age of Aquarius, the full nature of Alpha and Omega and the Great Truths of the Cosmos comprising the true scope of Reality will be lowering into your outer consciousness as that known as illuminations. At the end of Aquarius you will be ready to return to the Fifth Dimension where you belong."
+          },
+          {
+            cid: 'book_1_00_preface_c02',
+            word_count: 140,
+            text: "Knowing 'about' something is Wisdom, knowing 'why' is Understanding. By the time you have finished reading the Revelatorium of Alpha and Omega you will not only know about the greater Cosmic Laws of Creation, you will understand how and why they were set up by the Creators to produce the Universe as it currently exists, plus the expansions which are already on the drawing board and slated to come."
+          },
+          {
+            cid: 'book_1_00_preface_c03',
+            word_count: 135,
+            text: "The Revelatorium has been written in a Fifth and Seventh Dimensional style of presentation in which personality, persuasion, argument, and speculation are absent. Only facts are presented. Every sentence provides a new fact and every paragraph a new detail."
+          }
+        ]
+      },
+      {
+        section_id: 'book_1_starrgram_01',
+        book_id: 'book_1',
+        book_num: 1,
+        book_title: 'The Intelligent Design of Creation',
+        starrgram_num: 1,
+        label: 'Book I · Starrgram 1',
+        title: 'Brief Summary Of The Intelligent Design',
+        word_count: 340,
+        dimensions: ['18D', '15D', '14D', '13D'],
+        cubit_lessons: [
+          { track_num: 1, track_title: 'Track 1 · The Living Cubit', lesson_title: 'Why Creation Began: From Silence to the First Spark', dimension_focus: ['18D','17D','16D','15D'], interactive_challenge: 'Match each Trinity Persona to Intelligence, Substance, and Energy.' }
+        ],
+        chunks: [
+          {
+            cid: 'book_1_starrgram_01_c01',
+            word_count: 170,
+            text: "The Intelligent Design of Creation is child simple and infinitely powerful. Its basic elements consist only of a Cube, Sphere, and Straight lines. The rules by which the elements are worked together hold the key. By use of the elements through the rulings, the entire Creation has been blueprinted and expressed.\n\nThe cornerstone of the Intelligent Design is the Cube and Sphere of Alpha and Omega."
+          },
+          {
+            cid: 'book_1_starrgram_01_c02',
+            word_count: 170,
+            text: "Within the Great Even Pool of Darkness co-existed Intelligent Breath and Tiny Particles of Substance. Direct contact between Alpha and Omega flashed permanent Light Created, giving birth to the Holy Trinity and the Only Begotten Son/Daughter across the Eighteen Dimensions."
+          }
+        ]
+      },
+      {
+        section_id: 'book_2_00_preface',
+        book_id: 'book_2',
+        book_num: 2,
+        book_title: 'The Revelatorium of Alpha and Omega',
+        starrgram_num: null,
+        label: 'Book II · Preface',
+        title: 'Preface: The Waters of Truth & Age of Aquarius',
+        word_count: 310,
+        dimensions: ['7D', '5D', '4D', '3D'],
+        cubit_lessons: [
+          { track_num: 4, track_title: 'Track 4 · Tree of Life & Aquarius', lesson_title: 'The Age of Aquarius, Photon Belt & Great Book', dimension_focus: ['7D','5D','4D'], interactive_challenge: 'Animate Earth’s orbit around Alcione through the Photon Belt crossings.' }
+        ],
+        chunks: [
+          {
+            cid: 'book_2_00_preface_c01',
+            word_count: 160,
+            text: "The Piscean Age has ended and the Age of Aquarius is upon you. The 'Great Book' is being opened at last. The great Mysteries of the Cosmos are starting to become revealed. The Waters of Truth have begun to outpour and will continue to download into your consciousnesses for the next two thousand years as that called Illuminations. By the end of Aquarius you will all have been raised back up into the Fifth Dimension where you belong."
+          },
+          {
+            cid: 'book_2_00_preface_c02',
+            word_count: 150,
+            text: "The detailed understandings are also to help you dissolve your Mentallized Illusions about yourselves and your misunderstandings of the past, present and future. It also serves to re-align you back out of your attunement to the planet and back into full Fifth Dimensional harmony with the Creators where you have to be."
+          }
+        ]
+      },
+      {
+        section_id: 'book_2_starrgram_01',
+        book_id: 'book_2',
+        book_num: 2,
+        book_title: 'The Revelatorium of Alpha and Omega',
+        starrgram_num: 1,
+        label: 'Book II · Starrgram 1',
+        title: 'Tenets Of Reality & Soul Atoms',
+        word_count: 290,
+        dimensions: ['16D', '13D', '7D', '5D'],
+        cubit_lessons: [
+          { track_num: 3, track_title: 'Track 3 · Soul Atoms & Translation', lesson_title: 'Anatomy of a Soul Atom & Its 199 Ovarian Atoms', dimension_focus: ['16D','13D','7D','5D'], interactive_challenge: 'Inspect the x-y-z Akasic axes inside a Soul Atom.' }
+        ],
+        chunks: [
+          {
+            cid: 'book_2_starrgram_01_c01',
+            word_count: 150,
+            text: "Who you call God is in actuality the Holy Trinity, who are in actuality Father, Mother, and Only Begotten Son/Daughter, collectively known as Alpha and Omega. Every Soul Atom is an immortal individualized spark seated at the Pituitary throne, overseeing 199 Ovarian Soul Atoms across Inner Creation and Outer Creation."
+          },
+          {
+            cid: 'book_2_starrgram_01_c02',
+            word_count: 140,
+            text: "Through Incarnation and Soul Mate Pairs, Ascendants gather Adopted Fruit step by step until Mentallized Illusion and NPlus Static dissolve, opening the Fountain of Youth and conscious Translation into the Fifth Dimension."
+          }
+        ]
+      },
+      ...APPENDED_BOOK2_SECTIONS
+    ];
+
+    let CORPUS = {
+      isFull: false,
+      sections: STARTER_SECTIONS,
+      glossary: BUILTIN_GLOSSARY
+    };
+    let GMAP = {};
+    let TERM_MATCHER = null;
+    let TERM_LOOKUP_LOWER = {};
+
+    const CADENCE_MAP = {
+      light: { chunks: 2, label: 'Light (2 chunks)' },
+      standard: { chunks: 4, label: 'Standard (4 chunks)' },
+      deep: { chunks: 8, label: 'Deep (8 chunks)' },
+      starrgram: { chunks: 999, label: '1 Starrgram / day' }
+    };
+
+    let state = {
+      readChunks: [],
+      bookmarks: ['alpha_and_omega', 'cubit', 'starr_of_david', 'soul_atom', 'fountain_of_youth'],
+      notes: [],
+      cadence: 'standard',
+      startDate: new Date().toISOString().slice(0, 10),
+      bonusChunks: 0,
+      lastReadDate: null,
+      streak: 1,
+      lastTab: 'today',
+      bookFilter: 'all',
+      fontSize: 16,
+      readerTheme: 'obsidian',
+      fontFamily: 'serif',
+      highlightTerms: true,
+      companionAppUrl: '',
+      ttsRate: 1.0,
+      ttsAutoAdvance: true,
+      ttsVoiceName: ''
+    };
+
+    function todayISO() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function daysBetween(d1, d2) {
+      const a = new Date(d1 + 'T00:00:00');
+      const b = new Date(d2 + 'T00:00:00');
+      return Math.max(0, Math.round((b - a) / 86400000));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+        const sharedRaw = localStorage.getItem(SHARED_BM_KEY);
+        if (sharedRaw) {
+          const sharedList = JSON.parse(sharedRaw);
+          if (Array.isArray(sharedList)) {
+            state.bookmarks = Array.from(new Set([...(state.bookmarks || []), ...sharedList]));
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(state));
+        localStorage.setItem(SHARED_BM_KEY, JSON.stringify(state.bookmarks || []));
+      } catch (e) {}
+    }
+
+    function mergeAppendedBook2(secs) {
+      const out = [...secs];
+      const existingIds = new Set(out.map(s => s.section_id));
+      APPENDED_BOOK2_SECTIONS.forEach(extra => {
+        if (!existingIds.has(extra.section_id)) out.push(extra);
+      });
+      return out;
+    }
+
+    function initCorpusData() {
+      let ext = window.REVELATORIUM_BOOKS_DATA || null;
+      if (!ext) {
+        try {
+          const cached = localStorage.getItem(IMPORTED_CORPUS_KEY);
+          if (cached) ext = JSON.parse(cached);
+        } catch (e) {}
+      }
+      if (ext && Array.isArray(ext.sections) && ext.sections.length > 0) {
+        CORPUS = {
+          isFull: true,
+          sections: mergeAppendedBook2(ext.sections),
+          glossary: (Array.isArray(ext.glossary) && ext.glossary.length > 0) ? ext.glossary : BUILTIN_GLOSSARY
+        };
+      } else {
+        CORPUS = {
+          isFull: false,
+          sections: STARTER_SECTIONS,
+          glossary: BUILTIN_GLOSSARY
+        };
+      }
+      rebuildGlossaryIndex();
+    }
+
+    function rebuildGlossaryIndex() {
+      GMAP = Object.fromEntries(CORPUS.glossary.map(g => [g.id, g]));
+      TERM_LOOKUP_LOWER = {};
+      const phrases = [];
+      CORPUS.glossary.forEach(g => {
+        const candidates = [g.term, ...(Array.isArray(g.aliases) ? g.aliases : [])];
+        candidates.forEach(raw => {
+          const clean = String(raw || '').trim();
+          if (clean.length < 4) return;
+          const low = clean.toLowerCase();
+          if (!TERM_LOOKUP_LOWER[low]) {
+            TERM_LOOKUP_LOWER[low] = g.id;
+            phrases.push(clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+          }
+        });
+      });
+      phrases.sort((a, b) => b.length - a.length);
+      TERM_MATCHER = phrases.length ? new RegExp('\\b(' + phrases.join('|') + ')\\b', 'gi') : null;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatProseWithTerms(rawText) {
+      const paras = String(rawText || '').split(/\n\s*\n/).filter(p => p.trim());
+      return paras.map((p, pIdx) => {
+        let safe = escapeHtml(p.trim());
+        safe = safe.replace(/\[\[([a-z0-9_]+)\|([^\]]+)\]\]/gi, (_, id, label) => {
+          return `<span class="term-pill" onclick="openGlossary('${id}')">${label}</span>`;
+        });
+        if (TERM_MATCHER) {
+          const seenInPara = new Set();
+          safe = safe.split(/(<[^>]+>)/g).map(seg => {
+            if (seg.startsWith('<')) return seg;
+            return seg.replace(TERM_MATCHER, match => {
+              const id = TERM_LOOKUP_LOWER[match.toLowerCase()];
+              if (!id || seenInPara.has(id)) return match;
+              seenInPara.add(id);
+              return `<span class="term-pill" onclick="openGlossary('${id}')">${match}</span>`;
+            });
+          }).join('');
+        }
+        return `<p data-pidx="${pIdx}">${safe}</p>`;
+      }).join('');
+    }
+
+    function getFlatChunks() {
+      const flat = [];
+      CORPUS.sections.forEach((sec, sIdx) => {
+        sec.chunks.forEach((chk, cIdx) => {
+          flat.push({
+            ...chk,
+            section_id: sec.section_id,
+            section_idx: sIdx,
+            chunk_idx: cIdx,
+            section_total: sec.chunks.length,
+            book_id: sec.book_id,
+            book_num: sec.book_num,
+            book_title: sec.book_title,
+            label: sec.label,
+            title: sec.title,
+            dimensions: sec.dimensions || []
+          });
+        });
+      });
+      return flat;
+    }
+
+    function getDailyPlan() {
+      const flat = getFlatChunks();
+      const readSet = new Set(state.readChunks);
+      const dayNumber = daysBetween(state.startDate, todayISO()) + 1;
+
+      if (state.cadence === 'starrgram') {
+        const unreadSec = CORPUS.sections.find(s => s.chunks.some(c => !readSet.has(c.cid))) || CORPUS.sections[0];
+        const queue = unreadSec ? unreadSec.chunks.map((c, idx) => ({
+          ...c,
+          section_id: unreadSec.section_id,
+          section_idx: CORPUS.sections.indexOf(unreadSec),
+          chunk_idx: idx,
+          section_total: unreadSec.chunks.length,
+          book_num: unreadSec.book_num,
+          book_title: unreadSec.book_title,
+          label: unreadSec.label,
+          title: unreadSec.title
+        })) : [];
+        const doneInQ = queue.filter(c => readSet.has(c.cid)).length;
+        const remainingSecs = CORPUS.sections.filter(s => s.chunks.some(c => !readSet.has(c.cid))).length;
+        return { dayNumber, flat, readSet, queue, doneInQ, targetCount: queue.length, daysLeft: remainingSecs };
+      }
+
+      const perDay = CADENCE_MAP[state.cadence]?.chunks || 4;
+      const targetTotal = Math.min(flat.length, dayNumber * perDay + (state.bonusChunks || 0));
+      const unread = flat.filter(c => !readSet.has(c.cid));
+      const behindCount = Math.max(0, targetTotal - readSet.size);
+      const batchSize = behindCount > 0 ? Math.min(unread.length, Math.max(perDay, behindCount)) : Math.min(unread.length, perDay);
+      const queue = unread.slice(0, batchSize);
+      const daysLeft = Math.ceil(unread.length / perDay);
+
+      return {
+        dayNumber,
+        flat,
+        readSet,
+        queue,
+        doneInQ: behindCount === 0 ? perDay : Math.max(0, perDay - behindCount),
+        targetCount: perDay,
+        daysLeft
+      };
+    }
+
+    function updateTodayUI() {
+      const plan = getDailyPlan();
+      const total = plan.flat.length;
+      const readCount = plan.flat.filter(c => plan.readSet.has(c.cid)).length;
+      const pct = total ? Math.round((readCount / total) * 100) : 0;
+
+      document.getElementById('corpusBanner').classList.toggle('hidden', CORPUS.isFull);
+      document.getElementById('headerProgress').textContent = `Day ${plan.dayNumber} · ${pct}%`;
+      document.getElementById('dayBadge').textContent = `Day ${plan.dayNumber} · ${CADENCE_MAP[state.cadence]?.label || 'Standard'}`;
+      document.getElementById('statStreak').textContent = `${state.streak || 1}d`;
+      document.getElementById('statToday').textContent = plan.queue.length === 0 ? 'Done ✓' : `${plan.queue.length} left`;
+      document.getElementById('statEta').textContent = plan.daysLeft === 0 ? 'Complete!' : `${plan.daysLeft}d`;
+      document.getElementById('overallPctLabel').textContent = `${pct}% (${readCount}/${total} chunks)`;
+      document.getElementById('overallBar').style.width = `${pct}%`;
+
+      const wordsInQ = plan.queue.reduce((s, c) => s + (c.word_count || 150), 0);
+      const estMins = Math.max(1, Math.round(wordsInQ / 210));
+      document.getElementById('todayEstTime').textContent = plan.queue.length ? `~${estMins} min read` : 'Quota complete';
+
+      if (plan.queue.length > 0) {
+        const first = plan.queue[0];
+        document.getElementById('todaySubtitle').innerHTML =
+          `Next up: <strong style="color:var(--gold-light);">${escapeHtml(first.label)}</strong> — ${escapeHtml(first.title)}`;
+        document.getElementById('startDailyBtn').textContent = 'Begin Today’s Reading →';
+      } else {
+        document.getElementById('todaySubtitle').textContent = 'You have completed all available passages in Books I & II!';
+        document.getElementById('startDailyBtn').textContent = 'Review From Beginning';
+      }
+
+      document.getElementById('dailyQueueList').innerHTML = plan.queue.length
+        ? plan.queue.map((c, idx) => {
+            const isDone = plan.readSet.has(c.cid);
+            const preview = c.text.replace(/\s+/g, ' ').slice(0, 118) + '…';
+            return `
+              <div onclick="openReaderAtSection(${c.section_idx}, ${c.chunk_idx})" class="queue-item ${isDone ? 'done' : ''}">
+                <div class="row-between" style="margin-bottom: 4px;">
+                  <span class="badge" style="padding: 2px 7px; background: ${c.book_num === 1 ? 'rgba(200,164,93,0.18)' : 'rgba(167,139,250,0.2)'}; color: ${c.book_num === 1 ? 'var(--gold-light)' : '#ddd6fe'};">
+                    ${isDone ? '✓ Read' : `Part ${idx + 1} · ${escapeHtml(c.label)}`}
+                  </span>
+                  <span style="font-size: 10px; color: var(--text-muted);">Chunk ${c.chunk_idx + 1}/${c.section_total}</span>
+                </div>
+                <div style="font-family: var(--font-display); font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 3px;">
+                  ${escapeHtml(c.title)}
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted); line-height: 1.4;">${escapeHtml(preview)}</div>
+              </div>
+            `;
+          }).join('')
+        : `<div class="card emerald-aura" style="text-align:center; font-size:12px; color:var(--text-sub);">
+             ✦ All chunks currently loaded are complete. Tap <strong>+1 Portion</strong> or open any Starrgram in the <strong>Books</strong> tab to re-read.
+           </div>`;
+    }
+
+    function startTodaysRead() {
+      const plan = getDailyPlan();
+      if (plan.queue.length > 0) openReaderAtSection(plan.queue[0].section_idx, plan.queue[0].chunk_idx);
+      else openReaderAtSection(0, 0);
+    }
+
+    function readAheadBonus() {
+      const perDay = CADENCE_MAP[state.cadence]?.chunks || 4;
+      state.bonusChunks = (state.bonusChunks || 0) + (perDay === 999 ? 4 : perDay);
+      saveState();
+      updateTodayUI();
+    }
+
+    function setBookFilter(f) {
+      state.bookFilter = f;
+      saveState();
+      [['all', 'bkFilterAll'], ['book_1', 'bkFilter1'], ['book_2', 'bkFilter2']].forEach(([key, elId]) => {
+        const btn = document.getElementById(elId);
+        const active = f === key;
+        btn.style.background = active ? 'rgba(200,164,93,0.22)' : 'transparent';
+        btn.style.color = active ? 'var(--gold-light)' : 'var(--text-muted)';
+      });
+      renderBooksList();
+    }
+
+    function renderBooksList() {
+      const q = (document.getElementById('bookSearch').value || '').toLowerCase().trim();
+      const readSet = new Set(state.readChunks);
+      const filtered = CORPUS.sections.filter(s => {
+        if (state.bookFilter !== 'all' && s.book_id !== state.bookFilter) return false;
+        if (!q) return true;
+        if ((s.title || '').toLowerCase().includes(q) || (s.label || '').toLowerCase().includes(q)) return true;
+        return s.chunks.some(c => (c.text || '').toLowerCase().includes(q));
+      });
+
+      const headerInfo = {
+        all: {
+          tag: 'Complete Front-to-Back Sequence',
+          title: 'Books I & II · The Revelatorium Corpus',
+          desc: 'Book I establishes the 18-dimensional geometric blueprint; Book II unfolds Soul Atoms, Cosmic History, Translation, Thumbnails (SG 25) & Quotations (SG 26).'
+        },
+        book_1: {
+          tag: 'Book I · Foundational Geometry',
+          title: 'The Intelligent Design of Creation',
+          desc: 'Cube, Sphere, Straight Lines, the Living Cubit, Seven Permutations, 18 Dimensions, and Andromeda.'
+        },
+        book_2: {
+          tag: 'Book II · Cosmic Reality & Consciousness',
+          title: 'The Revelatorium of Alpha and Omega',
+          desc: 'Soul Atoms, Soul Mate Pairs, Incarnation, Tree of Life, Atlantis, Armageddon, Age of Aquarius, Cosmic Thumbnails (SG 25) & Quotations (SG 26).'
+        }
+      }[state.bookFilter || 'all'];
+
+      document.getElementById('bookHeaderCard').innerHTML = `
+        <div style="font-size: 10px; text-transform: uppercase; font-weight: 700; color: var(--gold-light); letter-spacing: 0.7px;">${headerInfo.tag}</div>
+        <h2 style="font-family: var(--font-display); font-size: 15.5px; margin: 3px 0 4px;">${headerInfo.title}</h2>
+        <p style="font-size: 11.5px; color: var(--text-sub); margin: 0; line-height: 1.45;">${headerInfo.desc}</p>
+      `;
+
+      document.getElementById('sectionsList').innerHTML = filtered.map(sec => {
+        const sIdx = CORPUS.sections.indexOf(sec);
+        const doneCnt = sec.chunks.filter(c => readSet.has(c.cid)).length;
+        const allDone = doneCnt === sec.chunks.length && sec.chunks.length > 0;
+        const mins = Math.max(1, Math.round((sec.word_count || 300) / 210));
+        const dims = (sec.dimensions || []).slice(0, 4).map(d => `<span class="dim-pill">${escapeHtml(d)}</span>`).join('');
+        const firstUnreadIdx = Math.max(0, sec.chunks.findIndex(c => !readSet.has(c.cid)));
+
+        return `
+          <div class="card" style="padding: 12px; border-left: 3.5px solid ${sec.book_num === 1 ? 'var(--gold)' : 'var(--purple)'};">
+            <div class="row-between" style="margin-bottom: 5px;">
+              <span class="badge" style="padding: 2px 7px; background: ${allDone ? 'rgba(16,185,129,0.2)' : 'rgba(200,164,93,0.16)'}; color: ${allDone ? '#6ee7b7' : 'var(--gold-light)'};">
+                ${allDone ? '✓ Completed' : escapeHtml(sec.label)}
+              </span>
+              <span style="font-size: 10px; color: var(--text-muted);">${doneCnt}/${sec.chunks.length} parts · ~${mins}m</span>
+            </div>
+            <div style="font-family: var(--font-display); font-size: 13.5px; font-weight: 700; margin-bottom: 6px; line-height: 1.35;">
+              ${escapeHtml(sec.title)}
+            </div>
+            <div class="row-between">
+              <div class="row" style="flex-wrap: wrap;">${dims}</div>
+              <button onclick="openReaderAtSection(${sIdx}, ${firstUnreadIdx})" class="btn ${allDone ? 'btn-emerald' : 'btn-gold'} btn-sm">
+                ${doneCnt > 0 && !allDone ? 'Resume →' : (allDone ? 'Re-read' : 'Read →')}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    let rSecIdx = 0;
+    let rChunkIdx = 0;
+
+    function openReaderAtSection(secIdx, chunkIdx) {
+      rSecIdx = Math.max(0, Math.min(CORPUS.sections.length - 1, secIdx));
+      const sec = CORPUS.sections[rSecIdx];
+      rChunkIdx = Math.max(0, Math.min(sec.chunks.length - 1, chunkIdx || 0));
+      document.getElementById('readerOverlay').classList.remove('hidden');
+      renderReaderChunk();
+    }
+
+    function closeReader() {
+      stopTts();
+      document.getElementById('readerOverlay').classList.add('hidden');
+      updateTodayUI();
+      renderBooksList();
+    }
+
+    function toggleComfortBar() { document.getElementById('comfortBar').classList.toggle('hidden'); }
+    function setFontSize(px) { state.fontSize = px; saveState(); renderReaderChunk(); }
+    function setReaderTheme(theme) { state.readerTheme = theme; saveState(); renderReaderChunk(); }
+    function toggleFontFamily() { state.fontFamily = state.fontFamily === 'serif' ? 'sans' : 'serif'; saveState(); renderReaderChunk(); }
+    function toggleGlossaryHighlight() { state.highlightTerms = !state.highlightTerms; saveState(); renderReaderChunk(); }
+
+    function markChunkRead(cid) {
+      if (!state.readChunks.includes(cid)) {
+        state.readChunks.push(cid);
+        const today = todayISO();
+        if (state.lastReadDate !== today) {
+          state.streak = (state.lastReadDate && daysBetween(state.lastReadDate, today) === 1) ? (state.streak || 1) + 1 : 1;
+          state.lastReadDate = today;
+        }
+        saveState();
+      }
+    }
+
+    function prevChunk() {
+      stopTts();
+      if (rChunkIdx > 0) { rChunkIdx--; renderReaderChunk(); }
+      else if (rSecIdx > 0) { rSecIdx--; rChunkIdx = CORPUS.sections[rSecIdx].chunks.length - 1; renderReaderChunk(); }
+    }
+
+    function nextChunk(autoSpeakNext) {
+      const keepSpeaking = autoSpeakNext === true;
+      if (!keepSpeaking) stopTts();
+      const sec = CORPUS.sections[rSecIdx];
+      const chk = sec.chunks[rChunkIdx];
+      if (chk) markChunkRead(chk.cid);
+
+      if (rChunkIdx < sec.chunks.length - 1) {
+        rChunkIdx++;
+        renderReaderChunk();
+        if (keepSpeaking) setTimeout(() => startTtsFromParagraph(0), 220);
+      } else if (rSecIdx < CORPUS.sections.length - 1) {
+        rSecIdx++;
+        rChunkIdx = 0;
+        renderReaderChunk();
+        if (keepSpeaking) setTimeout(() => startTtsFromParagraph(0), 320);
+      } else {
+        stopTts();
+        closeReader();
+      }
+    }
+
+    function renderReaderChunk() {
+      const sec = CORPUS.sections[rSecIdx];
+      if (!sec) return;
+      const chk = sec.chunks[rChunkIdx];
+      const readSet = new Set(state.readChunks);
+
+      document.getElementById('rBookTag').textContent = `${sec.label} · ${sec.book_title}`;
+      document.getElementById('rTitle').textContent = sec.title;
+      document.getElementById('fontFamBtn').textContent = `Font: ${state.fontFamily === 'serif' ? 'Serif' : 'Sans'}`;
+      document.getElementById('hlToggleBtn').textContent = `Terms: ${state.highlightTerms ? 'Highlighted' : 'Clean'}`;
+
+      const segCls = sec.book_num === 2 ? 'on-b2' : 'on';
+      document.getElementById('rSegments').innerHTML = sec.chunks.map((c, idx) => {
+        const cls = idx === rChunkIdx ? segCls : (readSet.has(c.cid) ? 'read' : '');
+        return `<button class="seg ${cls}" onclick="rChunkIdx=${idx}; renderReaderChunk();"></button>`;
+      }).join('');
+
+      document.getElementById('rCounter').textContent = `Part ${rChunkIdx + 1} of ${sec.chunks.length}`;
+      document.getElementById('rPrevBtn').disabled = (rSecIdx === 0 && rChunkIdx === 0);
+      const isLastOverall = (rSecIdx === CORPUS.sections.length - 1 && rChunkIdx === sec.chunks.length - 1);
+      const isLastInSec = rChunkIdx === sec.chunks.length - 1;
+      document.getElementById('rNextBtn').textContent = isLastOverall
+        ? 'Finish Books I & II ✓'
+        : (isLastInSec ? 'Complete & Next Starrgram →' : 'Mark Read & Next →');
+
+      const body = document.getElementById('rBody');
+      body.scrollTop = 0;
+      body.className = `main-scroll pad reader-surface-${state.readerTheme || 'obsidian'} ${state.highlightTerms ? '' : 'no-glossary-hl'}`;
+
+      const isSaved = state.notes.some(n => n.cid === chk.cid);
+      const isLastChunk = rChunkIdx === sec.chunks.length - 1;
+      const bridges = isLastChunk && Array.isArray(sec.cubit_lessons) ? sec.cubit_lessons : [];
+
+      body.innerHTML = `
+        <div class="stack">
+          <div class="card prose-card stack">
+            <div class="row-between chunk-meta" style="font-size: 10.5px; color: var(--text-muted);">
+              <span>${escapeHtml(sec.label)} · Part ${rChunkIdx + 1}/${sec.chunks.length}</span>
+              <span>${readSet.has(chk.cid) ? '✓ Read' : `~${Math.max(1, Math.round((chk.word_count || 150) / 210))} min`}</span>
+            </div>
+
+            <div class="prose-body ${state.fontFamily === 'serif' ? 'font-serif' : 'font-sans'}" style="font-size: ${state.fontSize || 16}px; line-height: 1.72;">
+              ${formatProseWithTerms(chk.text)}
+            </div>
+
+            <div class="row-between" style="padding-top: 8px; border-top: 1px solid rgba(200,164,93,0.18);">
+              <button onclick="openNoteComposer()" class="btn btn-ghost btn-sm">
+                ${isSaved ? '★ Saved in Journal' : '✎ Save Passage / Note'}
+              </button>
+              <button onclick="markChunkRead('${chk.cid}'); renderReaderChunk();" class="btn btn-ghost btn-sm" style="color: #34d399;">
+                ${readSet.has(chk.cid) ? '✓ Completed' : 'Mark Read'}
+              </button>
+            </div>
+          </div>
+
+          ${bridges.length ? `
+            <div class="card emerald-aura stack-sm">
+              <div class="badge" style="background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.45); width: fit-content;">
+                ◈ Companion Lab in The Cubit
+              </div>
+              ${bridges.map(b => `
+                <div style="font-size: 12px; line-height: 1.45; padding-top: 4px;">
+                  <strong style="color: var(--gold-light);">${escapeHtml(b.track_title)}:</strong> ${escapeHtml(b.lesson_title)}
+                  <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Lab: ${escapeHtml(b.interactive_challenge)}</div>
+                  ${b.lesson_id ? `<button onclick="openCompanionLesson('${escapeHtml(b.lesson_id)}')" class="btn btn-emerald btn-sm" style="margin-top: 6px; width: 100%;">▶ Launch This Lab in The Cubit →</button>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    let gCat = 'All', gBmOnly = false, gActiveId = null;
+
+    function initGlossary() {
+      const cats = ['All', ...Object.keys(CAT_COLORS)];
+      document.getElementById('glossaryCats').innerHTML = cats.map(c =>
+        `<button onclick="gCat='${c}'; renderGlossary();" data-gc="${c}" class="pill-btn ${c==='All'?'active':''}">${c}</button>`
+      ).join('');
+      document.getElementById('glossarySearch').oninput = () => renderGlossary();
+      renderGlossary();
+    }
+
+    function toggleBmFilter() {
+      gBmOnly = !gBmOnly;
+      document.getElementById('bmFilterBtn').style.color = gBmOnly ? 'var(--gold-light)' : 'var(--text-sub)';
+      renderGlossary();
+    }
+
+    function renderGlossary() {
+      document.querySelectorAll('[data-gc]').forEach(b => b.classList.toggle('active', b.dataset.gc === gCat));
+      const q = (document.getElementById('glossarySearch').value || '').toLowerCase().trim();
+      const list = CORPUS.glossary.filter(g => {
+        if (gCat !== 'All' && g.category !== gCat) return false;
+        if (gBmOnly && !state.bookmarks.includes(g.id)) return false;
+        const aliasStr = Array.isArray(g.aliases) ? g.aliases.join(' ') : (g.aliases || '');
+        if (q && !g.term.toLowerCase().includes(q) && !aliasStr.toLowerCase().includes(q) && !(g.quick || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById('glossaryCount').textContent = `Showing ${list.length} of ${CORPUS.glossary.length} terms`;
+      document.getElementById('glossaryCards').innerHTML = list.map(g => `
+        <button onclick="openGlossary('${g.id}')" class="card" style="width:100%; text-align:left; cursor:pointer; padding:11px 13px;">
+          <div class="row-between">
+            <div style="font-family:var(--font-display); font-size:13.5px; font-weight:700; color:var(--text-main);">${escapeHtml(g.term)}</div>
+            <span class="dim-pill" style="color:var(--gold-light);">${g.mentions}${state.bookmarks.includes(g.id)?' ★':''}</span>
+          </div>
+          <div style="font-size:10px; color:${CAT_COLORS[g.category] || '#c8a45d'}; margin:2px 0 4px; font-weight:600;">${escapeHtml(g.category)}</div>
+          <div style="font-size:11.5px; color:var(--text-muted); line-height:1.4;">${escapeHtml(g.quick)}</div>
+        </button>
+      `).join('');
+    }
+
+    function openGlossary(id) {
+      const g = GMAP[id];
+      if (!g) return;
+      gActiveId = id;
+      const aliasStr = Array.isArray(g.aliases) ? g.aliases.join(', ') : (g.aliases || '');
+      document.getElementById('gmCat').textContent = g.category;
+      document.getElementById('gmTerm').textContent = g.term;
+      document.getElementById('gmAlias').textContent = aliasStr ? 'Also: ' + aliasStr : '';
+      document.getElementById('gmAnchor').textContent = '◈ ' + (g.anchor || 'Corpus Term');
+      document.getElementById('gmQuick').textContent = g.quick || '';
+      document.getElementById('gmDetail').textContent = g.detail || '';
+      document.getElementById('gmSource').textContent = g.source || 'Books I & II';
+      const b = g.books || [0, 0, 0];
+      const tot = Math.max(1, b[0] + b[1] + b[2]);
+      document.getElementById('gmMentions').textContent = `${g.mentions || tot} mentions`;
+      document.getElementById('gmB1').style.width = (b[0] / tot * 100) + '%';
+      document.getElementById('gmB2').style.width = (b[1] / tot * 100) + '%';
+      document.getElementById('gmB3').style.width = (b[2] / tot * 100) + '%';
+      document.getElementById('gmCounts').innerHTML = `<span>Book I: ${b[0]}</span><span>Book II: ${b[1]}</span><span>Book III: ${b[2]}</span>`;
+      document.getElementById('gmBmBtn').style.color = state.bookmarks.includes(id) ? 'var(--gold-light)' : 'var(--text-muted)';
+      document.getElementById('gmRelated').innerHTML = (g.related || []).filter(rid => GMAP[rid]).map(rid => {
+        return `<button onclick="openGlossary('${rid}')" class="btn btn-ghost btn-sm" style="color:var(--gold-light);">${escapeHtml(GMAP[rid].term)}</button>`;
+      }).join('');
+      document.getElementById('gmModal').classList.remove('hidden');
+    }
+
+    function toggleActiveBm() {
+      if (!gActiveId) return;
+      const i = state.bookmarks.indexOf(gActiveId);
+      if (i >= 0) state.bookmarks.splice(i, 1); else state.bookmarks.push(gActiveId);
+      saveState();
+      openGlossary(gActiveId);
+      renderGlossary();
+    }
+
+    function closeGlossary() { document.getElementById('gmModal').classList.add('hidden'); }
+
+    function openNoteComposer() {
+      const sec = CORPUS.sections[rSecIdx];
+      const chk = sec.chunks[rChunkIdx];
+      const existing = state.notes.find(n => n.cid === chk.cid);
+      document.getElementById('notePassagePreview').textContent = chk.text.slice(0, 320) + (chk.text.length > 320 ? '…' : '');
+      document.getElementById('noteInput').value = existing ? existing.note : '';
+      document.getElementById('noteModal').classList.remove('hidden');
+    }
+
+    function closeNoteModal() { document.getElementById('noteModal').classList.add('hidden'); }
+
+    function saveNoteEntry() {
+      const sec = CORPUS.sections[rSecIdx];
+      const chk = sec.chunks[rChunkIdx];
+      const noteText = (document.getElementById('noteInput').value || '').trim();
+      const idx = state.notes.findIndex(n => n.cid === chk.cid);
+      const entry = {
+        cid: chk.cid,
+        section_idx: rSecIdx,
+        chunk_idx: rChunkIdx,
+        label: sec.label,
+        title: sec.title,
+        book_num: sec.book_num,
+        dimensions: sec.dimensions || [],
+        excerpt: chk.text.slice(0, 260) + (chk.text.length > 260 ? '…' : ''),
+        note: noteText,
+        savedAt: new Date().toISOString()
+      };
+      if (idx >= 0) state.notes[idx] = entry;
+      else state.notes.unshift(entry);
+      saveState();
+      closeNoteModal();
+      renderReaderChunk();
+      renderJournal();
+    }
+
+    function deleteNote(cid) {
+      state.notes = state.notes.filter(n => n.cid !== cid);
+      saveState();
+      renderJournal();
+    }
+
+    function renderJournal() {
+      document.getElementById('journalStats').innerHTML = `
+        <span>${state.notes.length} Saved Passage${state.notes.length === 1 ? '' : 's'}</span>
+        <span>${state.bookmarks.length} Starred Terms</span>
+      `;
+      if (!state.notes.length) {
+        document.getElementById('journalList').innerHTML = `
+          <div class="card" style="text-align:center; font-size:12px; color:var(--text-muted); line-height:1.5;">
+            No saved passages yet. While reading any Starrgram, tap <strong>✎ Save Passage / Note</strong> to bookmark excerpts and insights.
+          </div>
+        `;
+        return;
+      }
+      document.getElementById('journalList').innerHTML = state.notes.map(n => `
+        <div class="card stack-sm" style="padding: 12px;">
+          <div class="row-between">
+            <span class="badge" style="padding: 2px 7px; background: rgba(200,164,93,0.18); color: var(--gold-light);">${escapeHtml(n.label)}</span>
+            <div class="row">
+              <button onclick="openReaderAtSection(${n.section_idx}, ${n.chunk_idx})" class="btn btn-ghost btn-sm" style="min-height: 26px; padding: 2px 8px;">Jump</button>
+              <button onclick="deleteNote('${n.cid}')" class="btn btn-ghost btn-sm" style="min-height: 26px; padding: 2px 8px; color: var(--red-soft);">✕</button>
+            </div>
+          </div>
+          <div style="font-family: var(--font-display); font-size: 13px; font-weight: 700;">${escapeHtml(n.title)}</div>
+          <blockquote style="margin: 0; padding-left: 10px; border-left: 2px solid var(--gold); font-size: 11.5px; color: var(--text-sub); line-height: 1.45;">
+            “${escapeHtml(n.excerpt)}”
+          </blockquote>
+          ${n.note ? `<div style="font-size: 12px; color: #a7f3d0; background: rgba(16,185,129,0.1); padding: 7px 9px; border-radius: 8px;">${escapeHtml(n.note)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function exportObsidianMarkdown() {
+      const lines = [
+        '---',
+        `title: Revelatorium Study Journal (${todayISO()})`,
+        'tags: [revelatorium, study-notes, cubit, books-1-2]',
+        `read_chunks: ${state.readChunks.length}`,
+        `saved_notes: ${state.notes.length}`,
+        '---',
+        '',
+        '# The Revelatorium — Study Journal (Books I & II)',
+        ''
+      ];
+      if (!state.notes.length) {
+        lines.push('_No passages saved yet._');
+      } else {
+        state.notes.forEach(n => {
+          lines.push(`## ${n.label} — ${n.title}`);
+          lines.push(`- **Chunk ID:** \`${n.cid}\``);
+          if (n.dimensions && n.dimensions.length) lines.push(`- **Dimensions:** ${n.dimensions.join(', ')}`);
+          lines.push('');
+          lines.push(`> ${n.excerpt}`);
+          if (n.note) {
+            lines.push('');
+            lines.push(`**Reflection:** ${n.note}`);
+          }
+          lines.push('');
+        });
+      }
+      const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Revelatorium_Study_Journal_${todayISO()}.md`;
+      a.click();
+    }
+
+    function openSettings() {
+      ['light', 'standard', 'deep', 'starrgram'].forEach(k => {
+        const el = document.getElementById('cad-' + k);
+        if (el) el.className = `btn btn-sm ${state.cadence === k ? 'btn-gold' : 'btn-ghost'}`;
+      });
+      const flat = getFlatChunks();
+      document.getElementById('corpusStatusText').innerHTML = CORPUS.isFull
+        ? `<strong>Full Corpus Active:</strong> ${CORPUS.sections.length} sections (${flat.length} chunks) across Books I &amp; II + ${CORPUS.glossary.length} glossary terms.`
+        : `<strong>Starter Preview Active:</strong> ${CORPUS.sections.length} sample sections (${flat.length} chunks, including Book II Starrgrams 25 &amp; 26). Select <code>chunks.json</code> (and optionally <code>glossary.json</code>) from your <code>The Cubit</code> folder to load all chapters.`;
+      document.getElementById('exportBundleBtn').classList.toggle('hidden', !CORPUS.isFull);
+      const urlInp = document.getElementById('companionUrlInput');
+      if (urlInp) urlInp.value = state.companionAppUrl || '';
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
+
+    function saveCompanionUrl() {
+      const val = (document.getElementById('companionUrlInput')?.value || '').trim();
+      state.companionAppUrl = val;
+      saveState();
+      closeSettings();
+    }
+
+    function getDefaultCompanionUrl() {
+      return '../01_The_Cubit_Theory_App/index.html';
+    }
+
+    function openCompanionApp() {
+      const target = (state.companionAppUrl || '').trim() || getDefaultCompanionUrl();
+      window.location.href = target;
+    }
+
+    function downloadStandaloneHtml() {
+      const docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'revelatorium_reader_offline.html';
+      a.click();
+    }
+
+    function setCadence(c) { state.cadence = c; saveState(); openSettings(); updateTodayUI(); }
+
+    function recalibrateToday() {
+      const perDay = CADENCE_MAP[state.cadence]?.chunks || 4;
+      const completedDays = perDay === 999 ? 0 : Math.floor(state.readChunks.length / perDay);
+      const d = new Date();
+      d.setDate(d.getDate() - completedDays);
+      state.startDate = d.toISOString().slice(0, 10);
+      state.bonusChunks = 0;
+      saveState();
+      closeSettings();
+      updateTodayUI();
+    }
+
+    async function handleJsonFiles(fileList) {
+      if (!fileList || !fileList.length) return;
+      let chunksJson = null;
+      let glossaryJson = null;
+
+      for (const f of fileList) {
+        try {
+          const text = await f.text();
+          const parsed = JSON.parse(text);
+          if (parsed && Array.isArray(parsed.sections)) chunksJson = parsed;
+          if (parsed && Array.isArray(parsed.terms)) glossaryJson = parsed;
+        } catch (e) {}
+      }
+
+      if (!chunksJson && !glossaryJson) {
+        alert('Please select chunks.json and/or glossary.json from your The Cubit folder.');
+        return;
+      }
+
+      const existing = CORPUS.isFull ? CORPUS : { sections: [], glossary: BUILTIN_GLOSSARY };
+      let nextSections = existing.sections;
+      let nextGlossary = existing.glossary;
+
+      if (chunksJson) {
+        const rawC = chunksJson.chunks || [];
+        const cmap = {};
+        if (Array.isArray(rawC)) {
+          rawC.forEach(c => {
+            const cid = c.chunk_id || c.id || c.cid;
+            if (cid) cmap[cid] = c;
+          });
+        } else if (rawC && typeof rawC === 'object') {
+          Object.entries(rawC).forEach(([cid, c]) => {
+            cmap[cid] = typeof c === 'string' ? { chunk_id: cid, text: c } : { chunk_id: cid, ...c };
+          });
+        }
+
+        nextSections = mergeAppendedBook2(chunksJson.sections
+          .filter(s => s.book_id === 'book_1' || s.book_id === 'book_2')
+          .map(s => {
+            const sChunks = (s.chunk_ids || []).map(cid => cmap[cid]).filter(Boolean).map(c => ({
+              cid: c.chunk_id || c.id || c.cid,
+              text: (c.text || c.content || c.body || '').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '').trim(),
+              word_count: c.word_count || 150
+            })).filter(c => c.text);
+            return {
+              section_id: s.section_id,
+              book_id: s.book_id,
+              book_num: s.book_id === 'book_1' ? 1 : 2,
+              book_title: s.book_id === 'book_1' ? 'The Intelligent Design of Creation' : 'The Revelatorium of Alpha and Omega',
+              starrgram_num: s.starrgram_num,
+              label: s.label || s.title,
+              title: s.title,
+              word_count: s.word_count || sChunks.reduce((acc, x) => acc + x.word_count, 0),
+              dimensions: s.dimensions || [],
+              cubit_lessons: [],
+              chunks: sChunks
+            };
+          })
+          .filter(s => s.chunks.length > 0));
+      }
+
+      if (glossaryJson) {
+        nextGlossary = glossaryJson.terms.map(t => ({
+          id: t.id,
+          term: t.term,
+          aliases: t.aliases || [],
+          category: t.category || 'Core Geometry & Cubistics',
+          anchor: t.geometric_anchor || '',
+          quick: t.short_definition || '',
+          detail: t.corpus_detail || '',
+          source: t.primary_source || '',
+          mentions: t.total_mentions || 0,
+          books: [
+            t.book_mentions?.book_1 || 0,
+            t.book_mentions?.book_2 || 0,
+            t.book_mentions?.book_3 || 0
+          ],
+          related: t.related_terms || []
+        }));
+      }
+
+      const bundle = {
+        meta: { app: 'The Revelatorium App', total_sections: nextSections.length },
+        sections: nextSections,
+        glossary: nextGlossary
+      };
+      window.REVELATORIUM_BOOKS_DATA = bundle;
+      try { localStorage.setItem(IMPORTED_CORPUS_KEY, JSON.stringify(bundle)); } catch (e) {}
+
+      initCorpusData();
+      updateTodayUI();
+      renderBooksList();
+      renderGlossary();
+      openSettings();
+    }
+
+    function downloadJsBundle() {
+      if (!window.REVELATORIUM_BOOKS_DATA) return;
+      const payload = '// Auto-generated by The Revelatorium App\nwindow.REVELATORIUM_BOOKS_DATA = ' +
+        JSON.stringify(window.REVELATORIUM_BOOKS_DATA) + ';\n';
+      const blob = new Blob([payload], { type: 'application/javascript;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'revelatorium_books_data.js';
+      a.click();
+    }
+
+    function switchTab(t) {
+      state.lastTab = t;
+      saveState();
+      ['today', 'books', 'glossary', 'journal'].forEach(k => {
+        document.getElementById('tab-' + k).classList.toggle('hidden', k !== t);
+      });
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+      const subs = {
+        today: 'Daily Read · Books I & II',
+        books: 'Front-to-Back Library',
+        glossary: `${CORPUS.glossary.length} Corpus Terms`,
+        journal: 'Study Notes & Obsidian Export'
+      };
+      document.getElementById('headerSub').textContent = subs[t] || 'Books I & II';
+      if (t === 'today') updateTodayUI();
+      if (t === 'books') renderBooksList();
+      if (t === 'glossary') renderGlossary();
+      if (t === 'journal') renderJournal();
+    }
+
+    document.getElementById('expandBtn').onclick = () => {
+      const f = document.getElementById('phoneFrame');
+      const exp = f.classList.toggle('expanded');
+      document.getElementById('expandBtn').textContent = exp ? '📱 Phone Frame' : '⛶ Expand View';
+    };
+
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+
+    function openCompanionLesson(lessonId) {
+      const base = (state.companionAppUrl || '').trim() || getDefaultCompanionUrl();
+      const sep = base.includes('?') ? '&' : '?';
+      window.location.href = `${base}${sep}lesson=${encodeURIComponent(lessonId)}`;
+    }
+
+    // -----------------------------------------------------------------------
+    // READ ALOUD AUDIO ENGINE (Web Speech API, paragraph-chunked for reliability)
+    // -----------------------------------------------------------------------
+    let ttsState = {
+      active: false,
+      paused: false,
+      paras: [],
+      pIdx: 0,
+      voices: []
+    };
+
+    function supportsSpeech() {
+      return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+    }
+
+    function populateVoices() {
+      if (!supportsSpeech()) return;
+      const sel = document.getElementById('ttsVoiceSelect');
+      if (!sel) return;
+      const all = window.speechSynthesis.getVoices() || [];
+      const eng = all.filter(v => (v.lang || '').toLowerCase().startsWith('en'));
+      const list = eng.length ? eng : all;
+      ttsState.voices = list;
+
+      if (!list.length) {
+        sel.innerHTML = '<option value="">Default System Voice</option>';
+        return;
+      }
+
+      // Auto-pick a natural-sounding English voice if none saved
+      if (!state.ttsVoiceName) {
+        const preferred = list.find(v => /natural|neural|aria|guy|samantha|google us english|zira|david/i.test(v.name)) || list[0];
+        if (preferred) state.ttsVoiceName = preferred.name;
+      }
+
+      sel.innerHTML = list.map(v =>
+        `<option value="${escapeHtml(v.name)}" ${v.name === state.ttsVoiceName ? 'selected' : ''}>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`
+      ).join('');
+    }
+
+    function updateTtsUI() {
+      const playBtn = document.getElementById('ttsPlayBtn');
+      const dot = document.getElementById('ttsStatusDot');
+      const lbl = document.getElementById('ttsStatusLabel');
+      const autoBtn = document.getElementById('ttsAutoBtn');
+      const hdrBtn = document.getElementById('ttsHeaderBtn');
+
+      if (playBtn) {
+        playBtn.textContent = ttsState.active ? (ttsState.paused ? '▶ Resume' : '⏸ Pause') : '▶ Listen';
+      }
+      if (dot) dot.style.opacity = (ttsState.active && !ttsState.paused) ? '1' : '0.35';
+      if (lbl) {
+        if (!supportsSpeech()) lbl.textContent = 'Audio unsupported in this browser';
+        else if (ttsState.active && !ttsState.paused) lbl.textContent = `Reading ¶ ${ttsState.pIdx + 1}/${Math.max(1, ttsState.paras.length)}`;
+        else if (ttsState.paused) lbl.textContent = 'Paused';
+        else lbl.textContent = 'Read Aloud Ready';
+      }
+      if (autoBtn) {
+        autoBtn.textContent = `Auto-Next: ${state.ttsAutoAdvance ? 'On' : 'Off'}`;
+        autoBtn.style.color = state.ttsAutoAdvance ? '#6ee7b7' : 'var(--text-muted)';
+      }
+      if (hdrBtn) {
+        hdrBtn.style.background = (ttsState.active && !ttsState.paused) ? 'rgba(16,185,129,0.22)' : '';
+      }
+
+      [
+        [0.85, 'rate-085'],
+        [1.0, 'rate-100'],
+        [1.2, 'rate-120'],
+        [1.4, 'rate-140']
+      ].forEach(([val, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.className = `btn btn-sm ${Math.abs((state.ttsRate || 1.0) - val) < 0.05 ? 'btn-gold' : 'btn-ghost'}`;
+      });
+    }
+
+    function toggleAudioBar() {
+      const bar = document.getElementById('audioBar');
+      if (!bar) return;
+      const nowHidden = bar.classList.toggle('hidden');
+      if (!nowHidden) {
+        populateVoices();
+        updateTtsUI();
+      }
+    }
+
+    function setTtsRate(r) {
+      state.ttsRate = r;
+      saveState();
+      updateTtsUI();
+      if (ttsState.active && !ttsState.paused) {
+        startTtsFromParagraph(ttsState.pIdx);
+      }
+    }
+
+    function setTtsVoice(name) {
+      state.ttsVoiceName = name;
+      saveState();
+      if (ttsState.active && !ttsState.paused) {
+        startTtsFromParagraph(ttsState.pIdx);
+      }
+    }
+
+    function toggleTtsAuto() {
+      state.ttsAutoAdvance = !state.ttsAutoAdvance;
+      saveState();
+      updateTtsUI();
+    }
+
+    function highlightSpeakingParagraph(idx) {
+      document.querySelectorAll('#rBody .prose-body p').forEach(p => {
+        const match = Number(p.dataset.pidx) === idx;
+        p.classList.toggle('tts-active', match);
+        if (match) p.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function clearSpeakingHighlights() {
+      document.querySelectorAll('#rBody .prose-body p.tts-active').forEach(p => p.classList.remove('tts-active'));
+    }
+
+    function stopTts() {
+      if (supportsSpeech()) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      ttsState.active = false;
+      ttsState.paused = false;
+      ttsState.paras = [];
+      ttsState.pIdx = 0;
+      clearSpeakingHighlights();
+      updateTtsUI();
+    }
+
+    function toggleTtsPlay() {
+      if (!supportsSpeech()) {
+        alert('Read Aloud audio is not supported in this browser.');
+        return;
+      }
+      if (!ttsState.active) {
+        startTtsFromParagraph(0);
+        return;
+      }
+      if (ttsState.paused) {
+        ttsState.paused = false;
+        try { window.speechSynthesis.resume(); } catch (e) {}
+        updateTtsUI();
+      } else {
+        ttsState.paused = true;
+        try { window.speechSynthesis.pause(); } catch (e) {}
+        updateTtsUI();
+      }
+    }
+
+    function startTtsFromParagraph(startIdx) {
+      if (!supportsSpeech()) return;
+      const sec = CORPUS.sections[rSecIdx];
+      const chk = sec?.chunks?.[rChunkIdx];
+      if (!chk) return;
+
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      const rawParas = String(chk.text || '').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+      if (!rawParas.length) return;
+
+      ttsState.paras = rawParas;
+      ttsState.pIdx = Math.max(0, Math.min(rawParas.length - 1, startIdx || 0));
+      ttsState.active = true;
+      ttsState.paused = false;
+      speakCurrentParagraph();
+    }
+
+    function speakCurrentParagraph() {
+      if (!ttsState.active || ttsState.pIdx >= ttsState.paras.length) {
+        const shouldAdvance = ttsState.active && state.ttsAutoAdvance;
+        clearSpeakingHighlights();
+        if (shouldAdvance) {
+          nextChunk(true);
+        } else {
+          stopTts();
+        }
+        return;
+      }
+
+      const raw = ttsState.paras[ttsState.pIdx]
+        .replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, '$1')
+        .replace(/^#+\s*/gm, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const utt = new SpeechSynthesisUtterance(raw);
+      utt.rate = state.ttsRate || 1.0;
+      const matchVoice = (ttsState.voices || []).find(v => v.name === state.ttsVoiceName);
+      if (matchVoice) utt.voice = matchVoice;
+
+      const curIdx = ttsState.pIdx;
+      utt.onstart = () => {
+        highlightSpeakingParagraph(curIdx);
+        updateTtsUI();
+      };
+      utt.onend = () => {
+        if (!ttsState.active || ttsState.pIdx !== curIdx) return;
+        ttsState.pIdx++;
+        speakCurrentParagraph();
+      };
+      utt.onerror = () => {
+        if (ttsState.active) stopTts();
+      };
+
+      highlightSpeakingParagraph(curIdx);
+      updateTtsUI();
+      window.speechSynthesis.speak(utt);
+    }
+
+    if (supportsSpeech()) {
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+      window.addEventListener('beforeunload', () => { try { window.speechSynthesis.cancel(); } catch (e) {} });
+    }
+
+    // -----------------------------------------------------------------------
+    // TOUCH SWIPE & KEYBOARD NAVIGATION IN READER
+    // -----------------------------------------------------------------------
+    function bindReaderGestures() {
+      const rBody = document.getElementById('rBody');
+      if (!rBody) return;
+      let startX = 0, startY = 0;
+      rBody.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+      rBody.addEventListener('touchend', e => {
+        if (!e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) >= 68 && Math.abs(dx) > Math.abs(dy) * 1.55) {
+          if (dx < 0) nextChunk(false);
+          else prevChunk();
+        }
+      }, { passive: true });
+
+      window.addEventListener('keydown', e => {
+        const overlay = document.getElementById('readerOverlay');
+        if (!overlay || overlay.classList.contains('hidden')) return;
+        const tag = (document.activeElement?.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); nextChunk(false); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); prevChunk(); }
+        else if (e.key === 'Escape') { closeReader(); }
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // DEEP-LINK ENTRY (?section=book_1_starrgram_04&chunk=0 or ?term=cubit)
+    // -----------------------------------------------------------------------
+    function handleDeepLinkParams() {
+      const params = new URLSearchParams(window.location.search);
+      const secParam = params.get('section');
+      const termParam = params.get('term');
+      const chunkParam = parseInt(params.get('chunk') || '0', 10) || 0;
+
+      if (secParam) {
+        const idx = CORPUS.sections.findIndex(s => s.section_id === secParam);
+        if (idx >= 0) {
+          openReaderAtSection(idx, chunkParam);
+          return;
+        }
+      }
+      if (termParam && GMAP[termParam]) {
+        switchTab('glossary');
+        openGlossary(termParam);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      initCorpusData();
+      document.getElementById('bookSearch').oninput = () => renderBooksList();
+      initGlossary();
+      setBookFilter(state.bookFilter || 'all');
+      updateTodayUI();
+      renderJournal();
+      populateVoices();
+      updateTtsUI();
+      bindReaderGestures();
+      switchTab(state.lastTab || 'today');
+      handleDeepLinkParams();
+    });
+  </script>
+</body>
+</html>
