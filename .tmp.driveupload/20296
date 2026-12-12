@@ -1322,6 +1322,40 @@
   }
 </style>
 <!-- RELEASE_POLISH_V16_CSS_END -->
+<!-- SILVER_V23_APP1_CSS_START -->
+<style id="silverV23MobileHeader">
+  @media (max-width: 430px) {
+    #headerThemeToggle {
+      padding: 5px 8px !important;
+      font-size: 11px !important;
+    }
+    #headerThemeToggle .theme-lbl-long { display: none !important; }
+    #headerThemeToggle .theme-lbl-short { display: inline !important; }
+  }
+  #headerThemeToggle .theme-lbl-short { display: none; }
+</style>
+<style id="silverV23App1Styles">
+  .s23-mastered-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 11px;
+    border-radius: 12px;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    font-size: 11px;
+    font-weight: 700;
+    color: #6ee7b7;
+  }
+  html[data-theme="sepia"] .s23-mastered-bar,
+  html[data-theme="day"] .s23-mastered-bar {
+    background: #d1fae5 !important;
+    border-color: #059669 !important;
+    color: #065f46 !important;
+  }
+</style>
+<!-- SILVER_V23_APP1_CSS_END -->
 </head>
 <body>
   <div class="stage">
@@ -16838,6 +16872,287 @@ function startCoreLabCanvas() {
 })();
 </script>
 <!-- BUGFIX_PASSOVER_V17_JS_END -->
+<!-- SILVER_V23_APP1_JS_START -->
+<script id="silverReleaseV23App1">
+(function() {
+  if (window.__silverV23App1Installed) return;
+  window.__silverV23App1Installed = true;
+
+  // -------------------------------------------------------------------------
+  // 1. CORPUS FIDELITY PATCHES (12 VERIFIED BOOK I & BOOK II CORRECTIONS)
+  // -------------------------------------------------------------------------
+  const CORPUS_FIXES = {
+    translation: {
+      anchor: '6D\u20133D \u00B7 5-Step Melchizedek Reasoning',
+      quick: 'A strict 5-step Melchizedek reasoning discipline (Statement of Being \u2192 Minor Premise \u2192 Major Premise \u2192 Conclusion \u2192 Absolute Statement of Being) using 6D Intelligence/Energy to dissolve Mentallized Illusions.',
+      detail: 'Formulated in the Melchizedek Worlds of the Magellanic Clouds ("Start with the answer"). Translating for others is the higher-frequency equivalent of praying for others; physical deathless merging at Level 33 is Transfiguration.',
+      source: 'Book II, Starrgrams 21 & 26'
+    },
+    adopted_fruit: {
+      anchor: 'Ascendancy \u00B7 Worthy Gains Absorbed Upward',
+      quick: 'Worthy harmonized outer-consciousness gains absorbed upward into the Soul Atom persona at the end of each incarnation (while the temporary outer body is discarded).',
+      detail: 'Builds expanding Triune Christ awareness across re-incarnations in the current Matter Super Universes; replaced by continuous bodily resurrection in the new Andromeda Anti-Matter Super Universe.',
+      source: 'Book I, Starrgram 12; Book II, Starrgrams 5, 10 & 18'
+    },
+    soul_mate_pairs: {
+      anchor: '3D Only \u00B7 Split Single Ovarian Atom',
+      quick: 'A single Androgen Ovarian Soul Atom/Atum split into separate Male and Female people strictly inside Earth\'s 3D timeline due to Earth\'s dual animal matrix.',
+      detail: 'In 5D and higher you are universally a unified Male/Female Twin Flame. Split 3D Soul Mate pairs almost always project into adjacent male/female astrophysical signs and look nearly identical.',
+      source: 'Book II, Starrgram 3'
+    },
+    inner_creation: {
+      aliases: '13D Paradise & 12D\u20139D Rings',
+      anchor: '13D\u20139D \u00B7 Paradise Disk & 4 Concentric Rings',
+      quick: 'Five eternal Intelligence-oriented dimensions: the pill-shaped 13D Island of Paradise surrounded by four donut-like rings (12D Wisdom, 11D Fulfillment, 10D Progression, 9D Harmony).',
+      detail: 'Oriented directly to the Creators; projected across the 8D transformational void at 90 degrees into Outer Creation.',
+      source: 'Book I, Starrgram 7'
+    },
+    golden_cord: {
+      term: 'Golden Chord (16D Tether)',
+      aliases: 'Golden Cord \u00B7 Akasic z-Axis',
+      anchor: '16D\u20131D \u00B7 Unbreakable Intelligence Tether',
+      quick: 'Unbreakable Intelligence tether (Akasic z-axis) keeping every Soul Atom forever connected to the 16D Absolute Lake of Intelligence and Energy.',
+      detail: 'Distinct from the Silver Cord (the continuous 16D Absolute Pillar Substance/Energy Staff pipeline).',
+      source: 'Book I, Starrgram 7; Book II, Starrgram 2'
+    },
+    galactic_underworld: {
+      anchor: '3D & 4D \u00B7 Matter Substance Engine Room',
+      quick: 'The 3rd and 4th dimensions sitting beneath 5D\'s bottom line; normally unpopulated, serving as the lowest-frequency Matter Substance engine room upholding 5D.',
+      detail: '1D and 2D Substance attributions are diminished and unmanifested, operating as the lowest frequencies of the cubistic background fields (Ether).',
+      source: 'Book I, Starrgrams 9 & 13'
+    },
+    eighth_dimension: {
+      source: 'Book I, Starrgram 7'
+    },
+    seventh_dimension: {
+      source: 'Book I, Starrgrams 6 & 8'
+    },
+    sixth_dimension: {
+      source: 'Book I, Starrgrams 6 & 8'
+    },
+    fifth_dimension: {
+      source: 'Book I, Starrgram 8; Book II, Starrgram 11'
+    },
+    fourth_dimension: {
+      source: 'Book I, Starrgrams 8 & 9; Book III, Starrgram 16'
+    },
+    fountain_of_youth: {
+      source: 'Book II, Starrgram 9'
+    },
+    cosmic_egg: {
+      source: 'Book II, Starrgram 4'
+    },
+    incarnation: {
+      source: 'Book I, Starrgram 10; Book II, Starrgrams 4 & 5'
+    },
+    number_of_the_beast: {
+      source: 'Book II, Starrgram 10'
+    },
+    melchizedek_communication: {
+      source: 'Book II, Starrgrams 14, 21 & 25\u201326'
+    },
+    one_law: {
+      quick: 'Love and service one to another (to the Creation for the Creators in all thought, word, and deed); the single equilibrium governing all 18 Dimensions.',
+      source: 'Book I & Book II, Starrgrams 21 & 25'
+    }
+  };
+
+  function applyCorpusFixes() {
+    if (typeof GLOSSARY !== 'undefined' && Array.isArray(GLOSSARY)) {
+      GLOSSARY.forEach(g => {
+        if (!g || !g.id || !CORPUS_FIXES[g.id]) return;
+        Object.assign(g, CORPUS_FIXES[g.id]);
+        if (typeof GMAP !== 'undefined' && GMAP) GMAP[g.id] = g;
+      });
+    }
+
+    // Add dedicated Book I & Book II entries to SOURCES so lesson Source buttons jump accurately
+    if (typeof SOURCES !== 'undefined' && Array.isArray(SOURCES)) {
+      const haveSrc = new Set(SOURCES.map(s => s.id));
+      const extraSources = [
+        {
+          id: 'starrgram_07', bookNum: 1, label: 'SG 7', book: 'Book I \u00B7 Starrgram 7',
+          title: 'The Inner & Outer Creations & 8D Void',
+          chunks: [
+            { cid: 'book_1_starrgram_07_c01', text: 'The 13D Island of Paradise is a pill-shaped disk surrounded by four donut-like rings (12D\u20139D) of [[inner_creation|Inner Creation]], linked through the [[eighth_dimension|8D Transformational Void]] at 90\u00B0 into the seven flower-petal Super Universes of [[outer_creation|Outer Creation]].' }
+          ]
+        },
+        {
+          id: 'starrgram_08', bookNum: 1, label: 'SG 8', book: 'Book I \u00B7 Starrgram 8',
+          title: 'The Seven Dimensions of the Outer Creation',
+          chunks: [
+            { cid: 'book_1_starrgram_08_c01', text: 'The Seven Outer Dimensions mirror the [[seven_permutations|Seven Permutations]] ("Seven Days of Creation"): 1D\u20133D couple as the Physical Plane, [[fourth_dimension|4D]] expands into 7\u00D77 = 49 astral levels, [[fifth_dimension|5D]] is inertia-free Morontia, [[sixth_dimension|6D]] is Creation, and [[seventh_dimension|7D]] is Completion.' }
+          ]
+        },
+        {
+          id: 'starrgram_09', bookNum: 1, label: 'SG 9 & 13', book: 'Book I \u00B7 Starrgrams 9 & 13',
+          title: 'The Galactic Underworld & 3D Physics',
+          chunks: [
+            { cid: 'book_1_starrgram_09_c01', text: 'The 3rd and 4th dimensions form the [[galactic_underworld|Galactic Underworld]] \u2014 the normally unpopulated [[matter_substance|Matter Substance]] engine room beneath 5D operating across four nested cubistic background fields (the Ether).' }
+          ]
+        },
+        {
+          id: 'starrgram_10', bookNum: 1, label: 'SG 10', book: 'Book I \u00B7 Starrgram 10',
+          title: 'Time Lines vs. The Ever-Present-Now',
+          chunks: [
+            { cid: 'book_1_starrgram_10_c01', text: '[[time_lines|Time Lines]] exist strictly inside 3D/4D-interred consciousness as a by-product of photon inertia; stars and planets are never in a time line, and in 5D+ time is unknown.' }
+          ]
+        },
+        {
+          id: 'starrgram_12', bookNum: 1, label: 'SG 11\u201312', book: 'Book I \u00B7 Starrgrams 11 & 12',
+          title: 'Local Universes & The 8th Super Universe in Andromeda',
+          chunks: [
+            { cid: 'book_1_starrgram_12_c01', text: 'The [[new_creation_andromeda|Eighth Super Universe in Andromeda]] is the first of seven new Female Anti-Matter Super Universes built bottom-up by Ascendancy inside the inter-atomic space of Andromeda using 180\u00B0 inverted Daughter Y cubits, with Earth\'s [[protostarr|Protostarr]] destiny in Orion ahead.' }
+          ]
+        },
+        {
+          id: 'b2_starrgram_03', bookNum: 2, label: 'SG 3\u20135', book: 'Book II \u00B7 Starrgrams 3, 4 & 5',
+          title: 'Soul Mate Pairs, Incarnation & Adopted Fruit',
+          chunks: [
+            { cid: 'book_2_starrgram_03_c01', text: '[[soul_mate_pairs|Soul Mate Pairs]] exist only in Earth\'s 3D timeline when one Ovarian Atom splits across Earth\'s animal matrix into adjacent astrophysical signs. Ascendants gather worthy outer gains upward as [[adopted_fruit|Adopted Fruit]] across successive [[incarnation|re-incarnations]].' }
+          ]
+        }
+      ];
+      extraSources.forEach(s => { if (!haveSrc.has(s.id)) SOURCES.push(s); });
+    }
+
+    // Fix exact TRACKS lesson metadata & src pointers
+    if (typeof TRACKS !== 'undefined' && Array.isArray(TRACKS)) {
+      const trackFix = {
+        t2_l1: { src: 'starrgram_07' },
+        t2_l2: { src: 'starrgram_08' },
+        t2_l3: { src: 'starrgram_09' },
+        t2_l4: { src: 'starrgram_10' },
+        t2_l5: { src: 'starrgram_12' },
+        t3_l2: { src: 'b2_starrgram_03' },
+        t3_l3: { source: 'Book II \u00B7 Starrgram 10' }
+      };
+      TRACKS.forEach(tr => (tr.lessons || []).forEach(l => {
+        if (trackFix[l.id]) Object.assign(l, trackFix[l.id]);
+      }));
+    }
+
+    if (typeof renderTracks === 'function') { try { renderTracks(); } catch (_e) {} }
+    if (typeof renderGlossary === 'function') { try { renderGlossary(); } catch (_e) {} }
+  }
+
+  // -------------------------------------------------------------------------
+  // 2. STEP 4 "ALREADY MASTERED" SHORTCUT BAR FOR SEAMLESS BADGE REVIEW
+  // -------------------------------------------------------------------------
+  function injectAlreadyMasteredBar() {
+    if (typeof curStep === 'undefined' || curStep !== 3 || !curLesson) return;
+    const done = (typeof state !== 'undefined' && state && Array.isArray(state.completed) && state.completed.includes(curLesson));
+    if (!done) return;
+    const pBody = document.getElementById('pBody');
+    if (!pBody || pBody.querySelector('#s23MasteredBar')) return;
+    const stack = pBody.querySelector('.stack') || pBody;
+    const bar = document.createElement('div');
+    bar.id = 's23MasteredBar';
+    bar.className = 's23-mastered-bar';
+    bar.innerHTML = '<span>\u2713 Mastered \u00B7 Badge Collected</span>' +
+      '<button type="button" class="btn btn-emerald btn-sm" style="min-height:28px; padding:3px 10px;" onclick="if(typeof openBadgesView===\'function\') openBadgesView();">View Badges \u2726</button>';
+    stack.insertBefore(bar, stack.firstChild);
+  }
+
+  const prevRenderStep23 = window.renderStep;
+  if (typeof prevRenderStep23 === 'function') {
+    window.renderStep = function() {
+      const out = prevRenderStep23.apply(this, arguments);
+      injectAlreadyMasteredBar();
+      return out;
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // 3. DEDUPLICATE BACK-TO-BACK MILESTONE TOASTS (v10 vs v11)
+  // -------------------------------------------------------------------------
+  let lastToastAt = 0;
+  const prevToast23 = window.showMilestoneToast;
+  if (typeof prevToast23 === 'function') {
+    window.showMilestoneToast = function() {
+      const now = Date.now();
+      if (now - lastToastAt < 450) return;
+      lastToastAt = now;
+      return prevToast23.apply(this, arguments);
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // 4. DEBOUNCED CANVAS REDRAW ON WINDOW RESIZE & EXPAND VIEW TOGGLE
+  // -------------------------------------------------------------------------
+  let resizeTimer = null;
+  function redrawActiveCanvases() {
+    const po = document.getElementById('playerOverlay');
+    if (po && !po.classList.contains('hidden') && typeof curStep !== 'undefined' && curStep === 1 && typeof renderStep === 'function') {
+      const prevScroll = (document.getElementById('pBody') || {}).scrollTop || 0;
+      renderStep();
+      const pb = document.getElementById('pBody');
+      if (pb) pb.scrollTop = prevScroll;
+    }
+    if (typeof activeTab !== 'undefined' && activeTab === 'graph' && typeof gMode !== 'undefined' && gMode === 'network') {
+      if (typeof resizeGraph === 'function') resizeGraph();
+      if (typeof drawGraph === 'function') drawGraph();
+    }
+  }
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(redrawActiveCanvases, 180);
+  });
+
+  // -------------------------------------------------------------------------
+  // 5. COMPACT MOBILE THEME BUTTON LABEL + DEEP-LINK URL CLEANUP
+  // -------------------------------------------------------------------------
+  function polishHeaderThemeBtn() {
+    const btn = document.getElementById('headerThemeToggle');
+    if (!btn || btn.dataset.s23Compact === '1') return;
+    btn.dataset.s23Compact = '1';
+    const syncLabel = () => {
+      const cur = (document.documentElement.getAttribute('data-theme') || 'obsidian');
+      const pretty = cur.charAt(0).toUpperCase() + cur.slice(1);
+      btn.innerHTML = `<span class="theme-lbl-long">Theme: ${pretty}</span><span class="theme-lbl-short" aria-label="Theme: ${pretty}">\uD83C\uDFA8</span>`;
+    };
+    syncLabel();
+    const origApply = window.applySuiteTheme;
+    if (typeof origApply === 'function' && !window.__s23ThemeCompactWrapped) {
+      window.__s23ThemeCompactWrapped = true;
+      window.applySuiteTheme = function() {
+        const res = origApply.apply(this, arguments);
+        syncLabel();
+        return res;
+      };
+    }
+  }
+
+  function cleanDeepLinkUrl() {
+    try {
+      const p = new URLSearchParams(window.location.search);
+      if (p.has('lesson') || p.has('term')) {
+        setTimeout(() => {
+          try { history.replaceState({}, '', window.location.pathname); } catch (_e) {}
+        }, 500);
+      }
+    } catch (_e) {}
+  }
+
+  function bootApp1Silver() {
+    applyCorpusFixes();
+    polishHeaderThemeBtn();
+    cleanDeepLinkUrl();
+    const expBtn = document.getElementById('expandBtn');
+    if (expBtn && !expBtn.dataset.s23ResizeHook) {
+      expBtn.dataset.s23ResizeHook = '1';
+      expBtn.addEventListener('click', () => setTimeout(redrawActiveCanvases, 340));
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(bootApp1Silver, 70));
+  } else {
+    setTimeout(bootApp1Silver, 70);
+  }
+})();
+</script>
+<!-- SILVER_V23_APP1_JS_END -->
 <!-- SUITE_THEME_JS_START -->
 <script id="suiteThemeController">
 (function() {

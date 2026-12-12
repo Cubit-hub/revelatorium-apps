@@ -5077,7 +5077,7 @@ function startCoreLabCanvas() {
       t2_l3: 'book_1_starrgram_09',
       t2_l4: 'book_1_starrgram_10',
       t2_l5: 'book_1_starrgram_12',
-      t3_l1: 'book_2_starrgram_01',
+      t3_l1: 'book_2_starrgram_02',
       t3_l2: 'book_2_starrgram_03',
       t3_l3: 'book_2_starrgram_10',
       t3_l4: 'book_2_starrgram_21'
@@ -17153,6 +17153,306 @@ function startCoreLabCanvas() {
 })();
 </script>
 <!-- SILVER_V23_APP1_JS_END -->
+<!-- GOLD_V24_APP1_JS_START -->
+<script id="goldReleaseV24App1">
+(function() {
+  if (window.__goldV24App1Installed) return;
+  window.__goldV24App1Installed = true;
+
+  // -------------------------------------------------------------------------
+  // 1. BOOK III CORPUS GLOSSARY & SOURCE PRECISION UPDATES
+  // -------------------------------------------------------------------------
+  const B3_GLOSS_FIXES = {
+    pleiadian_fleet: {
+      anchor: '4D \u00B7 Bipolar Parallel Lines & Trapezoids',
+      quick: 'Colossal sanctioned positive Pleiadian fleet (arrived Sept 13, 2019 via solar coronal-hole Starr Gate after a 1960s pilot) working in Earth\'s 4D alongside the Heavenly Host to dissolve reddish NPlus static patches.',
+      detail: 'Unlike monopole Radionic Ships (radial fanning lines, ovular Fall Holes), Pleiadian ships are bipolar (both poles on one craft), producing parallel bar-magnet/grill cloud lines, trapezoidal condensations, and trapezoidal Fall Holes. Distinct from the tiny outer-ego Ashtar group.',
+      source: 'Book III, Starrgram 19'
+    },
+    mother_father_ships: {
+      quick: 'Paired saucer-, cigar-, or multi-mile tube vessels: Negative Mother Ships carry ships (deploying Anchor, Father & Mobile Scouts; bold tubes/tendrils) while Positive Father Ships carry people (lingering longer with frills/eyelashes).',
+      detail: 'Mother Ships drop off loads and move out (noticed most via dramatic cloud reflections), whereas Father Ships stay longer (seen more frequently overall and often via condensations). Pairs can align parallel or at 90\u00B0 ("T-bone").',
+      source: 'Book III, Starrgrams 5, 6, 7, 8 & 19'
+    },
+    mother_ship: {
+      quick: 'Negative-polarity parent craft that carries ships \u2014 the only Radionic class teleporting in from Pluto to deploy Anchor, Father, and Mobile Scouts; shows bold horizontal tubes and tendrils.',
+      detail: 'Mother Ships tend to drop off loads and move out, appearing most often as heavily dressed cloud reflections.'
+    },
+    father_ship: {
+      quick: 'Positive-polarity partner craft that carries people, lingering longer in local fields so Father Ship fields appear more often overall; bordered by decimated frills, eyelashes, fringes, or grills.',
+      detail: 'Father Ships are frequently spotted in condensated form and align parallel or at 90\u00B0 T-bone to Mother Ships.'
+    },
+    mobile_scout_ships: {
+      quick: 'Most numerous small Radionic craft operating mainly in the 4th octave of 4D, always projecting in Negative/Positive pairs (confirmed off the Space Station); Positive = silver saucers/pills ("M&Ms"), Negative = dark blobs.',
+      detail: 'Produce nominal or no large cloud arrays; even solid-looking 3D sightings remain non-physical virtual projections a bird or baseball passes right through.',
+      source: 'Book III, Starrgrams 2, 16, 17 & 19'
+    },
+    mobile_scout_ship: {
+      quick: 'Most numerous Radionic craft (4th octave of 4D), always projecting in Negative/Positive pairs: Positive = molybdenum-silver saucers/pills ("silver M&Ms"), Negative = dark blobs.'
+    },
+    heavenly_host: {
+      quick: 'Millions of volunteer 5D Radionic Ships stationed outside Pluto under Christ Michael (surging to 500M+ daily around Earth since Spring 2016) projecting an emerald-green Love field while assisting Armageddon cleanup.',
+      detail: 'Monitors Earth (first beta-test among ~2,500 3D-populated planets of ~27,000 disrupted in Nebadon) via two-way telepathic relay through realigned humans\' Pituitary tethers. Virtual 3D visibility only; never lands or keeps bases.',
+      source: 'Book III, Starrgrams 1, 18 & 19'
+    },
+    sylphs: {
+      term: 'Sylphs (4D Midway Spirits) & 3D Sprites',
+      anchor: '4D Self-Contained Zero-Radial Cloud Forms',
+      quick: 'Partially sentient 4D astral Midway Spirits (NOT elementals) matrixed halfway between Man and animals as initiating fauna for Andromeda; form self-contained long-necked condensations with zero outward radials.',
+      detail: 'When Luciferians arrived 650 million years ago, aligned Midways shrank into Gremlins while loyal lines became Sylphs (Dragons, Thunderbirds, Wingmakers). True elementals are 3D Sprites (Fairies / Wee Ones) living just above human visible light.',
+      source: 'Book III, Starrgrams 10 & 25'
+    },
+    sprites: {
+      quick: 'True 3D partially sentient elementals (Fairies / Wee Ones) living in a light band just above normal human sight \u2014 distinct from 4D astral Sylphs; readily seen by animals and captured by digital cameras.',
+      source: 'Book III, Starrgram 10'
+    }
+  };
+
+  function applyBook3GoldUpdates() {
+    if (typeof GLOSSARY !== 'undefined' && Array.isArray(GLOSSARY)) {
+      GLOSSARY.forEach(g => {
+        if (!g || !g.id || !B3_GLOSS_FIXES[g.id]) return;
+        Object.assign(g, B3_GLOSS_FIXES[g.id]);
+        if (typeof GMAP !== 'undefined' && GMAP) GMAP[g.id] = g;
+      });
+    }
+
+    // Add dedicated Book III SG 10 & 19 Source entry so T5L4 header Source jumps cleanly
+    if (typeof SOURCES !== 'undefined' && Array.isArray(SOURCES)) {
+      if (!SOURCES.some(s => s.id === 'b3_starrgram_10_19')) {
+        SOURCES.push({
+          id: 'b3_starrgram_10_19',
+          bookNum: 3,
+          label: 'SG 10 & 19',
+          book: 'Book III \u00B7 Starrgrams 10 & 19',
+          title: '4D Sylphs, 3D Sprites & Bipolar Pleiadian Fleet',
+          chunks: [
+            {
+              cid: 'book_3_starrgram_10_c01',
+              text: '[[sprites|Sprites]] (Fairies / Wee Ones) are true 3D elementals living just above human visible light (seen by animals and digital cameras), whereas [[sylphs|Sylphs]] are 4D astral Midway Spirits (NOT elementals) forming self-contained long-necked condensations with zero outward magnetic radials.'
+            },
+            {
+              cid: 'book_3_starrgram_19_c01',
+              text: 'Arriving Sept 13, 2019 via a solar coronal-hole Starr Gate, the sanctioned [[pleiadian_fleet|Auxiliary Pleiadian Fleet]] operates in 4D to dissolve reddish NPlus static patches. Unlike monopole [[radionic_ships|Radionic Ships]] (radial fanning lines, ovular Fall Holes), Pleiadian ships are bipolar \u2014 creating parallel bar-magnet/grill lines and trapezoidal condensates & Fall Holes.'
+            }
+          ]
+        });
+      }
+    }
+
+    if (typeof TRACKS !== 'undefined' && Array.isArray(TRACKS)) {
+      TRACKS.forEach(tr => (tr.lessons || []).forEach(l => {
+        if (l.id === 't5_l4') l.src = 'b3_starrgram_10_19';
+      }));
+    }
+
+    // Ensure Reader deep-link for T3L1 points to Book II Starrgram 2 (Soul Atoms)
+    if (typeof LESSON_TO_READER_SECTION !== 'undefined' && LESSON_TO_READER_SECTION) {
+      LESSON_TO_READER_SECTION.t3_l1 = 'book_2_starrgram_02';
+    }
+    if (typeof renderGlossary === 'function') { try { renderGlossary(); } catch (_e) {} }
+  }
+
+  // -------------------------------------------------------------------------
+  // 2. UPGRADED T5L2 PRISMATIC LAB (58-75 DEG NOONDAY SUN CIRCUMHORIZONTAL ARC)
+  // -------------------------------------------------------------------------
+  window.t5SunAngle = 64; // Start near high-sun noonday arc zone
+  const prevRenderT5L2 = window.renderT5L2;
+  if (typeof prevRenderT5L2 === 'function') {
+    window.renderT5L2 = function(body, s) {
+      if (s !== 1) return prevRenderT5L2(body, s);
+      const ang = Math.max(20, Math.min(85, Number(window.t5SunAngle) || 64));
+      const inArc = ang >= 58 && ang <= 75;
+      const foundCnt = (window.t5MediaFound || []).filter(Boolean).length;
+      body.innerHTML = `
+        <div class="stack-sm">
+          <div class="row-between">
+            <h2 style="font-family:var(--font-display); font-size:14.5px; margin:0; color:#99f6e4;">Noonday Prismatic Arc &amp; Media Spotter</h2>
+            <span class="badge" style="background:rgba(94,190,196,0.2); color:#99f6e4;">Media Logged ${foundCnt}/3</span>
+          </div>
+          <div class="card stack-sm" style="padding:11px;">
+            <div class="row-between" style="font-size:11px;">
+              <strong>Solar Elevation: ${ang}\u00B0</strong>
+              <span style="color:${inArc ? '#6ee7b7' : 'var(--text-muted)'}; font-weight:700;">${inArc ? '\u2726 Noonday Circumhorizontal Arc Active!' : 'Raise Sun to 58\u00B0\u201375\u00B0 (Noonday Arc)'}</span>
+            </div>
+            <input type="range" min="20" max="85" value="${ang}" oninput="t5SunAngle=+this.value; renderStep();" />
+            <div style="height:12px; border-radius:99px; background:${inArc ? 'linear-gradient(90deg,#ef4444,#f59e0b,#facc15,#10b981,#38bdf8,#a78bfa)' : '#1e293b'}; box-shadow:${inArc ? '0 0 14px rgba(56,189,248,0.45)' : 'none'}; transition:all 0.22s;"></div>
+            <div style="font-size:10.5px; color:var(--text-muted); line-height:1.45;">
+              Book III (SGs 11 &amp; 15): Circumhorizontal arcs ("fire rainbows") ignite when high noonday sunlight (&gt;58\u00B0 elevation) refracts through ionized Radionic clouds &amp; Fall Holes.
+            </div>
+          </div>
+          <div class="stack-sm">
+            <button onclick="t5MediaFound[0]=true; renderStep();" class="quiz-opt ${t5MediaFound[0] ? 'ok' : ''}">1. ABC News LA Skyline (Dec 2014) \u2192 Log Negative Cotton-Wad Anchor Array</button>
+            <button onclick="t5MediaFound[1]=true; renderStep();" class="quiz-opt ${t5MediaFound[1] ? 'ok' : ''}">2. Daily Mail Seattle Spheres (2017) \u2192 Log Positive Flying-V Anchor Field</button>
+            <button onclick="t5MediaFound[2]=true; renderStep();" class="quiz-opt ${t5MediaFound[2] ? 'ok' : ''}">3. Film Opening Credits (Ice Sharks) \u2192 Log Horizontal Mother Ship Field</button>
+          </div>
+        </div>`;
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // 3. UPGRADED T5L4 LAB: 4-MODE CORPUS COMPARATOR (SYLPH / SPRITE / PLEIADIAN / RADIONIC)
+  // -------------------------------------------------------------------------
+  window.G24_t5Mode = 'sylph';
+  const prevRenderT5L4 = window.renderT5L4;
+  if (typeof prevRenderT5L4 === 'function') {
+    window.renderT5L4 = function(body, s) {
+      if (s !== 1) return prevRenderT5L4(body, s);
+      const mode = window.G24_t5Mode || 'sylph';
+      const meta = {
+        sylph: {
+          tag: '4D Sylph (Midway Spirit) \u00B7 Zero Outward Radials',
+          note: '<strong style="color:#6ee7b7;">4D Sylph (NOT an Elemental):</strong> Partially sentient 4D Midway Spirit (originally Andromeda initiating fauna; 650M yrs ago loyal lines became Sylphs / Dragons / Thunderbirds). Self-contained condensation with long neck &amp; beak and <strong>zero outward magnetic radials</strong>.'
+        },
+        sprite: {
+          tag: '3D Sprite (True Elemental) \u00B7 Upper Visible Band',
+          note: '<strong style="color:#c4b5fd;">3D Sprite (True Elemental):</strong> Fairies / Wee Ones living in 3D just above normal human sight (e.g., Medicine Hat photo). Readily seen by dogs/cats and captured by digital camera sensors (which cut off IR below human sight but stay open up to UV).'
+        },
+        pleiadian: {
+          tag: '4D Pleiadian Ship \u00B7 Bipolar Parallel Lines & Trapezoid',
+          note: '<strong style="color:#facc15;">Bipolar Auxiliary Pleiadian Ship (SG 19):</strong> Arrived Sept 13, 2019 via solar coronal-hole Starr Gate to clear reddish lower-4D NPlus static. Holds <strong>both magnetic poles on one ship</strong> \u2192 <strong>parallel</strong> bar-magnet/grill lines and <strong>trapezoidal</strong> condensations &amp; Fall Holes.'
+        },
+        radionic: {
+          tag: '4D Radionic Ship \u00B7 Monopole Fanning Radials & Oval',
+          note: '<strong style="color:#38bdf8;">Monopole Radionic Ship (Heavenly Host):</strong> Always pairs with an opposite-pole partner across 4D \u2192 lines fan outward <strong>radially like outstretched fingers of a hand</strong>, with ovular/cigar condensations and ovular/elongated Fall Holes.'
+        }
+      }[mode];
+
+      body.innerHTML = `
+        <div class="stack-sm">
+          <div class="row-between">
+            <h2 style="font-family:var(--font-display); font-size:14.5px; margin:0; color:#99f6e4;">Sky Ecology &amp; Fleet Signature Lab</h2>
+            <span class="badge" style="background:rgba(94,190,196,0.2); color:#99f6e4;">SG 10 &amp; 19</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="cG24SkyLab"></canvas>
+            <div class="canvas-tag">${meta.tag}</div>
+          </div>
+          <div class="grid-2">
+            <button onclick="G24_t5Mode='sylph'; renderStep();" class="btn btn-sm ${mode==='sylph'?'btn-emerald':'btn-ghost'}">4D Sylph (0 Radials)</button>
+            <button onclick="G24_t5Mode='sprite'; renderStep();" class="btn btn-sm ${mode==='sprite'?'btn-emerald':'btn-ghost'}">3D Sprite (Elemental)</button>
+            <button onclick="G24_t5Mode='pleiadian'; renderStep();" class="btn btn-sm ${mode==='pleiadian'?'btn-gold':'btn-ghost'}">Pleiadian (Parallel)</button>
+            <button onclick="G24_t5Mode='radionic'; renderStep();" class="btn btn-sm ${mode==='radionic'?'btn-teal':'btn-ghost'}">Radionic (Radial)</button>
+          </div>
+          <div class="card" style="font-size:11.5px; color:var(--text-sub); line-height:1.52; padding:10px;">
+            ${meta.note}
+          </div>
+        </div>`;
+
+      drawGoldT5L4Canvas(mode);
+    };
+  }
+
+  function drawGoldT5L4Canvas(mode) {
+    if (typeof setupCanvas !== 'function') return;
+    const s = setupCanvas('cG24SkyLab', 175);
+    if (!s) return;
+    const { ctx, w, h } = s;
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#071826');
+    grad.addColorStop(1, '#102d42');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    const cx = w / 2, cy = h / 2 + 8;
+
+    if (mode === 'sylph') {
+      // Self-contained long-necked Sky Schooner Sylph with ZERO outward radials
+      ctx.fillStyle = 'rgba(248,250,252,0.88)';
+      ctx.beginPath();
+      ctx.moveTo(cx - 72, cy + 12);
+      ctx.quadraticCurveTo(cx - 24, cy - 18, cx + 22, cy - 6);
+      ctx.quadraticCurveTo(cx + 56, cy - 34, cx + 76, cy - 40);
+      ctx.lineTo(cx + 90, cy - 35); // beak
+      ctx.quadraticCurveTo(cx + 60, cy - 14, cx + 34, cy + 12);
+      ctx.quadraticCurveTo(cx - 16, cy + 24, cx - 72, cy + 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(110,231,183,0.7)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.ellipse(cx + 6, cy - 4, 96, 44, -0.08, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = '700 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Self-Contained Condensation \u00B7 Zero Outward Magnetic Radials', cx, h - 10);
+    } else if (mode === 'sprite') {
+      // 3D Sprite glowing in upper visible light band near UV cutoff
+      const pts = [[cx - 52, cy - 12], [cx, cy + 6], [cx + 54, cy - 18], [cx - 18, cy - 28], [cx + 28, cy + 18]];
+      pts.forEach(([x, y], idx) => {
+        const rg = ctx.createRadialGradient(x, y, 2, x, y, idx === 1 ? 22 : 14);
+        rg.addColorStop(0, 'rgba(233,213,255,0.95)');
+        rg.addColorStop(0.5, 'rgba(167,139,250,0.45)');
+        rg.addColorStop(1, 'rgba(167,139,250,0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath(); ctx.arc(x, y, idx === 1 ? 22 : 14, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(248,250,252,0.85)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(x - 8, y); ctx.lineTo(x + 8, y); ctx.moveTo(x, y - 8); ctx.lineTo(x, y + 8); ctx.stroke();
+      });
+      ctx.fillStyle = '#ddd6fe';
+      ctx.font = '700 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Upper Visible Band (Below UV) \u00B7 Visible to Animals & Digital Cameras', cx, h - 10);
+    } else if (mode === 'pleiadian') {
+      // Bipolar Pleiadian Ship: Trapezoidal hull + STRICTLY PARALLEL magnetic lines
+      ctx.fillStyle = 'rgba(254,243,199,0.22)';
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 56, cy - 24);
+      ctx.lineTo(cx + 56, cy - 24);
+      ctx.lineTo(cx + 80, cy + 22);
+      ctx.lineTo(cx - 80, cy + 22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Parallel crosswise bar-magnet lines (Pontiac grill style)
+      for (let i = -5; i <= 5; i++) {
+        const x = cx + i * 11;
+        ctx.beginPath();
+        ctx.moveTo(x, cy - 36);
+        ctx.lineTo(x, cy + 34);
+        ctx.strokeStyle = 'rgba(250,204,21,0.78)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#fde047';
+      ctx.font = '700 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Bipolar (+ & \u2212 on Same Craft) \u00B7 Parallel Lines & Trapezoid Hull', cx, h - 10);
+    } else {
+      // Monopole Radionic Ship: Outward-fanning radial lines like outstretched fingers + oval hull
+      for (let i = -6; i <= 6; i++) {
+        const ang = (-90 + i * 11) * Math.PI / 180;
+        ctx.beginPath();
+        ctx.moveTo(cx + i * 9, cy);
+        ctx.lineTo(cx + Math.cos(ang) * 110, cy + Math.sin(ang) * 76);
+        ctx.strokeStyle = 'rgba(56,189,248,0.75)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(248,250,252,0.88)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 6, 62, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = '700 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Monopole Pair \u00B7 Fanning Radial Lines & Ovular/Cigar Hull', cx, h - 10);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(applyBook3GoldUpdates, 90));
+  } else {
+    setTimeout(applyBook3GoldUpdates, 90);
+  }
+})();
+</script>
+<!-- GOLD_V24_APP1_JS_END -->
 <!-- SUITE_THEME_JS_START -->
 <script id="suiteThemeController">
 (function() {

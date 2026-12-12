@@ -1,4 +1,4 @@
-const CACHE_NAME = 'the-cubit-pwa-v22';
+const CACHE_NAME = 'revelatorium-reader-pwa-v23';
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -13,6 +13,7 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async cache => {
       await cache.addAll(CORE_ASSETS);
+      try { await cache.add("./revelatorium_books_data.js"); } catch (e) {}
     }).then(() => self.skipWaiting())
   );
 });
@@ -20,7 +21,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k.startsWith('the-cubit-pwa-') && k !== CACHE_NAME).map(k => caches.delete(k)))
+      Promise.all(keys.filter(k => k.startsWith('revelatorium-reader-') && k !== CACHE_NAME).map(k => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });

@@ -701,6 +701,39 @@
   }
 </style>
 <!-- SILVER_V23_APP2_CSS_END -->
+<!-- GOLD_V24_APP2_CSS_START -->
+<style id="goldV24AudiobookStyles">
+  .ab-panel {
+    padding: 9px 10px;
+    border-radius: 11px;
+    background: linear-gradient(145deg, rgba(200, 164, 93, 0.16), rgba(16, 185, 129, 0.14));
+    border: 1px solid rgba(200, 164, 93, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .ab-scrub {
+    width: 100%;
+    accent-color: var(--gold);
+    cursor: pointer;
+    margin: 0;
+  }
+  .ab-time {
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  html[data-theme="sepia"] .ab-panel {
+    background: #f5ebd6 !important;
+    border-color: rgba(138, 83, 0, 0.42) !important;
+  }
+  html[data-theme="day"] .ab-panel {
+    background: #fefce8 !important;
+    border-color: rgba(180, 83, 9, 0.35) !important;
+  }
+</style>
+<!-- GOLD_V24_APP2_CSS_END -->
 </head>
 <body>
   <div class="stage">
@@ -3136,6 +3169,731 @@ if (!window.__readerSyncListenersAdded) {
 })();
 </script>
 <!-- SILVER_V23_APP2_JS_END -->
+<!-- GOLD_V24_APP2_JS_START -->
+<script id="goldReleaseV24Audiobook">
+(function() {
+  if (window.__goldV24AudiobookInstalled) return;
+  window.__goldV24AudiobookInstalled = true;
+
+  const AB_CACHE = 'revelatorium-audiobook-v1';
+  const GCP_KEY_STORAGE = 'revelatorium_local_gcp_tts_key_v1'; // Strictly local browser storage only!
+
+  const GCP_VOICES = [
+    { id: 'en-US-Chirp3-HD-Charon', label: 'Chirp 3 HD \u00B7 Charon (Male, Warm)' },
+    { id: 'en-US-Chirp3-HD-Aoede',  label: 'Chirp 3 HD \u00B7 Aoede (Female, Expressive)' },
+    { id: 'en-US-Chirp3-HD-Fenrir', label: 'Chirp 3 HD \u00B7 Fenrir (Male, Deep)' },
+    { id: 'en-US-Chirp3-HD-Leda',   label: 'Chirp 3 HD \u00B7 Leda (Female, Calm)' },
+    { id: 'en-US-Studio-Q',         label: 'Studio Q (Male, Audiobook)' },
+    { id: 'en-US-Studio-O',         label: 'Studio O (Female, Audiobook)' },
+    { id: 'en-US-Neural2-D',        label: 'Neural2 D (Male, Clear)' },
+    { id: 'en-US-Neural2-F',        label: 'Neural2 F (Female, Clear)' }
+  ];
+
+  let abManifest = { version: 1, baseUrl: '', tracks: {} };
+  let abAudio = null;
+  let abActiveUrl = '';
+  let abSectionId = '';
+  let sleepTimerId = null;
+  let sleepMode = 'off'; // 'off' | '15' | '30' | 'chapter'
+  let cloudToken = 0;
+  let cloudAudioEl = null;
+  let cloudAudioUrl = null;
+  let cloudQueue = [];
+  let cloudSIdx = 0;
+  let cloudPrefetch = null;
+
+  function getGcpKey() {
+    try { return (localStorage.getItem(GCP_KEY_STORAGE) || '').trim(); } catch (_e) { return ''; }
+  }
+  function setGcpKey(k) {
+    try {
+      const v = String(k || '').trim();
+      if (v) localStorage.setItem(GCP_KEY_STORAGE, v);
+      else localStorage.removeItem(GCP_KEY_STORAGE);
+    } catch (_e) {}
+  }
+  function getGcpVoice() {
+    return (typeof state !== 'undefined' && state.gcpVoice) ? state.gcpVoice : 'en-US-Chirp3-HD-Charon';
+  }
+  function fmtTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  // -------------------------------------------------------------------------
+  // 1. LOAD AUDIOBOOK MANIFEST (PRE-RENDERED GOOGLE CLOUD AUDIOBOOK TRACKS)
+  // -------------------------------------------------------------------------
+  async function loadAudiobookManifest() {
+    try {
+      const resp = await fetch('./audiobook_manifest.json', { cache: 'no-cache' });
+      if (resp && resp.ok) {
+        const data = await resp.json();
+        if (data && typeof data === 'object') abManifest = data;
+      }
+    } catch (_e) {}
+    refreshAudiobookPanel();
+  }
+
+  function resolveChapterTrack(sec) {
+    if (!sec) return null;
+    const tracks = (abManifest && abManifest.tracks) || {};
+    const entry = tracks[sec.section_id];
+    if (!entry) return null;
+    const rawUrl = (typeof entry === 'string') ? entry : (entry.url || '');
+    if (!rawUrl) return null;
+    if (/^https?:\/\//i.test(rawUrl) || rawUrl.startsWith('./') || rawUrl.startsWith('/')) {
+      return { url: rawUrl, title: (typeof entry === 'object' && entry.title) || sec.title, voice: (typeof entry === 'object' && entry.voice) || 'Google Cloud Audiobook' };
+    }
+    const base = ((typeof state !== 'undefined' && state.audiobookBaseUrl) || abManifest.baseUrl || './audio/').replace(/\/?$/, '/');
+    return { url: base + rawUrl, title: (typeof entry === 'object' && entry.title) || sec.title, voice: (typeof entry === 'object' && entry.voice) || 'Google Cloud Audiobook' };
+  }
+
+  // -------------------------------------------------------------------------
+  // 2. MEDIA SESSION API (LOCK SCREEN, NOTIFICATION & BLUETOOTH CONTROLS)
+  // -------------------------------------------------------------------------
+  function syncMediaSession(title, subtitle, playing, isAudiobook) {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: title || 'The Revelatorium',
+        artist: subtitle || 'The Revelatorium Companion Reader',
+        album: 'The Revelatorium Trilogy',
+        artwork: [
+          { src: './icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: './icon-512.png', sizes: '512x512', type: 'image/png' }
+        ]
+      });
+      navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+      navigator.mediaSession.setActionHandler('play', () => {
+        if (isAudiobook && abAudio) abAudio.play().catch(() => {});
+        else if (typeof toggleTtsPlay === 'function' && ttsState.paused) toggleTtsPlay();
+      });
+      navigator.mediaSession.setActionHandler('pause', () => {
+        if (isAudiobook && abAudio) abAudio.pause();
+        else if (typeof toggleTtsPlay === 'function' && !ttsState.paused) toggleTtsPlay();
+      });
+      navigator.mediaSession.setActionHandler('seekbackward', () => {
+        if (isAudiobook && abAudio) abAudio.currentTime = Math.max(0, abAudio.currentTime - 15);
+      });
+      navigator.mediaSession.setActionHandler('seekforward', () => {
+        if (isAudiobook && abAudio) abAudio.currentTime = Math.min(abAudio.duration || 0, abAudio.currentTime + 15);
+      });
+      navigator.mediaSession.setActionHandler('previoustrack', () => {
+        if (typeof prevChunk === 'function') prevChunk();
+      });
+      navigator.mediaSession.setActionHandler('nexttrack', () => {
+        if (typeof nextChunk === 'function') nextChunk(true);
+      });
+    } catch (_e) {}
+  }
+
+  // -------------------------------------------------------------------------
+  // 3. SLEEP TIMER (SHARED ACROSS ALL 3 AUDIO TIERS)
+  // -------------------------------------------------------------------------
+  function cycleSleepTimer() {
+    if (sleepTimerId) { clearTimeout(sleepTimerId); sleepTimerId = null; }
+    const order = ['off', '15', '30', 'chapter'];
+    sleepMode = order[(order.indexOf(sleepMode) + 1) % order.length];
+    if (sleepMode === '15' || sleepMode === '30') {
+      const mins = Number(sleepMode);
+      sleepTimerId = setTimeout(() => {
+        stopAllAudioGold();
+        sleepMode = 'off';
+        syncSleepLabel();
+      }, mins * 60 * 1000);
+    }
+    syncSleepLabel();
+  }
+  window.G24_cycleSleep = cycleSleepTimer;
+
+  function syncSleepLabel() {
+    const lblMap = { off: 'Sleep: Off', '15': 'Sleep: 15m', '30': 'Sleep: 30m', chapter: 'Sleep: End Ch.' };
+    document.querySelectorAll('.g24-sleep-btn').forEach(b => {
+      b.textContent = lblMap[sleepMode] || 'Sleep: Off';
+      b.style.color = sleepMode === 'off' ? 'var(--text-muted)' : '#6ee7b7';
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // 4. TIER 1: PRE-RENDERED AUDIOBOOK CONTROLS + OFFLINE CHAPTER CACHE
+  // -------------------------------------------------------------------------
+  function saveAbPosition(secId, secPos) {
+    if (!secId || typeof state === 'undefined') return;
+    if (!state.abPos || typeof state.abPos !== 'object') state.abPos = {};
+    state.abPos[secId] = Math.floor(secPos || 0);
+    if (typeof saveState === 'function') saveState();
+  }
+
+  function stopAudiobook() {
+    if (abAudio) {
+      try {
+        saveAbPosition(abSectionId, abAudio.currentTime);
+        abAudio.pause();
+      } catch (_e) {}
+    }
+    updateAbButtons();
+  }
+
+  function updateAbButtons() {
+    const playBtn = document.getElementById('abPlayBtn');
+    const curEl = document.getElementById('abCurTime');
+    const durEl = document.getElementById('abDurTime');
+    const scrub = document.getElementById('abScrub');
+    const playing = !!(abAudio && !abAudio.paused);
+    if (playBtn) playBtn.textContent = playing ? '\u23F8 Pause' : '\u25B6 Play Chapter';
+    if (abAudio) {
+      if (curEl) curEl.textContent = fmtTime(abAudio.currentTime);
+      if (durEl) durEl.textContent = fmtTime(abAudio.duration);
+      if (scrub && Number.isFinite(abAudio.duration) && abAudio.duration > 0) {
+        scrub.value = String(Math.round((abAudio.currentTime / abAudio.duration) * 1000));
+      }
+    }
+  }
+
+  window.G24_toggleAudiobook = async function() {
+    const sec = CORPUS.sections[rSecIdx];
+    const track = resolveChapterTrack(sec);
+    if (!track) return;
+
+    // Pause TTS if running
+    if (typeof stopTts === 'function') stopTts();
+
+    if (abAudio && abActiveUrl === track.url) {
+      if (abAudio.paused) {
+        abAudio.playbackRate = state.ttsRate || 1.0;
+        try { abAudio.preservesPitch = true; } catch (_e) {}
+        await abAudio.play().catch(() => {});
+        syncMediaSession(track.title, track.voice, true, true);
+      } else {
+        abAudio.pause();
+        saveAbPosition(sec.section_id, abAudio.currentTime);
+        syncMediaSession(track.title, track.voice, false, true);
+      }
+      updateAbButtons();
+      return;
+    }
+
+    if (abAudio) { try { abAudio.pause(); } catch (_e) {} }
+    abActiveUrl = track.url;
+    abSectionId = sec.section_id;
+
+    // Prefer offline cached chapter blob if saved
+    let playSrc = track.url;
+    try {
+      if ('caches' in window) {
+        const cache = await caches.open(AB_CACHE);
+        const cached = await cache.match(track.url);
+        if (cached) playSrc = URL.createObjectURL(await cached.blob());
+      }
+    } catch (_e) {}
+
+    abAudio = new Audio(playSrc);
+    abAudio.playbackRate = state.ttsRate || 1.0;
+    try { abAudio.preservesPitch = true; } catch (_e) {}
+    const savedSec = (state.abPos && state.abPos[sec.section_id]) ? Number(state.abPos[sec.section_id]) : 0;
+    abAudio.addEventListener('loadedmetadata', () => {
+      if (savedSec > 3 && savedSec < (abAudio.duration - 5)) abAudio.currentTime = savedSec;
+      updateAbButtons();
+    });
+    abAudio.addEventListener('timeupdate', () => {
+      updateAbButtons();
+      if (Math.floor(abAudio.currentTime) % 5 === 0) saveAbPosition(sec.section_id, abAudio.currentTime);
+    });
+    abAudio.addEventListener('ended', () => {
+      saveAbPosition(sec.section_id, 0);
+      updateAbButtons();
+      if (sleepMode === 'chapter') {
+        sleepMode = 'off';
+        syncSleepLabel();
+        return;
+      }
+      if (state.ttsAutoAdvance && rSecIdx < CORPUS.sections.length - 1) {
+        openReaderAtSection(rSecIdx + 1, 0);
+        setTimeout(() => {
+          if (resolveChapterTrack(CORPUS.sections[rSecIdx])) window.G24_toggleAudiobook();
+        }, 350);
+      }
+    });
+    await abAudio.play().catch(() => {});
+    syncMediaSession(track.title, track.voice, true, true);
+    updateAbButtons();
+  };
+
+  window.G24_skipAb = function(delta) {
+    if (!abAudio) return;
+    abAudio.currentTime = Math.max(0, Math.min(abAudio.duration || 0, abAudio.currentTime + delta));
+    updateAbButtons();
+  };
+
+  window.G24_scrubAb = function(val) {
+    if (!abAudio || !Number.isFinite(abAudio.duration) || abAudio.duration <= 0) return;
+    abAudio.currentTime = (Number(val) / 1000) * abAudio.duration;
+    updateAbButtons();
+  };
+
+  window.G24_cacheChapterOffline = async function() {
+    const sec = CORPUS.sections[rSecIdx];
+    const track = resolveChapterTrack(sec);
+    const btn = document.getElementById('abCacheBtn');
+    if (!track || !('caches' in window)) return;
+    try {
+      if (btn) btn.textContent = 'Saving...';
+      const cache = await caches.open(AB_CACHE);
+      const exists = await cache.match(track.url);
+      if (exists) {
+        await cache.delete(track.url);
+        if (btn) btn.textContent = '\u2B07 Save Offline';
+      } else {
+        await cache.add(track.url);
+        if (btn) btn.textContent = '\u2713 Saved Offline';
+      }
+    } catch (_e) {
+      if (btn) btn.textContent = 'Offline Save Unavailable';
+    }
+  };
+
+  async function refreshAudiobookPanel() {
+    const bar = document.getElementById('audioBar');
+    if (!bar) return;
+    let panel = document.getElementById('abPlayerBox');
+    const sec = (typeof CORPUS !== 'undefined' && CORPUS.sections) ? CORPUS.sections[rSecIdx] : null;
+    const track = resolveChapterTrack(sec);
+
+    if (!track) {
+      if (panel) panel.classList.add('hidden');
+      return;
+    }
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'abPlayerBox';
+      panel.className = 'ab-panel';
+      bar.insertBefore(panel, bar.firstChild);
+    }
+    panel.classList.remove('hidden');
+
+    let isCached = false;
+    try {
+      if ('caches' in window) {
+        const cache = await caches.open(AB_CACHE);
+        isCached = !!(await cache.match(track.url));
+      }
+    } catch (_e) {}
+
+    panel.innerHTML = `
+      <div class="row-between">
+        <span style="font-size:10px; font-weight:800; color:var(--gold-light); text-transform:uppercase; letter-spacing:0.5px;">\uD83C\uDFA7 Studio Audiobook \u00B7 ${track.voice}</span>
+        <button type="button" id="abCacheBtn" onclick="G24_cacheChapterOffline()" class="btn btn-ghost btn-sm" style="min-height:24px; padding:2px 8px; font-size:9.5px;">${isCached ? '\u2713 Saved Offline' : '\u2B07 Save Offline'}</button>
+      </div>
+      <div class="row-between" style="gap:5px;">
+        <button type="button" onclick="G24_skipAb(-15)" class="btn btn-ghost btn-sm" style="min-height:30px; padding:3px 8px; font-size:10.5px;">-15s</button>
+        <button type="button" id="abPlayBtn" onclick="G24_toggleAudiobook()" class="btn btn-gold btn-sm" style="flex:1; min-height:30px; padding:3px 10px;">\u25B6 Play Chapter</button>
+        <button type="button" onclick="G24_skipAb(15)" class="btn btn-ghost btn-sm" style="min-height:30px; padding:3px 8px; font-size:10.5px;">+15s</button>
+      </div>
+      <div class="row" style="gap:6px;">
+        <span id="abCurTime" class="ab-time">0:00</span>
+        <input id="abScrub" class="ab-scrub" type="range" min="0" max="1000" value="0" oninput="G24_scrubAb(this.value)" />
+        <span id="abDurTime" class="ab-time">0:00</span>
+      </div>`;
+    updateAbButtons();
+  }
+
+  // -------------------------------------------------------------------------
+  // 5. TIER 3B: OPTIONAL BYOK GOOGLE CLOUD TTS LIVE PREVIEW
+  // -------------------------------------------------------------------------
+  function cleanupCloudAudio() {
+    if (cloudAudioEl) {
+      try { cloudAudioEl.pause(); cloudAudioEl.onended = null; cloudAudioEl.onerror = null; } catch (_e) {}
+      cloudAudioEl = null;
+    }
+    if (cloudAudioUrl) {
+      try { URL.revokeObjectURL(cloudAudioUrl); } catch (_e) {}
+      cloudAudioUrl = null;
+    }
+  }
+
+  async function synthesizeGcpSentence(text, voiceName, rate) {
+    const key = getGcpKey();
+    if (!key) throw new Error('No local Google Cloud TTS API key set');
+    const url = 'https://texttospeech.googleapis.com/v1/text:synthesize?key=' + encodeURIComponent(key);
+    const makeBody = (includeRate) => ({
+      input: { text },
+      voice: { languageCode: 'en-US', name: voiceName },
+      audioConfig: includeRate ? { audioEncoding: 'MP3', speakingRate: rate } : { audioEncoding: 'MP3' }
+    });
+    let resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(makeBody(true))
+    });
+    // Defensive retry without speakingRate for Chirp 3 HD voices if rejected
+    if (resp.status === 400) {
+      resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(makeBody(false))
+      });
+    }
+    if (!resp.ok) throw new Error('Google Cloud TTS HTTP ' + resp.status);
+    const json = await resp.json();
+    if (!json || !json.audioContent) throw new Error('Empty audio response');
+    const bin = atob(json.audioContent);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: 'audio/mpeg' });
+  }
+
+  function splitGoldSentences(txt) {
+    const clean = String(txt || '')
+      .replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, '$1')
+      .replace(/^#+\s*/gm, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!clean) return [];
+    return (clean.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g) || [clean]).map(s => s.trim()).filter(Boolean);
+  }
+
+  async function playNextCloudSentence(tok) {
+    if (tok !== cloudToken || !ttsState.active) return;
+    if (cloudSIdx >= cloudQueue.length) {
+      ttsState.pIdx++;
+      if (ttsState.pIdx >= ttsState.paras.length) {
+        if (sleepMode === 'chapter') {
+          sleepMode = 'off';
+          syncSleepLabel();
+          stopTts();
+          return;
+        }
+        const shouldAdv = ttsState.active && state.ttsAutoAdvance;
+        if (typeof clearSpeakingHighlights === 'function') clearSpeakingHighlights();
+        if (shouldAdv && typeof nextChunk === 'function') nextChunk(true);
+        else stopTts();
+        return;
+      }
+      window.speakCurrentParagraph();
+      return;
+    }
+
+    const voice = getGcpVoice();
+    const rate = state.ttsRate || 1.0;
+    const text = cloudQueue[cloudSIdx];
+    const key = `${voice}::${text}`;
+    const lbl = document.getElementById('ttsStatusLabel');
+    if (lbl) lbl.textContent = `Cloud HD \u00B7 \u00B6 ${ttsState.pIdx + 1}/${ttsState.paras.length}`;
+
+    try {
+      let blob;
+      if (cloudPrefetch && cloudPrefetch.key === key) {
+        blob = await cloudPrefetch.promise;
+        cloudPrefetch = null;
+      } else {
+        blob = await synthesizeGcpSentence(text, voice, rate);
+      }
+      if (tok !== cloudToken || !ttsState.active) return;
+
+      if (cloudSIdx + 1 < cloudQueue.length) {
+        const nextTxt = cloudQueue[cloudSIdx + 1];
+        cloudPrefetch = {
+          key: `${voice}::${nextTxt}`,
+          promise: synthesizeGcpSentence(nextTxt, voice, rate).catch(() => null)
+        };
+      }
+
+      cleanupCloudAudio();
+      cloudAudioUrl = URL.createObjectURL(blob);
+      cloudAudioEl = new Audio(cloudAudioUrl);
+      cloudAudioEl.playbackRate = rate;
+      try { cloudAudioEl.preservesPitch = true; } catch (_e) {}
+      cloudAudioEl.onended = () => {
+        if (tok !== cloudToken || !ttsState.active) return;
+        cloudSIdx++;
+        playNextCloudSentence(tok);
+      };
+      cloudAudioEl.onerror = () => {
+        if (tok !== cloudToken) return;
+        stopTts();
+      };
+      if (!ttsState.paused) {
+        await cloudAudioEl.play();
+        const sec = CORPUS.sections[rSecIdx];
+        syncMediaSession(sec ? sec.title : 'The Revelatorium', 'Google Cloud HD', true, false);
+      }
+    } catch (_err) {
+      // Fallback cleanly to System Voice if offline / key invalid
+      if (tok !== cloudToken || !ttsState.active) return;
+      state.ttsEngine = 'system';
+      if (typeof saveState === 'function') saveState();
+      syncGoldAudioControls();
+      if (lbl) lbl.textContent = 'Cloud HD unavailable \u2014 switched to System';
+      window.speakCurrentParagraph();
+    }
+  }
+
+  function stopAllAudioGold() {
+    stopAudiobook();
+    if (typeof stopTts === 'function') stopTts();
+  }
+
+  // -------------------------------------------------------------------------
+  // 6. WIRE CLOUD HD + SLEEP TIMER INTO AUDIO BAR & SETTINGS MODAL
+  // -------------------------------------------------------------------------
+  function syncGoldAudioControls() {
+    const eng = (typeof state !== 'undefined' && state.ttsEngine) || 'system';
+    const sysBtn = document.getElementById('engSystemBtn');
+    const kokBtn = document.getElementById('engKokoroBtn');
+    const gcpBtn = document.getElementById('engCloudBtn');
+    if (sysBtn) sysBtn.className = `btn btn-sm ${eng === 'system' ? 'btn-gold' : 'btn-ghost'}`;
+    if (kokBtn) kokBtn.className = `btn btn-sm ${eng === 'kokoro' ? 'btn-emerald' : 'btn-ghost'}`;
+    if (gcpBtn) gcpBtn.className = `btn btn-sm ${eng === 'cloud' ? 'btn-emerald' : 'btn-ghost'}`;
+
+    const sel = document.getElementById('ttsVoiceSelect');
+    if (sel && eng === 'cloud') {
+      const cur = getGcpVoice();
+      sel.innerHTML = GCP_VOICES.map(v =>
+        `<option value="${v.id}" ${v.id === cur ? 'selected' : ''}>Google Cloud \u00B7 ${v.label}</option>`
+      ).join('');
+    }
+    syncSleepLabel();
+  }
+
+  window.G24_setEngine = function(eng) {
+    if (eng === 'cloud' && !getGcpKey()) {
+      if (typeof openSettings === 'function') openSettings();
+      setTimeout(() => {
+        const card = document.getElementById('g24AudiobookSettings');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 120);
+      return;
+    }
+    const wasPlaying = (typeof ttsState !== 'undefined' && ttsState.active && !ttsState.paused);
+    const curPara = (typeof ttsState !== 'undefined') ? ttsState.pIdx : 0;
+    if (typeof stopTts === 'function') stopTts();
+    state.ttsEngine = eng;
+    if (typeof saveState === 'function') saveState();
+    if (eng !== 'cloud' && typeof S23_setTtsEngine === 'function') {
+      S23_setTtsEngine(eng);
+    }
+    syncGoldAudioControls();
+    if (wasPlaying && typeof startTtsFromParagraph === 'function') startTtsFromParagraph(curPara);
+  };
+
+  function mountGoldAudioUI() {
+    const row = document.getElementById('kokoroControlRow');
+    if (row && !document.getElementById('engCloudBtn')) {
+      const btnWrap = row.querySelector('.row');
+      if (btnWrap) {
+        const cBtn = document.createElement('button');
+        cBtn.id = 'engCloudBtn';
+        cBtn.type = 'button';
+        cBtn.className = 'btn btn-ghost btn-sm';
+        cBtn.style.cssText = 'min-height:26px; padding:2px 7px; font-size:10px;';
+        cBtn.textContent = 'Cloud HD';
+        cBtn.title = 'Optional personal Google Cloud TTS API preview (stored locally in browser only)';
+        cBtn.onclick = () => window.G24_setEngine('cloud');
+        btnWrap.appendChild(cBtn);
+      }
+      // Wire Sleep Timer button next to Auto-Next
+      const autoBtn = document.getElementById('ttsAutoBtn');
+      if (autoBtn && !document.getElementById('g24SleepBtn')) {
+        const sBtn = document.createElement('button');
+        sBtn.id = 'g24SleepBtn';
+        sBtn.type = 'button';
+        sBtn.className = 'btn btn-ghost btn-sm g24-sleep-btn';
+        sBtn.style.cssText = 'min-height:26px; padding:2px 7px; font-size:10px;';
+        sBtn.textContent = 'Sleep: Off';
+        sBtn.onclick = cycleSleepTimer;
+        autoBtn.insertAdjacentElement('afterend', sBtn);
+      }
+    }
+    syncGoldAudioControls();
+    refreshAudiobookPanel();
+  }
+
+  function mountAudiobookSettingsCard() {
+    const sheet = document.querySelector('#settingsModal .sheet');
+    if (!sheet || document.getElementById('g24AudiobookSettings')) return;
+    const card = document.createElement('div');
+    card.id = 'g24AudiobookSettings';
+    card.className = 'card stack-sm';
+    card.innerHTML = `
+      <div style="font-size:10.5px; text-transform:uppercase; font-weight:700; color:var(--gold-light);">Audiobook &amp; Google Cloud TTS</div>
+      <p style="font-size:11px; color:var(--text-muted); margin:0; line-height:1.45;">
+        <strong>1. Pre-Rendered Audiobook URL (Recommended):</strong> Point to your hosted MP3/Opus folder (Cloudflare R2, Internet Archive, or <code>./audio/</code>) for zero-cost lock-screen playback.
+      </p>
+      <div class="row">
+        <input id="g24AbUrlInp" class="search-input" type="url" placeholder="./audio/ or https://your-r2-bucket.dev/" />
+        <button type="button" onclick="G24_saveAbUrl()" class="btn btn-gold btn-sm" style="flex-shrink:0;">Save</button>
+      </div>
+      <p style="font-size:11px; color:var(--text-muted); margin:4px 0 0; line-height:1.45;">
+        <strong>2. Personal Google Cloud TTS Key (Local Preview Only):</strong> Stored strictly in this browser's <code>localStorage</code> \u2014 never exported or pushed to GitHub. Enables live <em>Chirp 3 HD / Studio</em> voice preview in the Audio Bar.
+      </p>
+      <div class="row">
+        <input id="g24GcpKeyInp" class="search-input" type="password" placeholder="Paste personal Google Cloud TTS API key..." autocomplete="off" />
+        <button type="button" onclick="G24_saveGcpKey()" class="btn btn-emerald btn-sm" style="flex-shrink:0;">Save</button>
+        <button type="button" onclick="G24_clearGcpKey()" class="btn btn-ghost btn-sm" style="flex-shrink:0;" title="Remove local key">Clear</button>
+      </div>
+      <div id="g24GcpStatus" style="font-size:10.5px; color:var(--emerald);"></div>`;
+    sheet.appendChild(card);
+  }
+
+  function syncSettingsInputs() {
+    const abInp = document.getElementById('g24AbUrlInp');
+    if (abInp) abInp.value = (typeof state !== 'undefined' && state.audiobookBaseUrl) ? state.audiobookBaseUrl : '';
+    const kInp = document.getElementById('g24GcpKeyInp');
+    const st = document.getElementById('g24GcpStatus');
+    const hasKey = !!getGcpKey();
+    if (kInp) kInp.value = hasKey ? '********' : '';
+    if (st) st.textContent = hasKey ? '\u2713 Local Google Cloud TTS key active (Cloud HD unlocked in Audio Bar).' : 'No local API key set (System & Kokoro-82M work free with zero key).';
+  }
+
+  window.G24_saveAbUrl = function() {
+    const val = (document.getElementById('g24AbUrlInp')?.value || '').trim();
+    if (typeof state !== 'undefined') {
+      state.audiobookBaseUrl = val;
+      if (typeof saveState === 'function') saveState();
+    }
+    loadAudiobookManifest();
+    syncSettingsInputs();
+  };
+
+  window.G24_saveGcpKey = function() {
+    const val = (document.getElementById('g24GcpKeyInp')?.value || '').trim();
+    if (!val || val === '********') return;
+    setGcpKey(val);
+    syncSettingsInputs();
+    syncGoldAudioControls();
+  };
+
+  window.G24_clearGcpKey = function() {
+    setGcpKey('');
+    if (typeof state !== 'undefined' && state.ttsEngine === 'cloud') {
+      state.ttsEngine = 'system';
+      if (typeof saveState === 'function') saveState();
+    }
+    syncSettingsInputs();
+    syncGoldAudioControls();
+  };
+
+  // Hook existing Reader audio & modal hooks cleanly
+  const prevStop24 = window.stopTts;
+  window.stopTts = function() {
+    cloudToken++;
+    cloudPrefetch = null;
+    cloudQueue = [];
+    cloudSIdx = 0;
+    cleanupCloudAudio();
+    if (typeof prevStop24 === 'function') return prevStop24.apply(this, arguments);
+  };
+
+  const prevTogglePlay24 = window.toggleTtsPlay;
+  window.toggleTtsPlay = function() {
+    if (state.ttsEngine === 'cloud') {
+      if (!ttsState.active) { startTtsFromParagraph(0); return; }
+      if (ttsState.paused) {
+        ttsState.paused = false;
+        if (cloudAudioEl) cloudAudioEl.play().catch(() => {});
+      } else {
+        ttsState.paused = true;
+        if (cloudAudioEl) cloudAudioEl.pause();
+      }
+      if (typeof updateTtsUI === 'function') updateTtsUI();
+      return;
+    }
+    if (typeof prevTogglePlay24 === 'function') return prevTogglePlay24.apply(this, arguments);
+  };
+
+  const prevSpeakPara24 = window.speakCurrentParagraph;
+  window.speakCurrentParagraph = function() {
+    stopAudiobook();
+    if (state.ttsEngine === 'cloud') {
+      if (!ttsState.active || ttsState.pIdx >= ttsState.paras.length) {
+        if (sleepMode === 'chapter') { sleepMode = 'off'; syncSleepLabel(); stopTts(); return; }
+        const shouldAdv = ttsState.active && state.ttsAutoAdvance;
+        if (typeof clearSpeakingHighlights === 'function') clearSpeakingHighlights();
+        if (shouldAdv && typeof nextChunk === 'function') nextChunk(true);
+        else stopTts();
+        return;
+      }
+      const tok = ++cloudToken;
+      cloudQueue = splitGoldSentences(ttsState.paras[ttsState.pIdx]);
+      cloudSIdx = 0;
+      if (typeof highlightSpeakingParagraph === 'function') highlightSpeakingParagraph(ttsState.pIdx);
+      if (typeof updateTtsUI === 'function') updateTtsUI();
+      playNextCloudSentence(tok);
+      return;
+    }
+    const sec = CORPUS.sections[rSecIdx];
+    syncMediaSession(sec ? sec.title : 'The Revelatorium', state.ttsEngine === 'kokoro' ? 'Kokoro-82M AI Voice' : 'System Voice', true, false);
+    if (typeof prevSpeakPara24 === 'function') return prevSpeakPara24.apply(this, arguments);
+  };
+
+  const prevSetVoice24 = window.setTtsVoice;
+  window.setTtsVoice = function(v) {
+    if (state.ttsEngine === 'cloud') {
+      state.gcpVoice = v;
+      if (typeof saveState === 'function') saveState();
+      if (ttsState.active && !ttsState.paused) startTtsFromParagraph(ttsState.pIdx);
+      return;
+    }
+    if (typeof prevSetVoice24 === 'function') return prevSetVoice24.apply(this, arguments);
+  };
+
+  const prevSetRate24 = window.setTtsRate;
+  window.setTtsRate = function(r) {
+    if (abAudio) {
+      abAudio.playbackRate = r;
+      try { abAudio.preservesPitch = true; } catch (_e) {}
+    }
+    if (cloudAudioEl) {
+      cloudAudioEl.playbackRate = r;
+      try { cloudAudioEl.preservesPitch = true; } catch (_e) {}
+    }
+    if (typeof prevSetRate24 === 'function') return prevSetRate24.apply(this, arguments);
+  };
+
+  const prevToggleAudio24 = window.toggleAudioBar;
+  window.toggleAudioBar = function() {
+    const out = typeof prevToggleAudio24 === 'function' ? prevToggleAudio24.apply(this, arguments) : undefined;
+    mountGoldAudioUI();
+    return out;
+  };
+
+  const prevRenderChunk24 = window.renderReaderChunk;
+  window.renderReaderChunk = function() {
+    const out = typeof prevRenderChunk24 === 'function' ? prevRenderChunk24.apply(this, arguments) : undefined;
+    refreshAudiobookPanel();
+    return out;
+  };
+
+  const prevCloseReader24 = window.closeReader;
+  window.closeReader = function() {
+    stopAudiobook();
+    if (typeof prevCloseReader24 === 'function') return prevCloseReader24.apply(this, arguments);
+  };
+
+  const prevOpenSettings24 = window.openSettings;
+  window.openSettings = function() {
+    const out = typeof prevOpenSettings24 === 'function' ? prevOpenSettings24.apply(this, arguments) : undefined;
+    mountAudiobookSettingsCard();
+    syncSettingsInputs();
+    return out;
+  };
+
+  function bootGoldReader() {
+    mountGoldAudioUI();
+    mountAudiobookSettingsCard();
+    loadAudiobookManifest();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(bootGoldReader, 110));
+  } else {
+    setTimeout(bootGoldReader, 110);
+  }
+})();
+</script>
+<!-- GOLD_V24_APP2_JS_END -->
 <!-- SUITE_THEME_JS_START -->
 <script id="suiteThemeController">
 (function() {
