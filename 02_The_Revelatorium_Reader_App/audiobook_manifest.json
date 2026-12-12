@@ -1,7 +1,27 @@
 {
   "version": 1,
-  "baseUrl": "",
+  "baseUrl": "./audio/",
   "format": "mp3",
-  "note": "Set baseUrl to your Cloudflare R2 / Internet Archive / ./audio/ folder and map section_id to chapter audio filenames (e.g. 'book_1_00_preface': 'Book1_00_Preface.mp3').",
-  "tracks": {}
+  "voice": "en-US-AndrewMultilingualNeural",
+  "updated": "2026-12-12 09:26",
+  "tracks": {
+    "book_1_00_preface": {
+      "url": "book_1_00_preface.mp3",
+      "title": "Preface",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 4.12
+    },
+    "book_1_starrgram_01": {
+      "url": "book_1_starrgram_01.mp3",
+      "title": "Starrgram 1: BRIEF SUMMARY OF THE INTELLIGENT DESIGN",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 6.18
+    },
+    "book_1_starrgram_02": {
+      "url": "book_1_starrgram_02.mp3",
+      "title": "Starrgram 2: ORIGINS OF THE INTELLIGENT DESIGN",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 13.41
+    }
+  }
 }

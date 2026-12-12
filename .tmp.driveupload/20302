@@ -1,7 +1,0 @@
-{
-  "version": 1,
-  "baseUrl": "",
-  "format": "mp3",
-  "note": "Set baseUrl to your Cloudflare R2 / Internet Archive / ./audio/ folder and map section_id to chapter audio filenames (e.g. 'book_1_00_preface': 'Book1_00_Preface.mp3').",
-  "tracks": {}
-}

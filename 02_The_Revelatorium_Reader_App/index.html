@@ -734,6 +734,145 @@
   }
 </style>
 <!-- GOLD_V24_APP2_CSS_END -->
+<!-- SUITE_V26_CSS_START -->
+<style id="suiteUpgradeV26Styles">
+  .v26-sound-drawer {
+    padding: 9px 12px 10px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-gold);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex-shrink: 0;
+    z-index: 19;
+  }
+  .v26-sound-drawer.hidden { display: none !important; }
+  .v26-sound-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .v26-select {
+    flex: 1;
+    min-width: 150px;
+    padding: 5px 8px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--bg-obsidian);
+    color: var(--text-main);
+    border: 1px solid var(--border-gold);
+    outline: none;
+  }
+  .v26-vol {
+    width: 90px;
+    accent-color: var(--gold);
+    cursor: pointer;
+  }
+  .v26-chip-btn {
+    border: 1px solid var(--border-gold);
+    background: var(--bg-surface-2);
+    color: var(--text-sub);
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .v26-chip-btn.on {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: var(--emerald);
+    color: #6ee7b7;
+  }
+  #headerSoundToggle.sound-active {
+    border-color: var(--emerald) !important;
+    color: #6ee7b7 !important;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.28);
+  }
+  .v26-dl-bar {
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: rgba(12, 26, 30, 0.85);
+    border: 1px solid var(--border-gold);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .v26-prog-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.22);
+    overflow: hidden;
+  }
+  .v26-prog-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--emerald), var(--gold-light));
+    transition: width 0.2s ease;
+  }
+  .v26-ios-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    background: rgba(0, 0, 0, 0.78);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .v26-ios-backdrop.hidden { display: none !important; }
+  .v26-ios-card {
+    width: 100%;
+    max-width: 360px;
+    background: var(--bg-surface);
+    color: var(--text-main);
+    border: 1.5px solid var(--gold);
+    border-radius: 20px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  }
+  .v26-goal-card {
+    background: linear-gradient(145deg, rgba(16, 185, 129, 0.18), rgba(200, 164, 93, 0.16), rgba(8, 18, 22, 0.96));
+    border: 1.5px solid var(--gold);
+  }
+  html[data-theme="sepia"] .v26-select,
+  html[data-theme="day"] .v26-select {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  html[data-theme="sepia"] .v26-chip-btn.on,
+  html[data-theme="day"] .v26-chip-btn.on {
+    background: #d1fae5 !important;
+    color: #065f46 !important;
+    border-color: #059669 !important;
+  }
+  html[data-theme="sepia"] .v26-dl-bar,
+  html[data-theme="sepia"] .v26-goal-card {
+    background: #fbf6eb !important;
+    color: #1f160d !important;
+    border-color: rgba(138, 83, 0, 0.4) !important;
+  }
+  html[data-theme="day"] .v26-dl-bar,
+  html[data-theme="day"] .v26-goal-card {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: rgba(4, 120, 87, 0.35) !important;
+  }
+  @media (max-width: 430px) {
+    #headerSoundToggle {
+      padding: 5px 7px !important;
+      font-size: 11px !important;
+    }
+  }
+</style>
+<!-- SUITE_V26_CSS_END -->
 </head>
 <body>
   <div class="stage">
@@ -3894,6 +4033,1599 @@ if (!window.__readerSyncListenersAdded) {
 })();
 </script>
 <!-- GOLD_V24_APP2_JS_END -->
+<!-- KOKORO_V25_JS_START -->
+<script id="kokoroWebGpuBufferV25">
+(function() {
+  if (window.__kokoroV25Installed) return;
+  window.__kokoroV25Installed = true;
+
+  const KOKORO_V25_WORKER_SRC = `
+    let tts = null;
+    let activeDevice = 'wasm';
+
+    async function pickDevice() {
+      try {
+        if (typeof navigator !== 'undefined' && navigator.gpu) {
+          const adapter = await navigator.gpu.requestAdapter();
+          if (adapter) return 'webgpu';
+        }
+      } catch (_e) {}
+      return 'wasm';
+    }
+
+    self.onmessage = async (e) => {
+      const msg = e.data || {};
+      if (msg.type === 'init') {
+        try {
+          if (!tts) {
+            const dev = await pickDevice();
+            activeDevice = dev;
+            self.postMessage({ type: 'status', text: 'Loading Kokoro-82M (' + dev.toUpperCase() + ')...', pct: 4, device: dev });
+            const mod = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm');
+            const KokoroTTS = mod.KokoroTTS;
+            const loadOpts = {
+              dtype: 'q8',
+              device: dev,
+              progress_callback: (info) => {
+                if (info && typeof info.progress === 'number') {
+                  self.postMessage({
+                    type: 'progress',
+                    pct: Math.max(5, Math.min(99, Math.round(info.progress))),
+                    file: info.file || 'model',
+                    device: activeDevice
+                  });
+                }
+              }
+            };
+            try {
+              tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', loadOpts);
+            } catch (gpuErr) {
+              if (dev === 'webgpu') {
+                activeDevice = 'wasm';
+                loadOpts.device = 'wasm';
+                self.postMessage({ type: 'status', text: 'WebGPU fallback -> Kokoro-82M (WASM)...', pct: 8, device: 'wasm' });
+                tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', loadOpts);
+              } else {
+                throw gpuErr;
+              }
+            }
+          }
+          self.postMessage({ type: 'ready', device: activeDevice });
+        } catch (err) {
+          self.postMessage({ type: 'error', id: msg.id || 0, message: String((err && err.message) || err || 'Init failed') });
+        }
+        return;
+      }
+      if (msg.type === 'gen') {
+        try {
+          if (!tts) throw new Error('Kokoro-82M not initialized');
+          const out = await tts.generate(msg.text, { voice: msg.voice || 'af_heart' });
+          const raw = out.audio || out.data;
+          const sr = out.sampling_rate || out.sampleRate || 24000;
+          const f32 = raw instanceof Float32Array ? raw : new Float32Array(raw);
+          self.postMessage({ type: 'audio', id: msg.id, samples: f32, sampleRate: sr, device: activeDevice }, [f32.buffer]);
+        } catch (err) {
+          self.postMessage({ type: 'error', id: msg.id, message: String((err && err.message) || err || 'Synthesis failed') });
+        }
+      }
+    };
+  `;
+
+  let kw = null;
+  let kReady = false;
+  let kLoading = false;
+  let kDevice = 'wasm';
+  let kReqId = 0;
+  const kPending = new Map();
+  let kToken = 0;
+  let kAudioEl = null;
+  let kAudioUrl = null;
+  let kParaQueue = [];
+  let kParaIdx = 0;
+  let kSentList = [];
+  let kSentIdx = 0;
+  const kBufferMap = new Map(); // key -> Promise<audioMsg|null>
+
+  function getVoice25() {
+    return (typeof state !== 'undefined' && state.kokoroVoice) ? state.kokoroVoice : 'af_heart';
+  }
+
+  function cleanTxt25(txt) {
+    return String(txt || '')
+      .replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, '$1')
+      .replace(/^#+\s*/gm, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function splitSents25(paraText) {
+    const clean = cleanTxt25(paraText);
+    if (!clean) return [];
+    const parts = clean.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g) || [clean];
+    const out = [];
+    parts.forEach(seg => {
+      const s = seg.trim();
+      if (!s) return;
+      if (s.length <= 185) { out.push(s); return; }
+      const words = s.split(' ');
+      let cur = '';
+      words.forEach(w => {
+        if ((cur + ' ' + w).length > 165 && cur) { out.push(cur.trim()); cur = w; }
+        else cur += (cur ? ' ' : '') + w;
+      });
+      if (cur.trim()) out.push(cur.trim());
+    });
+    return out;
+  }
+
+  function wavUrl25(samples, sr) {
+    const n = samples.length;
+    const buf = new ArrayBuffer(44 + n * 2);
+    const view = new DataView(buf);
+    const wStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+    wStr(0, 'RIFF'); view.setUint32(4, 36 + n * 2, true); wStr(8, 'WAVE');
+    wStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true); view.setUint32(24, sr, true); view.setUint32(28, sr * 2, true);
+    view.setUint16(32, 2, true); view.setUint16(34, 16, true); wStr(36, 'data');
+    view.setUint32(40, n * 2, true);
+    let off = 44;
+    for (let i = 0; i < n; i++) {
+      const v = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(off, v < 0 ? v * 0x8000 : v * 0x7FFF, true);
+      off += 2;
+    }
+    return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  }
+
+  function setProg25(pct, label) {
+    const wrap = document.getElementById('kokoroProgBox');
+    const fill = document.getElementById('kokoroProgFill');
+    const lbl = document.getElementById('ttsStatusLabel');
+    if (wrap) wrap.classList.toggle('hidden', pct <= 0 || pct >= 100);
+    if (fill) fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    if (lbl && label) lbl.textContent = label;
+  }
+
+  function initWorker25() {
+    if (kReady && kw) return Promise.resolve();
+    if (kLoading) {
+      return new Promise((res, rej) => {
+        const iv = setInterval(() => {
+          if (kReady) { clearInterval(iv); res(); }
+          else if (!kLoading) { clearInterval(iv); rej(new Error('Kokoro init cancelled')); }
+        }, 100);
+      });
+    }
+    kLoading = true;
+    return new Promise((resolve, reject) => {
+      try {
+        const blob = new Blob([KOKORO_V25_WORKER_SRC], { type: 'application/javascript' });
+        kw = new Worker(URL.createObjectURL(blob), { type: 'module' });
+        kw.onmessage = (e) => {
+          const msg = e.data || {};
+          if (msg.device) kDevice = msg.device;
+          if (msg.type === 'status') {
+            setProg25(msg.pct || 5, msg.text);
+          } else if (msg.type === 'progress') {
+            setProg25(msg.pct, `Downloading Kokoro-82M (${msg.pct}% \u00B7 ${kDevice.toUpperCase()})...`);
+          } else if (msg.type === 'ready') {
+            kReady = true; kLoading = false;
+            setProg25(100, `Kokoro-82M Ready (${kDevice.toUpperCase()})`);
+            resolve();
+          } else if (msg.type === 'audio') {
+            const p = kPending.get(msg.id);
+            if (p) { kPending.delete(msg.id); p.resolve(msg); }
+          } else if (msg.type === 'error') {
+            if (msg.id && kPending.has(msg.id)) {
+              const p = kPending.get(msg.id);
+              kPending.delete(msg.id);
+              p.reject(new Error(msg.message));
+            } else {
+              kLoading = false; kReady = false;
+              setProg25(0, 'Kokoro fallback -> System Voice');
+              reject(new Error(msg.message));
+            }
+          }
+        };
+        kw.onerror = (err) => {
+          kLoading = false; kReady = false;
+          setProg25(0, 'Kokoro fallback -> System Voice');
+          reject(new Error((err && err.message) || 'Worker failed'));
+        };
+        kw.postMessage({ type: 'init' });
+      } catch (err) {
+        kLoading = false; reject(err);
+      }
+    });
+  }
+
+  function genSentence25(text, voice) {
+    return new Promise((resolve, reject) => {
+      if (!kw || !kReady) { reject(new Error('Not ready')); return; }
+      const id = ++kReqId;
+      kPending.set(id, { resolve, reject });
+      kw.postMessage({ type: 'gen', id, text, voice });
+    });
+  }
+
+  function getUpcomingSentences25(pIdx, sIdx, count) {
+    const out = [];
+    let cp = pIdx, cs = sIdx + 1;
+    while (out.length < count && cp < kParaQueue.length) {
+      const sents = splitSents25(kParaQueue[cp]);
+      while (cs < sents.length && out.length < count) {
+        out.push(sents[cs]);
+        cs++;
+      }
+      cp++;
+      cs = 0;
+    }
+    return out;
+  }
+
+  function warmBuffer25(voice) {
+    if (!kReady || !kw) return;
+    const ahead = getUpcomingSentences25(kParaIdx, kSentIdx, 2);
+    // Keep only upcoming keys in cache map
+    const keep = new Set(ahead.map(t => `${voice}::${t}`));
+    for (const k of Array.from(kBufferMap.keys())) {
+      if (!keep.has(k)) kBufferMap.delete(k);
+    }
+    ahead.forEach(txt => {
+      const key = `${voice}::${txt}`;
+      if (!kBufferMap.has(key)) {
+        kBufferMap.set(key, genSentence25(txt, voice).catch(() => null));
+      }
+    });
+  }
+
+  function stopAudio25() {
+    if (kAudioEl) {
+      try { kAudioEl.pause(); kAudioEl.onended = null; kAudioEl.onerror = null; } catch (_e) {}
+      kAudioEl = null;
+    }
+    if (kAudioUrl) {
+      try { URL.revokeObjectURL(kAudioUrl); } catch (_e) {}
+      kAudioUrl = null;
+    }
+  }
+
+  async function playSent25(tok) {
+    if (tok !== kToken || typeof ttsState === 'undefined' || !ttsState.active) return;
+    if (kSentIdx >= kSentList.length) {
+      kParaIdx++;
+      ttsState.pIdx = kParaIdx;
+      if (kParaIdx >= kParaQueue.length) {
+        const shouldAdv = ttsState.active && state.ttsAutoAdvance;
+        if (typeof clearSpeakingHighlights === 'function') clearSpeakingHighlights();
+        if (shouldAdv && typeof nextChunk === 'function') nextChunk(true);
+        else if (typeof stopTts === 'function') stopTts();
+        return;
+      }
+      startPara25(kParaIdx, tok);
+      return;
+    }
+
+    const voice = getVoice25();
+    const txt = kSentList[kSentIdx];
+    const key = `${voice}::${txt}`;
+    const lbl = document.getElementById('ttsStatusLabel');
+    try {
+      await initWorker25();
+      if (tok !== kToken || !ttsState.active) return;
+      if (lbl) lbl.textContent = `Kokoro (${kDevice.toUpperCase()}) \u00B7 \u00B6 ${kParaIdx + 1}/${kParaQueue.length}`;
+
+      warmBuffer25(voice);
+      let msg = null;
+      if (kBufferMap.has(key)) {
+        msg = await kBufferMap.get(key);
+        kBufferMap.delete(key);
+      }
+      if (!msg) {
+        msg = await genSentence25(txt, voice);
+      }
+      if (tok !== kToken || !ttsState.active) return;
+      warmBuffer25(voice);
+
+      stopAudio25();
+      kAudioUrl = wavUrl25(msg.samples, msg.sampleRate);
+      kAudioEl = new Audio(kAudioUrl);
+      kAudioEl.playbackRate = (typeof state !== 'undefined' && state.ttsRate) || 1.0;
+      try { kAudioEl.preservesPitch = true; } catch (_e) {}
+      kAudioEl.onended = () => {
+        if (tok !== kToken || !ttsState.active) return;
+        kSentIdx++;
+        playSent25(tok);
+      };
+      kAudioEl.onerror = () => {
+        if (tok !== kToken) return;
+        if (typeof stopTts === 'function') stopTts();
+      };
+      if (!ttsState.paused) {
+        await kAudioEl.play();
+      }
+    } catch (_err) {
+      if (tok !== kToken || !ttsState.active) return;
+      state.ttsEngine = 'system';
+      if (typeof saveState === 'function') saveState();
+      if (typeof S23_setTtsEngine === 'function') S23_setTtsEngine('system');
+      if (typeof startTtsFromParagraph === 'function') startTtsFromParagraph(kParaIdx);
+    }
+  }
+
+  function startPara25(pIdx, tok) {
+    kParaIdx = Math.max(0, Math.min(kParaQueue.length - 1, pIdx || 0));
+    ttsState.pIdx = kParaIdx;
+    kSentList = splitSents25(kParaQueue[kParaIdx]);
+    kSentIdx = 0;
+    if (!kSentList.length) {
+      kParaIdx++;
+      ttsState.pIdx = kParaIdx;
+      if (kParaIdx < kParaQueue.length) startPara25(kParaIdx, tok);
+      else if (typeof stopTts === 'function') stopTts();
+      return;
+    }
+    if (typeof highlightSpeakingParagraph === 'function') highlightSpeakingParagraph(kParaIdx);
+    if (typeof updateTtsUI === 'function') updateTtsUI();
+    playSent25(tok);
+  }
+
+  // Wrap stopTts, toggleTtsPlay, setTtsRate & speakCurrentParagraph for Kokoro v25
+  const prevStop25 = window.stopTts;
+  window.stopTts = function() {
+    kToken++;
+    kBufferMap.clear();
+    kParaQueue = [];
+    kSentList = [];
+    kSentIdx = 0;
+    stopAudio25();
+    if (typeof prevStop25 === 'function') return prevStop25.apply(this, arguments);
+  };
+
+  const prevToggle25 = window.toggleTtsPlay;
+  window.toggleTtsPlay = function() {
+    if (typeof state !== 'undefined' && state.ttsEngine === 'kokoro') {
+      if (!ttsState.active) {
+        const sec = CORPUS.sections[rSecIdx];
+        const chk = sec && sec.chunks && sec.chunks[rChunkIdx];
+        if (!chk) return;
+        const tok = ++kToken;
+        kBufferMap.clear();
+        kParaQueue = String(chk.text || '').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+        ttsState.paras = kParaQueue;
+        ttsState.active = true;
+        ttsState.paused = false;
+        startPara25(0, tok);
+        return;
+      }
+      if (ttsState.paused) {
+        ttsState.paused = false;
+        if (kAudioEl) kAudioEl.play().catch(() => {});
+      } else {
+        ttsState.paused = true;
+        if (kAudioEl) kAudioEl.pause();
+      }
+      if (typeof updateTtsUI === 'function') updateTtsUI();
+      return;
+    }
+    if (typeof prevToggle25 === 'function') return prevToggle25.apply(this, arguments);
+  };
+
+  const prevSpeak25 = window.speakCurrentParagraph;
+  window.speakCurrentParagraph = function() {
+    if (typeof state !== 'undefined' && state.ttsEngine === 'kokoro') {
+      const tok = ++kToken;
+      if (!kParaQueue.length && typeof ttsState !== 'undefined' && Array.isArray(ttsState.paras)) {
+        kParaQueue = ttsState.paras.slice();
+      }
+      const startP = (typeof ttsState !== 'undefined' && typeof ttsState.pIdx === 'number') ? ttsState.pIdx : 0;
+      startPara25(startP, tok);
+      return;
+    }
+    return prevSpeak25.apply(this, arguments);
+  };
+
+  const prevRate25 = window.setTtsRate;
+  window.setTtsRate = function(r) {
+    if (kAudioEl) {
+      kAudioEl.playbackRate = r;
+      try { kAudioEl.preservesPitch = true; } catch (_e) {}
+    }
+    if (typeof prevRate25 === 'function') return prevRate25.apply(this, arguments);
+  };
+})();
+</script>
+<!-- KOKORO_V25_JS_END -->
+<!-- SUITE_V26_SHARED_JS_START -->
+<script id="suiteAudioAndQolV26">
+(function() {
+  if (window.__suiteAudioV26Installed) return;
+  window.__suiteAudioV26Installed = true;
+
+  const AUDIO_PREF_KEY = 'revelatorium_suite_audio_v26';
+  const IS_READER = !!document.getElementById('readerOverlay');
+  const IS_THEORY = !!document.getElementById('playerOverlay');
+  const APP_MODE = IS_READER ? 'reader' : (IS_THEORY ? 'theory' : 'root');
+
+  const READER_TRACKS = [
+    { id: 'none',           label: 'Off (Silence)' },
+    { id: 'heavenly_pad',   label: '\u2726 Heavenly Pad (Vocal-Carved)' },
+    { id: 'celestial_harp', label: '\u2728 Celestial Harp & Shimmer' },
+    { id: 'harmonic_drone', label: '\u25CE Harmonic Grounding Drone' },
+    { id: 'fireplace',      label: '\uD83D\uDD25 Crackling Fireplace' },
+    { id: 'gentle_rain',    label: '\uD83C\uDF27 Gentle Rain' },
+    { id: 'night_wind',     label: '\uD83C\uDF19 Night Wind & Soft Chimes' }
+  ];
+
+  const THEORY_TRACKS = [
+    { id: 'none',               label: 'Off (Silence)' },
+    { id: 'cosmic_pulse',       label: '\u25C8 Cosmic Pulse (Interactive)' },
+    { id: 'crystalline_matrix', label: '\u2B21 Crystalline Matrix' },
+    { id: 'deep_space',         label: '\u2726 Deep Space Observatory' },
+    { id: 'heavenly_pad',       label: '\u2728 Heavenly Pad' },
+    { id: 'gentle_rain',        label: '\uD83C\uDF27 Gentle Rain' }
+  ];
+
+  // Everything strictly OFF by default
+  let prefs = {
+    sfxEnabled: false,
+    readerTrack: 'none',
+    theoryTrack: 'none',
+    ambientVol: 0.34,
+    droneHz: 432,
+    wakeLockEnabled: false
+  };
+
+  function loadPrefs() {
+    try {
+      const raw = localStorage.getItem(AUDIO_PREF_KEY);
+      if (raw) prefs = { ...prefs, ...JSON.parse(raw) };
+    } catch (_e) {}
+  }
+  function savePrefs() {
+    try { localStorage.setItem(AUDIO_PREF_KEY, JSON.stringify(prefs)); } catch (_e) {}
+  }
+  loadPrefs();
+
+  function getActiveTrackId() {
+    return APP_MODE === 'reader' ? (prefs.readerTrack || 'none') : (prefs.theoryTrack || 'none');
+  }
+  function setActiveTrackId(id) {
+    if (APP_MODE === 'reader') prefs.readerTrack = id;
+    else prefs.theoryTrack = id;
+    savePrefs();
+  }
+
+  // -------------------------------------------------------------------------
+  // A. PROCEDURAL WEB AUDIO ENGINE (SFX + SOUNDSCAPES + SMOOTH FADES + DUCKING)
+  // -------------------------------------------------------------------------
+  let actx = null;
+  let ambMaster = null;
+  let ambDuck = null;
+  let activeNodes = null; // { stop: fn, id: string }
+  let isDucked = false;
+  let duckInterval = null;
+  let lastSliderTick = 0;
+
+  function ensureAudioCtx() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!actx) {
+      actx = new AC();
+      ambMaster = actx.createGain();
+      ambDuck = actx.createGain();
+      ambMaster.gain.value = 0.0001;
+      ambDuck.gain.value = 1.0;
+      ambMaster.connect(ambDuck);
+      ambDuck.connect(actx.destination);
+    }
+    if (actx.state === 'suspended') {
+      actx.resume().catch(() => {});
+    }
+    return actx;
+  }
+
+  function createNoiseBuffer(ctx, kind) {
+    const sr = ctx.sampleRate;
+    const len = sr * 4;
+    const buf = ctx.createBuffer(1, len, sr);
+    const out = buf.getChannelData(0);
+    if (kind === 'brown') {
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        last = (last + 0.02 * w) / 1.02;
+        out[i] = last * 3.2;
+      }
+    } else {
+      // Pink noise (Paul Kellet filter)
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + w * 0.0555179;
+        b1 = 0.99332 * b1 + w * 0.0750759;
+        b2 = 0.96900 * b2 + w * 0.1538520;
+        b3 = 0.86650 * b3 + w * 0.3104856;
+        b4 = 0.55000 * b4 + w * 0.5329522;
+        b5 = -0.7616 * b5 - w * 0.0168980;
+        out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.045;
+        b6 = w * 0.115926;
+      }
+    }
+    return buf;
+  }
+
+  // --- UI Sound Effects ---
+  function playTone(freq, dur, vol, type, endFreq) {
+    if (!prefs.sfxEnabled) return;
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(vol, now + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  }
+
+  const SFX = {
+    click: () => playTone(520, 0.045, 0.055, 'sine', 340),
+    tick:  () => {
+      const now = Date.now();
+      if (now - lastSliderTick < 65) return;
+      lastSliderTick = now;
+      playTone(680, 0.024, 0.032, 'triangle', 540);
+    },
+    ok:    () => {
+      playTone(523.25, 0.18, 0.06, 'sine');
+      setTimeout(() => playTone(783.99, 0.28, 0.065, 'sine'), 85);
+    },
+    bad:   () => playTone(210, 0.14, 0.055, 'triangle', 155),
+    badge: () => {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        setTimeout(() => playTone(f, 0.55, 0.055, 'sine'), idx * 95);
+      });
+    }
+  };
+  window.V26_SFX = SFX;
+
+  // --- Ambient Soundscape Synthesizers ---
+  function buildTrackGraph(ctx, trackId, dest) {
+    const nodes = [];
+    const timers = [];
+    const trackGain = ctx.createGain();
+    trackGain.gain.value = 1.0;
+    trackGain.connect(dest);
+    nodes.push(trackGain);
+
+    function regOsc(freq, type, gainVal, target) {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.value = gainVal;
+      o.connect(g);
+      g.connect(target || trackGain);
+      o.start();
+      nodes.push(o, g);
+      return { o, g };
+    }
+
+    function regChime(freq, dur, peak, target) {
+      const now = ctx.currentTime;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(peak, now + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      o.connect(g);
+      g.connect(target || trackGain);
+      o.start(now);
+      o.stop(now + dur + 0.05);
+    }
+
+    if (trackId === 'heavenly_pad') {
+      // Vocal-carved warm C-major/fifth ethereal pad (low-pass + gentle LFO)
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 520;
+      lp.connect(trackGain);
+      nodes.push(lp);
+
+      const lfo = ctx.createOscillator();
+      const lfoG = ctx.createGain();
+      lfo.frequency.value = 0.07;
+      lfoG.gain.value = 180;
+      lfo.connect(lfoG);
+      lfoG.connect(lp.frequency);
+      lfo.start();
+      nodes.push(lfo, lfoG);
+
+      [130.81, 196.0, 261.63, 392.0, 523.25].forEach((f, idx) => {
+        regOsc(f, idx < 2 ? 'sine' : 'triangle', idx < 2 ? 0.11 : 0.045, lp);
+        regOsc(f * 1.003, 'sine', 0.035, lp);
+      });
+    } else if (trackId === 'celestial_harp') {
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 1800;
+      lp.connect(trackGain);
+      nodes.push(lp);
+      // Soft underlying halo bed
+      regOsc(130.81, 'sine', 0.06, lp);
+      regOsc(196.0, 'sine', 0.04, lp);
+      const scale = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99];
+      const iv = setInterval(() => {
+        if (!actx || actx.state !== 'running') return;
+        const f = scale[Math.floor(Math.random() * scale.length)];
+        regChime(f, 2.8, 0.075, lp);
+        if (Math.random() < 0.35) {
+          setTimeout(() => regChime(f * 1.5, 2.2, 0.035, lp), 240);
+        }
+      }, 1900);
+      timers.push(iv);
+      regChime(392.0, 2.6, 0.065, lp);
+    } else if (trackId === 'harmonic_drone') {
+      const baseHz = Number(prefs.droneHz) || 432;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 900;
+      lp.connect(trackGain);
+      nodes.push(lp);
+      regOsc(baseHz / 2, 'sine', 0.14, lp);
+      regOsc(baseHz, 'sine', 0.075, lp);
+      regOsc(baseHz * 1.002, 'sine', 0.045, lp);
+      regOsc((baseHz / 2) * 1.5, 'sine', 0.04, lp);
+    } else if (trackId === 'fireplace') {
+      const src = ctx.createBufferSource();
+      src.buffer = createNoiseBuffer(ctx, 'brown');
+      src.loop = true;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 190;
+      const rg = ctx.createGain();
+      rg.gain.value = 0.55;
+      src.connect(lp); lp.connect(rg); rg.connect(trackGain);
+      src.start();
+      nodes.push(src, lp, rg);
+
+      // Gentle hearth flicker & occasional soft ember crackle
+      const popBuf = createNoiseBuffer(ctx, 'pink');
+      const iv = setInterval(() => {
+        if (!actx || actx.state !== 'running') return;
+        if (Math.random() > 0.55) return;
+        const now = ctx.currentTime;
+        const ps = ctx.createBufferSource();
+        ps.buffer = popBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1400 + Math.random() * 2400;
+        bp.Q.value = 3.2;
+        const pg = ctx.createGain();
+        pg.gain.setValueAtTime(0.0001, now);
+        pg.gain.linearRampToValueAtTime(0.18 + Math.random() * 0.22, now + 0.003);
+        pg.gain.exponentialRampToValueAtTime(0.0001, now + 0.025 + Math.random() * 0.03);
+        ps.connect(bp); bp.connect(pg); pg.connect(trackGain);
+        ps.start(now, Math.random() * 2.5, 0.07);
+      }, 260);
+      timers.push(iv);
+    } else if (trackId === 'gentle_rain') {
+      const src = ctx.createBufferSource();
+      src.buffer = createNoiseBuffer(ctx, 'pink');
+      src.loop = true;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 1250;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 140;
+      const g = ctx.createGain();
+      g.gain.value = 0.52;
+      src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(trackGain);
+      src.start();
+      nodes.push(src, hp, lp, g);
+    } else if (trackId === 'night_wind') {
+      const src = ctx.createBufferSource();
+      src.buffer = createNoiseBuffer(ctx, 'pink');
+      src.loop = true;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 380;
+      bp.Q.value = 2.4;
+      const lfo = ctx.createOscillator();
+      const lfoG = ctx.createGain();
+      lfo.frequency.value = 0.09;
+      lfoG.gain.value = 170;
+      lfo.connect(lfoG); lfoG.connect(bp.frequency);
+      const wg = ctx.createGain();
+      wg.gain.value = 0.55;
+      src.connect(bp); bp.connect(wg); wg.connect(trackGain);
+      src.start(); lfo.start();
+      nodes.push(src, bp, lfo, lfoG, wg);
+      const chimeNotes = [523.25, 659.25, 783.99, 987.77];
+      const iv = setInterval(() => {
+        if (!actx || actx.state !== 'running' || Math.random() > 0.45) return;
+        regChime(chimeNotes[Math.floor(Math.random() * chimeNotes.length)], 3.4, 0.032, trackGain);
+      }, 3400);
+      timers.push(iv);
+    } else if (trackId === 'cosmic_pulse') {
+      // Engaging soft rhythmic arpeggio & warm bass for interactive labs
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 920;
+      lp.connect(trackGain);
+      nodes.push(lp);
+      regOsc(110.0, 'sine', 0.12, lp);
+      regOsc(164.81, 'triangle', 0.04, lp);
+      const arp = [220.0, 261.63, 329.63, 392.0, 329.63, 261.63];
+      let step = 0;
+      const iv = setInterval(() => {
+        if (!actx || actx.state !== 'running') return;
+        regChime(arp[step % arp.length], 0.95, 0.055, lp);
+        step++;
+      }, 620);
+      timers.push(iv);
+    } else if (trackId === 'crystalline_matrix') {
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 2100;
+      lp.connect(trackGain);
+      nodes.push(lp);
+      regOsc(146.83, 'sine', 0.08, lp);
+      const notes = [293.66, 369.99, 440.0, 587.33, 659.25, 880.0];
+      let step = 0;
+      const iv = setInterval(() => {
+        if (!actx || actx.state !== 'running') return;
+        regChime(notes[step % notes.length], 1.6, 0.05, lp);
+        if (step % 3 === 0) regChime(notes[(step + 2) % notes.length] * 0.5, 2.0, 0.04, lp);
+        step++;
+      }, 880);
+      timers.push(iv);
+    } else if (trackId === 'deep_space') {
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 680;
+      lp.connect(trackGain);
+      nodes.push(lp);
+      [82.41, 123.47, 164.81, 246.94, 329.63].forEach((f, i) => {
+        regOsc(f, i < 2 ? 'sine' : 'triangle', i < 2 ? 0.11 : 0.032, lp);
+        regOsc(f * 1.004, 'sine', 0.028, lp);
+      });
+    }
+
+    return {
+      id: trackId,
+      stop: () => {
+        timers.forEach(t => clearInterval(t));
+        nodes.forEach(n => {
+          try { if (typeof n.stop === 'function') n.stop(); } catch (_e) {}
+          try { if (typeof n.disconnect === 'function') n.disconnect(); } catch (_e) {}
+        });
+      }
+    };
+  }
+
+  function isSpeechOrAudiobookPlaying() {
+    try {
+      if (typeof window.speechSynthesis !== 'undefined' && window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+        return true;
+      }
+    } catch (_e) {}
+    if (typeof ttsState !== 'undefined' && ttsState && ttsState.active && !ttsState.paused) return true;
+    const abBtn = document.getElementById('abPlayBtn');
+    if (abBtn && String(abBtn.textContent || '').includes('Pause')) return true;
+    return false;
+  }
+
+  function applyDuckState() {
+    if (!actx || !ambDuck) return;
+    const shouldDuck = isSpeechOrAudiobookPlaying();
+    if (shouldDuck === isDucked) return;
+    isDucked = shouldDuck;
+    const now = actx.currentTime;
+    const target = shouldDuck ? 0.28 : 1.0;
+    try {
+      ambDuck.gain.cancelScheduledValues(now);
+      ambDuck.gain.setValueAtTime(Math.max(0.01, ambDuck.gain.value), now);
+      ambDuck.gain.linearRampToValueAtTime(target, now + (shouldDuck ? 0.45 : 0.85));
+    } catch (_e) {}
+  }
+
+  function startAmbient(trackId) {
+    setActiveTrackId(trackId);
+    if (duckInterval) { clearInterval(duckInterval); duckInterval = null; }
+
+    if (!trackId || trackId === 'none') {
+      if (actx && ambMaster && activeNodes) {
+        const old = activeNodes;
+        activeNodes = null;
+        const now = actx.currentTime;
+        try {
+          ambMaster.gain.cancelScheduledValues(now);
+          ambMaster.gain.setValueAtTime(Math.max(0.0001, ambMaster.gain.value), now);
+          ambMaster.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+        } catch (_e) {}
+        setTimeout(() => { try { old.stop(); } catch (_e) {} }, 1020);
+      }
+      syncSoundDrawerUI();
+      return;
+    }
+
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+
+    const launchNew = () => {
+      if (getActiveTrackId() !== trackId) return;
+      activeNodes = buildTrackGraph(ctx, trackId, ambMaster);
+      const now = ctx.currentTime;
+      const vol = Math.max(0.02, Math.min(0.95, Number(prefs.ambientVol) || 0.34));
+      try {
+        ambMaster.gain.cancelScheduledValues(now);
+        ambMaster.gain.setValueAtTime(0.0001, now);
+        ambMaster.gain.linearRampToValueAtTime(vol, now + 1.2);
+      } catch (_e) {}
+      applyDuckState();
+      duckInterval = setInterval(applyDuckState, 350);
+      syncSoundDrawerUI();
+    };
+
+    if (activeNodes) {
+      const old = activeNodes;
+      activeNodes = null;
+      const now = ctx.currentTime;
+      try {
+        ambMaster.gain.cancelScheduledValues(now);
+        ambMaster.gain.setValueAtTime(Math.max(0.0001, ambMaster.gain.value), now);
+        ambMaster.gain.linearRampToValueAtTime(0.0001, now + 0.35);
+      } catch (_e) {}
+      setTimeout(() => {
+        try { old.stop(); } catch (_e) {}
+        launchNew();
+      }, 380);
+    } else {
+      launchNew();
+    }
+  }
+  window.V26_setAmbientTrack = startAmbient;
+
+  window.V26_setAmbientVol = function(val) {
+    prefs.ambientVol = Math.max(0.02, Math.min(0.95, Number(val) / 100));
+    savePrefs();
+    if (actx && ambMaster && activeNodes) {
+      const now = actx.currentTime;
+      try {
+        ambMaster.gain.cancelScheduledValues(now);
+        ambMaster.gain.setTargetAtTime(prefs.ambientVol, now, 0.08);
+      } catch (_e) {}
+    }
+  };
+
+  window.V26_toggleSfx = function() {
+    prefs.sfxEnabled = !prefs.sfxEnabled;
+    savePrefs();
+    if (prefs.sfxEnabled) SFX.ok();
+    syncSoundDrawerUI();
+  };
+
+  window.V26_setDroneHz = function(hz) {
+    prefs.droneHz = hz;
+    savePrefs();
+    if (getActiveTrackId() === 'harmonic_drone') startAmbient('harmonic_drone');
+    else syncSoundDrawerUI();
+  };
+
+  // --- Screen Wake Lock ---
+  let wakeLockSentinel = null;
+  async function syncWakeLock() {
+    if (!('wakeLock' in navigator)) return;
+    try {
+      if (prefs.wakeLockEnabled && !document.hidden) {
+        if (!wakeLockSentinel) wakeLockSentinel = await navigator.wakeLock.request('screen');
+      } else if (wakeLockSentinel) {
+        await wakeLockSentinel.release();
+        wakeLockSentinel = null;
+      }
+    } catch (_e) { wakeLockSentinel = null; }
+  }
+  window.V26_toggleWakeLock = function() {
+    prefs.wakeLockEnabled = !prefs.wakeLockEnabled;
+    savePrefs();
+    syncWakeLock();
+    syncSoundDrawerUI();
+  };
+  document.addEventListener('visibilitychange', syncWakeLock);
+
+  // Global delegated UI click & slider audio cues (no-op when sfxEnabled is false)
+  document.addEventListener('click', (e) => {
+    if (!prefs.sfxEnabled) return;
+    const btn = e.target && e.target.closest('button, .queue-item, .b11-card');
+    if (!btn) return;
+    if (btn.classList.contains('quiz-opt')) {
+      setTimeout(() => {
+        if (btn.classList.contains('ok')) SFX.ok();
+        else if (btn.classList.contains('bad')) SFX.bad();
+        else SFX.click();
+      }, 30);
+      return;
+    }
+    SFX.click();
+  }, true);
+
+  document.addEventListener('input', (e) => {
+    if (!prefs.sfxEnabled) return;
+    if (e.target && e.target.type === 'range') SFX.tick();
+  }, true);
+
+  // Hook Badge / Lesson Mastery toast for shimmer chord
+  const prevToast26 = window.showMilestoneToast;
+  if (typeof prevToast26 === 'function') {
+    window.showMilestoneToast = function() {
+      if (prefs.sfxEnabled) SFX.badge();
+      return prevToast26.apply(this, arguments);
+    };
+  }
+
+  // Mount compact Soundscape Drawer in Theory App & Reader App headers
+  function syncSoundDrawerUI() {
+    const tId = getActiveTrackId();
+    const isPlaying = !!(activeNodes && tId !== 'none');
+    const hdrBtn = document.getElementById('headerSoundToggle');
+    if (hdrBtn) {
+      hdrBtn.classList.toggle('sound-active', isPlaying || prefs.sfxEnabled);
+      hdrBtn.textContent = isPlaying ? '\uD83C\uDFB5 On' : '\uD83C\uDFB5';
+    }
+    const sel = document.getElementById('v26TrackSelect');
+    if (sel) sel.value = tId;
+    const sfxBtn = document.getElementById('v26SfxBtn');
+    if (sfxBtn) {
+      sfxBtn.classList.toggle('on', !!prefs.sfxEnabled);
+      sfxBtn.textContent = prefs.sfxEnabled ? '\u2713 Clicks: On' : 'Clicks: Off';
+    }
+    const wlBtn = document.getElementById('v26WakeBtn');
+    if (wlBtn) {
+      wlBtn.classList.toggle('on', !!prefs.wakeLockEnabled);
+      wlBtn.textContent = prefs.wakeLockEnabled ? '\u2713 Keep Awake' : 'Wake Lock: Off';
+    }
+    const hzRow = document.getElementById('v26DroneHzRow');
+    if (hzRow) {
+      hzRow.classList.toggle('hidden', tId !== 'harmonic_drone');
+      hzRow.querySelectorAll('[data-hz]').forEach(b => {
+        b.classList.toggle('on', Number(b.dataset.hz) === Number(prefs.droneHz));
+      });
+    }
+  }
+
+  function mountSoundDrawer() {
+    if (APP_MODE === 'root') return;
+    const appHeader = document.querySelector('#phoneFrame > header.app-header');
+    if (!appHeader || document.getElementById('headerSoundToggle')) return;
+    const rightRow = appHeader.querySelector('.row');
+    const btn = document.createElement('button');
+    btn.id = 'headerSoundToggle';
+    btn.type = 'button';
+    btn.className = 'progress-pill';
+    btn.style.cursor = 'pointer';
+    btn.title = 'Ambient Soundscapes, UI Clicks & Wake Lock (Off by default)';
+    btn.textContent = '\uD83C\uDFB5';
+    if (rightRow) rightRow.insertBefore(btn, rightRow.firstChild);
+    else appHeader.appendChild(btn);
+
+    const tracks = APP_MODE === 'reader' ? READER_TRACKS : THEORY_TRACKS;
+    const drawer = document.createElement('div');
+    drawer.id = 'v26SoundDrawer';
+    drawer.className = 'v26-sound-drawer hidden';
+    drawer.innerHTML = `
+      <div class="v26-sound-row">
+        <span style="font-size:10px; font-weight:700; text-transform:uppercase; color:var(--gold-light);">Soundscape</span>
+        <select id="v26TrackSelect" class="v26-select" onchange="V26_setAmbientTrack(this.value)">
+          ${tracks.map(t => `<option value="${t.id}">${t.label}</option>`).join('')}
+        </select>
+        <input type="range" class="v26-vol" min="5" max="90" value="${Math.round((prefs.ambientVol || 0.34) * 100)}" oninput="V26_setAmbientVol(this.value)" title="Ambient Volume" />
+      </div>
+      <div id="v26DroneHzRow" class="v26-sound-row hidden">
+        <span style="font-size:10px; color:var(--text-muted); font-weight:700;">Grounding Frequency:</span>
+        <div class="row" style="gap:4px;">
+          <button type="button" data-hz="396" onclick="V26_setDroneHz(396)" class="v26-chip-btn">396 Hz</button>
+          <button type="button" data-hz="432" onclick="V26_setDroneHz(432)" class="v26-chip-btn">432 Hz</button>
+          <button type="button" data-hz="528" onclick="V26_setDroneHz(528)" class="v26-chip-btn">528 Hz</button>
+        </div>
+      </div>
+      <div class="v26-sound-row">
+        <button type="button" id="v26SfxBtn" onclick="V26_toggleSfx()" class="v26-chip-btn">Clicks: Off</button>
+        <button type="button" id="v26WakeBtn" onclick="V26_toggleWakeLock()" class="v26-chip-btn">Wake Lock: Off</button>
+        <span style="font-size:9.5px; color:var(--text-muted);">Auto-ducks with TTS</span>
+      </div>`;
+
+    const themeDrawer = document.getElementById('suiteThemeDrawer');
+    (themeDrawer || appHeader).insertAdjacentElement('afterend', drawer);
+    btn.onclick = () => {
+      drawer.classList.toggle('hidden');
+      syncSoundDrawerUI();
+    };
+    syncSoundDrawerUI();
+  }
+
+  // -------------------------------------------------------------------------
+  // B. ONE-CLICK PWA INSTALL (NATIVE beforeinstallprompt + iOS SAFARI GUIDE)
+  // -------------------------------------------------------------------------
+  let deferredInstallPrompt = null;
+  const isStandalone = () =>
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+    window.navigator.standalone === true;
+  const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    syncInstallButtons();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    syncInstallButtons();
+  });
+
+  function showIosInstallModal() {
+    let modal = document.getElementById('v26IosModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'v26IosModal';
+      modal.className = 'v26-ios-backdrop';
+      modal.onclick = (e) => { if (e.target === modal) modal.classList.add('hidden'); };
+      modal.innerHTML = `
+        <div class="v26-ios-card">
+          <div class="row-between">
+            <strong style="font-family:var(--font-display); font-size:15px; color:var(--gold-light);">Install on iPhone / iPad</strong>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('v26IosModal').classList.add('hidden')">\u2715</button>
+          </div>
+          <div style="font-size:12px; color:var(--text-sub); line-height:1.55;">
+            1. Tap the Safari <strong>Share</strong> icon (square with upward arrow) at the bottom of your screen.<br/>
+            2. Scroll down and tap <strong>Add to Home Screen</strong>.<br/>
+            3. Tap <strong>Add</strong> \u2014 the app will launch full-screen offline!
+          </div>
+        </div>`;
+      document.body.appendChild(modal);
+    }
+    modal.classList.remove('hidden');
+  }
+
+  window.V26_triggerInstall = async function() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch (_e) {}
+      deferredInstallPrompt = null;
+      syncInstallButtons();
+      return;
+    }
+    if (isIOS()) {
+      showIosInstallModal();
+      return;
+    }
+    alert('To install: open your browser menu (three dots) and click "Install App" or "Add to Home Screen".');
+  };
+
+  function syncInstallButtons() {
+    const installed = isStandalone();
+    document.querySelectorAll('.v26-install-btn').forEach(btn => {
+      btn.classList.toggle('hidden', installed);
+      if (deferredInstallPrompt) btn.textContent = '\u2B07 Install App Now (One-Click)';
+      else if (isIOS()) btn.textContent = '\u2B07 Install on iPhone / iPad';
+      else btn.textContent = '\u2B07 Install Offline App (PWA)';
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // C. UNIFIED SUITE PROGRESS BACKUP & RESTORE (.json)
+  // -------------------------------------------------------------------------
+  const BACKUP_KEYS = [
+    'the_cubit_v5_state',
+    'revelatorium_reader_v1_state',
+    'revelatorium_shared_bookmarks_v1',
+    'revelatorium_shared_theme_v1',
+    AUDIO_PREF_KEY
+  ];
+
+  window.V26_exportSuiteBackup = function() {
+    const dump = {
+      app: 'The Revelatorium Companion Suite',
+      schema: 'suite_backup_v26',
+      exportedAt: new Date().toISOString(),
+      storage: {}
+    };
+    BACKUP_KEYS.forEach(k => {
+      try {
+        const val = localStorage.getItem(k);
+        if (val != null) dump.storage[k] = val;
+      } catch (_e) {}
+    });
+    const stamp = new Date().toISOString().slice(0, 10);
+    const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Revelatorium_Suite_Backup_${stamp}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  };
+
+  window.V26_importSuiteBackup = async function(fileList) {
+    if (!fileList || !fileList.length) return;
+    try {
+      const text = await fileList[0].text();
+      const parsed = JSON.parse(text);
+      if (!parsed || !parsed.storage || typeof parsed.storage !== 'object') {
+        alert('Invalid backup file. Please select a Revelatorium_Suite_Backup_*.json file.');
+        return;
+      }
+      let restored = 0;
+      BACKUP_KEYS.forEach(k => {
+        if (typeof parsed.storage[k] === 'string') {
+          localStorage.setItem(k, parsed.storage[k]);
+          restored++;
+        }
+      });
+      if (restored > 0) {
+        alert(`Restored ${restored} progress records cleanly! Reloading to apply...`);
+        window.location.reload();
+      } else {
+        alert('No matching progress entries found in that backup file.');
+      }
+    } catch (err) {
+      alert('Could not read backup file: ' + ((err && err.message) || err));
+    }
+  };
+
+  function mountInstallAndBackupCards() {
+    // 1. Root Launcher install card
+    const instCard = document.querySelector('section.install-card');
+    if (instCard && !document.getElementById('v26RootActionRow')) {
+      const row = document.createElement('div');
+      row.id = 'v26RootActionRow';
+      row.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px; margin-top:12px;';
+      row.innerHTML = `
+        <button type="button" onclick="V26_triggerInstall()" class="btn btn-gold v26-install-btn">\u2B07 Install Offline App (PWA)</button>
+        <button type="button" onclick="V26_exportSuiteBackup()" class="btn btn-emerald">\u2B07 Backup Progress (.json)</button>
+        <label class="btn" style="background:rgba(12,26,30,0.92); color:var(--gold-light); border:1px solid var(--border-gold); cursor:pointer;">
+          \u2B06 Restore Backup (.json)
+          <input type="file" accept=".json" style="display:none;" onchange="V26_importSuiteBackup(this.files)" />
+        </label>`;
+      instCard.appendChild(row);
+    }
+
+    // 2. Theory App modal (#cubitLinkModal .sheet)
+    const cubitSheet = document.querySelector('#cubitLinkModal .sheet');
+    if (cubitSheet && !document.getElementById('v26CubitBackupCard')) {
+      const card = document.createElement('div');
+      card.id = 'v26CubitBackupCard';
+      card.className = 'card stack-sm';
+      card.innerHTML = `
+        <div style="font-size:10.5px; text-transform:uppercase; font-weight:700; color:var(--gold-light);">Install &amp; Progress Backup</div>
+        <button type="button" onclick="V26_triggerInstall()" class="btn btn-gold btn-sm v26-install-btn" style="width:100%;">\u2B07 Install Offline App (PWA)</button>
+        <div class="grid-2">
+          <button type="button" onclick="V26_exportSuiteBackup()" class="btn btn-emerald btn-sm">\u2B07 Backup (.json)</button>
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer; text-align:center;">
+            \u2B06 Restore (.json)
+            <input type="file" accept=".json" class="hidden" onchange="V26_importSuiteBackup(this.files)" />
+          </label>
+        </div>`;
+      cubitSheet.appendChild(card);
+    }
+
+    // 3. Reader App modal (#settingsModal .sheet)
+    const readerSheet = document.querySelector('#settingsModal .sheet');
+    if (readerSheet && !document.getElementById('v26ReaderBackupCard')) {
+      const card = document.createElement('div');
+      card.id = 'v26ReaderBackupCard';
+      card.className = 'card stack-sm';
+      card.innerHTML = `
+        <div style="font-size:10.5px; text-transform:uppercase; font-weight:700; color:var(--gold-light);">Install App &amp; Suite Progress Backup</div>
+        <p style="font-size:11px; color:var(--text-muted); margin:0; line-height:1.4;">
+          Save all mastered lessons, badges, daily reading pace, bookmarks, and notes into one portable JSON file.
+        </p>
+        <button type="button" onclick="V26_triggerInstall()" class="btn btn-gold btn-sm v26-install-btn" style="width:100%;">\u2B07 Install Offline App (PWA)</button>
+        <div class="grid-2">
+          <button type="button" onclick="V26_exportSuiteBackup()" class="btn btn-emerald btn-sm">\u2B07 Export Backup</button>
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer; text-align:center;">
+            \u2B06 Restore Backup
+            <input type="file" accept=".json" class="hidden" onchange="V26_importSuiteBackup(this.files)" />
+          </label>
+        </div>`;
+      readerSheet.appendChild(card);
+    }
+
+    syncInstallButtons();
+  }
+
+  function bootV26Shared() {
+    mountSoundDrawer();
+    mountInstallAndBackupCards();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(bootV26Shared, 140));
+  } else {
+    setTimeout(bootV26Shared, 140);
+  }
+})();
+</script>
+<!-- SUITE_V26_SHARED_JS_END -->
+<!-- READER_V26_QOL_JS_START -->
+<script id="readerQolV26">
+(function() {
+  if (window.__readerQolV26Installed) return;
+  window.__readerQolV26Installed = true;
+
+  const AB_CACHE = 'revelatorium-audiobook-v1';
+  let manifestData = { version: 1, baseUrl: '', tracks: {}, zips: {} };
+  let batchCancel = false;
+  let batchRunning = false;
+
+  async function fetchManifest26() {
+    try {
+      const resp = await fetch('./audiobook_manifest.json', { cache: 'no-cache' });
+      if (resp && resp.ok) {
+        const d = await resp.json();
+        if (d && typeof d === 'object') manifestData = d;
+      }
+    } catch (_e) {}
+    if (typeof renderBooksList === 'function') { try { renderBooksList(); } catch (_e) {} }
+  }
+
+  function resolveTrackUrl26(secId) {
+    const tr = (manifestData.tracks || {})[secId];
+    if (!tr) return null;
+    const raw = typeof tr === 'string' ? tr : (tr.url || '');
+    if (!raw) return null;
+    const sizeMb = (typeof tr === 'object' && tr.size_mb) ? tr.size_mb : null;
+    if (/^https?:\/\//i.test(raw) || raw.startsWith('./') || raw.startsWith('/')) {
+      return { url: raw, fname: raw.split('/').pop() || (secId + '.mp3'), sizeMb };
+    }
+    const base = ((typeof state !== 'undefined' && state.audiobookBaseUrl) || manifestData.baseUrl || './audio/').replace(/\/?$/, '/');
+    return { url: base + raw, fname: raw, sizeMb };
+  }
+
+  function resolveZipUrl26(bookKey) {
+    const z = (manifestData.zips || {})[bookKey];
+    if (!z) return null;
+    const raw = typeof z === 'string' ? z : (z.url || '');
+    if (!raw) return null;
+    const sizeMb = (typeof z === 'object' && z.size_mb) ? z.size_mb : null;
+    if (/^https?:\/\//i.test(raw) || raw.startsWith('./') || raw.startsWith('/')) {
+      return { url: raw, sizeMb };
+    }
+    const base = ((typeof state !== 'undefined' && state.audiobookBaseUrl) || manifestData.baseUrl || './audio/').replace(/\/?$/, '/');
+    return { url: base + raw, sizeMb };
+  }
+
+  // -------------------------------------------------------------------------
+  // 1. DIRECT MP3 DOWNLOAD + BATCH SAVE BOOK OFFLINE + CLEAR OFFLINE AUDIO
+  // -------------------------------------------------------------------------
+  window.V26_downloadChapterMp3 = async function(secId) {
+    const info = resolveTrackUrl26(secId);
+    if (!info) return;
+    try {
+      const resp = await fetch(info.url);
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const blob = await resp.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = info.fname;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    } catch (_e) {
+      // Fallback to opening direct URL
+      window.open(info.url, '_blank');
+    }
+  };
+
+  window.V26_cancelBatch = function() {
+    batchCancel = true;
+  };
+
+  window.V26_saveBookOffline = async function(bookNum) {
+    if (batchRunning || !('caches' in window)) return;
+    const secs = (CORPUS.sections || []).filter(s => s.book_num === bookNum);
+    const avail = secs.map(s => ({ sec: s, info: resolveTrackUrl26(s.section_id) })).filter(x => x.info);
+    if (!avail.length) {
+      alert(`No Book ${bookNum === 1 ? 'I' : 'II'} audiobook chapters are published in audiobook_manifest.json yet.`);
+      return;
+    }
+    batchRunning = true;
+    batchCancel = false;
+    const statusEl = document.getElementById('v26BatchStatus');
+    const fillEl = document.getElementById('v26BatchFill');
+    const progWrap = document.getElementById('v26BatchProgWrap');
+    if (progWrap) progWrap.classList.remove('hidden');
+
+    try {
+      const cache = await caches.open(AB_CACHE);
+      let done = 0;
+      for (const item of avail) {
+        if (batchCancel) break;
+        if (statusEl) statusEl.textContent = `Caching Book ${bookNum === 1 ? 'I' : 'II'}: ${done + 1}/${avail.length} (${item.sec.title})...`;
+        const hit = await cache.match(item.info.url);
+        if (!hit) {
+          try { await cache.add(item.info.url); } catch (_e) {}
+        }
+        done++;
+        if (fillEl) fillEl.style.width = `${Math.round((done / avail.length) * 100)}%`;
+      }
+      if (statusEl) {
+        statusEl.textContent = batchCancel
+          ? `Paused after ${done}/${avail.length} chapters cached.`
+          : `\u2713 Book ${bookNum === 1 ? 'I' : 'II'} cached offline (${done}/${avail.length} ready chapters)!`;
+      }
+    } finally {
+      batchRunning = false;
+      batchCancel = false;
+      setTimeout(() => { if (progWrap) progWrap.classList.add('hidden'); }, 2200);
+      updateOfflineStorageReadout();
+    }
+  };
+
+  window.V26_clearOfflineAudio = async function() {
+    if (!('caches' in window)) return;
+    if (!confirm('Clear all saved offline audiobook MP3 chapters from this browser?')) return;
+    await caches.delete(AB_CACHE);
+    const statusEl = document.getElementById('v26BatchStatus');
+    if (statusEl) statusEl.textContent = 'Offline audiobook cache cleared.';
+    updateOfflineStorageReadout();
+  };
+
+  async function updateOfflineStorageReadout() {
+    const el = document.getElementById('v26CacheSummary');
+    if (!el || !('caches' in window)) return;
+    try {
+      const cache = await caches.open(AB_CACHE);
+      const keys = await cache.keys();
+      el.textContent = keys.length
+        ? `${keys.length} chapter${keys.length === 1 ? '' : 's'} saved offline`
+        : '0 chapters saved offline';
+    } catch (_e) {}
+  }
+
+  // -------------------------------------------------------------------------
+  // 2. ENHANCE BOOKS TAB: AUDIO READY PILLS, BATCH DOWNLOAD BAR & SMART SEARCH JUMP
+  // -------------------------------------------------------------------------
+  const prevRenderBooks26 = window.renderBooksList;
+  if (typeof prevRenderBooks26 === 'function') {
+    window.renderBooksList = function() {
+      const out = prevRenderBooks26.apply(this, arguments);
+      try {
+        // Inject Book Audiobook Download & Readiness Bar right under bookHeaderCard
+        const hdr = document.getElementById('bookHeaderCard');
+        if (hdr) {
+          let bar = document.getElementById('v26BookAudioBar');
+          if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'v26BookAudioBar';
+            bar.className = 'v26-dl-bar';
+            hdr.insertAdjacentElement('afterend', bar);
+          }
+          const b1Secs = (CORPUS.sections || []).filter(s => s.book_num === 1);
+          const b2Secs = (CORPUS.sections || []).filter(s => s.book_num === 2);
+          const b1Avail = b1Secs.filter(s => resolveTrackUrl26(s.section_id)).length;
+          const b2Avail = b2Secs.filter(s => resolveTrackUrl26(s.section_id)).length;
+          const z1 = resolveZipUrl26('book_1');
+          const z2 = resolveZipUrl26('book_2');
+
+          bar.innerHTML = `
+            <div class="row-between">
+              <strong style="font-size:11px; color:var(--gold-light);">\uD83C\uDFA7 Audiobook Downloads</strong>
+              <span id="v26CacheSummary" style="font-size:10px; color:var(--emerald); font-weight:700;">Checking offline...</span>
+            </div>
+            <div style="font-size:10.5px; color:var(--text-muted);">
+              Ready tracks: <strong>Book I</strong> (${b1Avail}/${b1Secs.length}) \u00B7 <strong>Book II</strong> (${b2Avail}/${b2Secs.length})
+            </div>
+            <div class="grid-2">
+              <button type="button" onclick="V26_saveBookOffline(1)" class="btn btn-emerald btn-sm" ${b1Avail ? '' : 'disabled'}>\u2B07 Save Book I Offline</button>
+              <button type="button" onclick="V26_saveBookOffline(2)" class="btn btn-emerald btn-sm" ${b2Avail ? '' : 'disabled'}>\u2B07 Save Book II Offline</button>
+            </div>
+            ${(z1 || z2) ? `
+              <div class="grid-2">
+                ${z1 ? `<a href="${z1.url}" download class="btn btn-gold btn-sm" style="text-decoration:none;">\uD83D\uDCE6 Book I ZIP${z1.sizeMb ? ' (' + z1.sizeMb + ' MB)' : ''}</a>` : '<span></span>'}
+                ${z2 ? `<a href="${z2.url}" download class="btn btn-gold btn-sm" style="text-decoration:none;">\uD83D\uDCE6 Book II ZIP${z2.sizeMb ? ' (' + z2.sizeMb + ' MB)' : ''}</a>` : '<span></span>'}
+              </div>` : ''}
+            <div id="v26BatchProgWrap" class="stack-sm hidden">
+              <div class="v26-prog-track"><div id="v26BatchFill" class="v26-prog-bar"></div></div>
+              <div class="row-between">
+                <span id="v26BatchStatus" style="font-size:10px; color:var(--text-sub);"></span>
+                <button type="button" onclick="V26_cancelBatch()" class="btn btn-ghost btn-sm" style="min-height:24px; padding:2px 8px; font-size:9.5px;">Cancel</button>
+              </div>
+            </div>
+            ${(b1Avail || b2Avail) ? `<button type="button" onclick="V26_clearOfflineAudio()" class="btn btn-ghost btn-sm" style="min-height:26px; font-size:10px;">Clear Cached Offline Audio</button>` : ''}`;
+          updateOfflineStorageReadout();
+        }
+
+        // Enhance each rendered section card with Audio badge, MP3 download, and Smart Search-to-Chunk Jump
+        const q = (document.getElementById('bookSearch')?.value || '').toLowerCase().trim();
+        const listEl = document.getElementById('sectionsList');
+        if (listEl) {
+          Array.from(listEl.children).forEach(card => {
+            const readBtn = card.querySelector('button[onclick*="openReaderAtSection"]');
+            if (!readBtn) return;
+            const m = String(readBtn.getAttribute('onclick') || '').match(/openReaderAtSection\((\d+),\s*(\d+)\)/);
+            if (!m) return;
+            const sIdx = Number(m[1]);
+            const sec = CORPUS.sections[sIdx];
+            if (!sec) return;
+
+            // Smart Search-to-Chunk Jump: if search query matches a specific chunk, jump right there!
+            if (q) {
+              const hitChunk = (sec.chunks || []).findIndex(c => String(c.text || '').toLowerCase().includes(q));
+              if (hitChunk >= 0) {
+                readBtn.setAttribute('onclick', `openReaderAtSection(${sIdx}, ${hitChunk})`);
+                readBtn.textContent = `Jump to Part ${hitChunk + 1} \u2192`;
+              }
+            }
+
+            // Show Audio Ready pill + Direct MP3 Download button if track exists in manifest
+            const info = resolveTrackUrl26(sec.section_id);
+            if (info && !card.querySelector('.v26-mp3-btn')) {
+              const dlBtn = document.createElement('button');
+              dlBtn.type = 'button';
+              dlBtn.className = 'btn btn-ghost btn-sm v26-mp3-btn';
+              dlBtn.style.cssText = 'min-height:34px; padding:4px 8px; font-size:10.5px; color:var(--gold-light);';
+              dlBtn.title = 'Download Chapter MP3';
+              dlBtn.textContent = info.sizeMb ? `\u2B07 MP3 (${info.sizeMb}M)` : '\u2B07 MP3';
+              dlBtn.onclick = () => window.V26_downloadChapterMp3(sec.section_id);
+              readBtn.parentElement.insertBefore(dlBtn, readBtn);
+            }
+          });
+        }
+      } catch (_e) {}
+      return out;
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // 3. ONE-TAP COPY QUOTE BUTTON + DIRECT MP3 BUTTON IN AUDIO BAR
+  // -------------------------------------------------------------------------
+  window.V26_copyCurrentQuote = async function(btn) {
+    const sec = CORPUS.sections[rSecIdx];
+    const chk = sec && sec.chunks && sec.chunks[rChunkIdx];
+    if (!sec || !chk) return;
+    const clean = String(chk.text || '')
+      .replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, '$1')
+      .replace(/^#+\s*/gm, '')
+      .trim();
+    const formatted = `"${clean}"\n\n\u2014 The Revelatorium, ${sec.label} (${sec.title}, Part ${rChunkIdx + 1}/${sec.chunks.length})`;
+    try {
+      await navigator.clipboard.writeText(formatted);
+      if (btn) {
+        const old = btn.textContent;
+        btn.textContent = '\u2713 Copied!';
+        setTimeout(() => { btn.textContent = old; }, 1600);
+      }
+    } catch (_e) {
+      prompt('Copy passage below:', formatted);
+    }
+  };
+
+  const prevRenderChunk26 = window.renderReaderChunk;
+  if (typeof prevRenderChunk26 === 'function') {
+    window.renderReaderChunk = function() {
+      const out = prevRenderChunk26.apply(this, arguments);
+      try {
+        // Inject Copy Quote button next to Save Passage / Note
+        const noteBtn = document.querySelector('#rBody button[onclick="openNoteComposer()"]');
+        if (noteBtn && !document.getElementById('v26CopyQuoteBtn')) {
+          const cp = document.createElement('button');
+          cp.id = 'v26CopyQuoteBtn';
+          cp.type = 'button';
+          cp.className = 'btn btn-ghost btn-sm';
+          cp.textContent = '\uD83D\uDCCB Copy';
+          cp.title = 'Copy passage with Book & Starrgram citation';
+          cp.onclick = () => window.V26_copyCurrentQuote(cp);
+          noteBtn.insertAdjacentElement('afterend', cp);
+        }
+
+        // Inject Direct MP3 Download button into Studio Audiobook panel when visible
+        setTimeout(() => {
+          const cacheBtn = document.getElementById('abCacheBtn');
+          const sec = CORPUS.sections[rSecIdx];
+          if (cacheBtn && sec && !document.getElementById('abMp3DlBtn')) {
+            const dl = document.createElement('button');
+            dl.id = 'abMp3DlBtn';
+            dl.type = 'button';
+            dl.className = 'btn btn-ghost btn-sm';
+            dl.style.cssText = 'min-height:24px; padding:2px 8px; font-size:9.5px; color:var(--gold-light);';
+            dl.textContent = '\u2B07 MP3';
+            dl.onclick = () => window.V26_downloadChapterMp3(sec.section_id);
+            cacheBtn.insertAdjacentElement('afterend', dl);
+          }
+        }, 60);
+      } catch (_e) {}
+      return out;
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // 4. DAILY-GOAL CELEBRATION CARD IN TODAY TAB
+  // -------------------------------------------------------------------------
+  const prevUpdateToday26 = window.updateTodayUI;
+  if (typeof prevUpdateToday26 === 'function') {
+    window.updateTodayUI = function() {
+      const out = prevUpdateToday26.apply(this, arguments);
+      try {
+        const todaySec = document.getElementById('tab-today');
+        if (!todaySec) return out;
+        let card = document.getElementById('v26DailyGoalCard');
+        const dr = (typeof state !== 'undefined' && state.dailyReads) || {};
+        const todayRead = (typeof todayISO === 'function') ? (Number(dr[todayISO()]) || 0) : 0;
+        const plan = typeof getDailyPlan === 'function' ? getDailyPlan() : null;
+        const goalMet = plan && (plan.queue.length === 0 || (todayRead > 0 && plan.targetCount > 0 && todayRead >= plan.targetCount));
+
+        if (!goalMet) {
+          if (card) card.classList.add('hidden');
+          return out;
+        }
+        if (!card) {
+          card = document.createElement('div');
+          card.id = 'v26DailyGoalCard';
+          card.className = 'card v26-goal-card stack-sm';
+          const qList = document.getElementById('dailyQueueList');
+          if (qList) qList.parentElement.insertBefore(card, qList);
+          else todaySec.appendChild(card);
+        }
+        card.classList.remove('hidden');
+        const eta = document.getElementById('statEta')?.textContent || '\u2014';
+        const sub = document.getElementById('statEtaSub')?.textContent || '';
+        card.innerHTML = `
+          <div class="row-between">
+            <strong style="color:var(--gold-light); font-size:12.5px;">\u2726 Daily Reading Goal Complete!</strong>
+            <span class="badge" style="background:rgba(16,185,129,0.22); color:#6ee7b7;">${state.streak || 1}d Streak</span>
+          </div>
+          <div style="font-size:11.5px; color:var(--text-sub); line-height:1.45;">
+            You read <strong>${todayRead} chunk${todayRead === 1 ? '' : 's'}</strong> today${sub ? ` (${sub} \u00B7 Est. Finish: ${eta})` : ''}. Keep the momentum going or rest until tomorrow!
+          </div>
+          <button type="button" onclick="readAheadBonus()" class="btn btn-gold btn-sm" style="width:100%;">Read Ahead (+1 Portion) \u2192</button>`;
+      } catch (_e) {}
+      return out;
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // 5. COMMUTE MODE: AUTO-MARK CHAPTER READ WHEN STUDIO AUDIOBOOK ENDS
+  // -------------------------------------------------------------------------
+  const origAudioPlay = HTMLAudioElement.prototype.play;
+  if (!window.__v26CommuteAudioWrapped) {
+    window.__v26CommuteAudioWrapped = true;
+    HTMLAudioElement.prototype.play = function() {
+      if (!this.__v26EndHooked) {
+        this.__v26EndHooked = true;
+        this.addEventListener('ended', () => {
+          try {
+            // Only mark entire Starrgram read if this was a full Studio Audiobook chapter (> 45s)
+            if (Number.isFinite(this.duration) && this.duration >= 45 && typeof CORPUS !== 'undefined' && typeof markChunkRead === 'function') {
+              const sec = CORPUS.sections[rSecIdx];
+              if (sec && Array.isArray(sec.chunks)) {
+                sec.chunks.forEach(c => markChunkRead(c.cid));
+                if (typeof updateTodayUI === 'function') updateTodayUI();
+              }
+            }
+          } catch (_e) {}
+        });
+      }
+      return origAudioPlay.apply(this, arguments);
+    };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(fetchManifest26, 160));
+  } else {
+    setTimeout(fetchManifest26, 160);
+  }
+})();
+</script>
+<!-- READER_V26_QOL_JS_END -->
 <!-- SUITE_THEME_JS_START -->
 <script id="suiteThemeController">
 (function() {
