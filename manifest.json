@@ -1,0 +1,31 @@
+{
+  "name": "The Revelatorium Companion Suite",
+  "short_name": "Revelatorium",
+  "description": "Launcher for The Cubit Theory App and The Revelatorium Companion Reader.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#030709",
+  "theme_color": "#060d10",
+  "icons": [
+    {
+      "src": "./01_The_Cubit_Theory_App/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./01_The_Cubit_Theory_App/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./01_The_Cubit_Theory_App/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

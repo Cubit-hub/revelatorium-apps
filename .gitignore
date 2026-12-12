@@ -2,3 +2,16 @@
 *.exe
 *.bak.html
 __pycache__/
+_archive/
+_source/
+*.zip
+apply_suite_fixes.py
+.obsidian/
+repair_suite_p1_to_p3.py
+upgrade_suite_p4_to_p5.py
+fix_suite_v2.py
+fix_and_verify_suite.py
+upgrade_labs_v2.py
+upgrade_track1_v3.py
+upgrade_track2_3_v4.py
+upgrade_track4_5_v6.py
