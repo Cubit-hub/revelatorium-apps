@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Revelatorium Suite — Theory &amp; Companion Reader</title>
+  <meta name="theme-color" content="#060d10" />
+ <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./01_The_Cubit_Theory_App/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./01_The_Cubit_Theory_App/apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg-outer: #030709;
+      --bg-obsidian: #060d10;
+      --bg-surface: #0c1a1e;
+      --bg-surface-2: #12252b;
+      --border-gold: rgba(200, 164, 93, 0.30);
+      --border-emerald: rgba(16, 185, 129, 0.34);
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --emerald: #10b981;
+      --gold: #c8a45d;
+      --gold-light: #e8cc88;
+      --purple: #a78bfa;
+      --font-display: Georgia, "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 18%, rgba(16, 185, 129, 0.16) 0%, rgba(200, 164, 93, 0.06) 42%, #030709 82%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px 48px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 18px 12px 6px;
+    }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--border-emerald);
+      color: #6ee7b7; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.9px; text-transform: uppercase;
+    }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 4vw, 2.35rem);
+      letter-spacing: 0.6px;
+      margin: 14px 0 8px;
+      color: var(--text-main);
+    }
+    .hero p {
+      margin: 0 auto;
+      max-width: 580px;
+      font-size: 14px;
+      color: var(--text-sub);
+      line-height: 1.6;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .app-card {
+      background: linear-gradient(155deg, rgba(14, 30, 35, 0.94), rgba(6, 13, 16, 0.98));
+      border: 1.5px solid var(--border-gold);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .app-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold-light);
+    }
+    .app-card.reader-card {
+      border-color: var(--border-emerald);
+    }
+    .app-card.reader-card:hover {
+      border-color: #34d399;
+    }
+
+    .card-top {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .app-icon {
+      width: 54px; height: 54px; border-radius: 14px;
+      background: var(--bg-obsidian);
+      border: 1px solid rgba(200, 164, 93, 0.45);
+      padding: 4px; flex-shrink: 0;
+    }
+    .app-icon img { width: 100%; height: 100%; display: block; border-radius: 10px; }
+
+    .app-tag {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.8px; color: var(--gold-light);
+    }
+    .app-name {
+      font-family: var(--font-display);
+      font-size: 19px; font-weight: 700; margin: 2px 0 0;
+    }
+    .app-desc {
+      font-size: 13px; color: var(--text-sub); line-height: 1.55; margin: 0;
+    }
+    .chips {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .chip {
+      font-size: 10.5px; font-weight: 600; color: var(--text-muted);
+      background: rgba(6, 13, 16, 0.82); border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 3px 8px; border-radius: 999px;
+    }
+
+    .stat-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; color: var(--text-muted);
+      padding: 8px 11px; border-radius: 11px;
+      background: rgba(6, 13, 16, 0.72); border: 1px solid rgba(200, 164, 93, 0.18);
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 11px 16px; border-radius: 13px;
+      font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer;
+      transition: transform 0.12s, filter 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-gold { background: linear-gradient(90deg, var(--gold), var(--gold-light)); color: #060d10; }
+    .btn-emerald { background: linear-gradient(90deg, #059669, #10b981); color: #04120d; }
+
+    .install-card {
+      background: rgba(12, 26, 30, 0.78);
+      border: 1px solid rgba(200, 164, 93, 0.24);
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-size: 12.5px;
+      color: var(--text-sub);
+      line-height: 1.55;
+    }
+    .install-card strong { color: var(--gold-light); }
+  </style>
+<!-- P4P5_ROOT_CONTRAST_START -->
+<style id="p4p5RootContrast">
+  html {
+    background-color: #030709 !important;
+    color-scheme: dark;
+  }
+  body {
+    background-color: #030709 !important;
+    background-image: radial-gradient(circle at 50% 14%, rgba(16, 185, 129, 0.22) 0%, rgba(10, 26, 30, 0.88) 46%, #030709 84%) !important;
+    color: #f8fafc !important;
+  }
+  .hero h1 { color: #ffffff !important; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75); }
+  .hero p { color: #e2e8f0 !important; }
+  .kicker {
+    background: rgba(6, 28, 24, 0.92) !important;
+    color: #a7f3d0 !important;
+    border-color: rgba(16, 185, 129, 0.55) !important;
+  }
+  .app-card {
+    background: linear-gradient(155deg, #0b191e, #050c0f) !important;
+    border-color: rgba(200, 164, 93, 0.42) !important;
+  }
+  .app-card.reader-card { border-color: rgba(16, 185, 129, 0.48) !important; }
+  .app-name { color: #ffffff !important; }
+  .app-desc { color: #e2e8f0 !important; }
+  .chip {
+    color: #e2e8f0 !important;
+    background: #060f13 !important;
+    border-color: rgba(200, 164, 93, 0.28) !important;
+  }
+  .stat-bar {
+    color: #cbd5e1 !important;
+    background: #050d10 !important;
+    border-color: rgba(200, 164, 93, 0.30) !important;
+  }
+  .install-card {
+    background: #09161b !important;
+    color: #e2e8f0 !important;
+    border-color: rgba(200, 164, 93, 0.35) !important;
+  }
+</style>
+<!-- P4P5_ROOT_CONTRAST_END -->
+<!-- SUITE_THEME_CSS_START -->
+<style id="suiteThemeSystem">
+  /* Theme Switcher Pill Bar */
+  .theme-bar-float {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 auto 6px;
+  }
+  .theme-pill-btn {
+    border: 1px solid rgba(200, 164, 93, 0.45);
+    background: rgba(12, 26, 30, 0.9);
+    color: #e2e8f0;
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .theme-pill-btn:active { transform: scale(0.96); }
+  .theme-pill-btn.active {
+    background: linear-gradient(90deg, #c8a45d, #e8cc88);
+    color: #060d10 !important;
+    border-color: #e8cc88;
+  }
+  .theme-drawer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 12px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-gold);
+    flex-shrink: 0;
+    z-index: 19;
+  }
+  .theme-drawer.hidden { display: none !important; }
+  .theme-drawer-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+
+  /* 1. MIDNIGHT BLUE THEME */
+  html[data-theme="midnight"] {
+    --bg-outer: #040714;
+    --bg-obsidian: #080f24;
+    --bg-surface: #111c3a;
+    --bg-surface-2: #192852;
+    --border-gold: rgba(147, 197, 253, 0.34);
+    --border-emerald: rgba(56, 189, 248, 0.38);
+    --text-main: #f8fafc;
+    --text-sub: #dbeafe;
+    --text-muted: #93c5fd;
+    --gold: #60a5fa;
+    --gold-light: #bfdbfe;
+    background-color: #040714 !important;
+    color-scheme: dark;
+  }
+  html[data-theme="midnight"] body {
+    background-color: #040714 !important;
+    background-image: radial-gradient(circle at 50% 16%, rgba(59, 130, 246, 0.24) 0%, rgba(11, 20, 48, 0.92) 48%, #040714 85%) !important;
+  }
+  html[data-theme="midnight"] .card,
+  html[data-theme="midnight"] .app-card,
+  html[data-theme="midnight"] .lesson-card-live,
+  html[data-theme="midnight"] .queue-item {
+    background: linear-gradient(155deg, #101b38, #080f24) !important;
+    border-color: rgba(147, 197, 253, 0.34) !important;
+  }
+  html[data-theme="midnight"] .emerald-aura {
+    background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.18) 0%, #0d1834 70%, #080f24 100%) !important;
+  }
+
+  /* 2. WARM SEPIA THEME (High-Contrast Dark Espresso Ink on Warm Parchment) */
+  html[data-theme="sepia"] {
+    --bg-outer: #dfd2b8;
+    --bg-obsidian: #f4ecdc;
+    --bg-surface: #fbf6eb;
+    --bg-surface-2: #ede2cc;
+    --border-gold: rgba(138, 83, 0, 0.38);
+    --border-emerald: rgba(15, 118, 110, 0.42);
+    --text-main: #1f160d;
+    --text-sub: #3b2d1e;
+    --text-muted: #5c4934;
+    --gold: #9a5b00;
+    --gold-light: #7c4700;
+    --emerald: #0f766e;
+    background-color: #dfd2b8 !important;
+    color-scheme: light;
+  }
+  html[data-theme="sepia"] body {
+    background-color: #dfd2b8 !important;
+    background-image: radial-gradient(circle at 50% 14%, rgba(251, 246, 235, 0.92) 0%, #e7dac2 55%, #d7c7a7 100%) !important;
+    color: #1f160d !important;
+  }
+  html[data-theme="sepia"] .stage {
+    background: radial-gradient(circle at 50% 42%, rgba(251, 246, 235, 0.65) 0%, #dfd2b8 78%) !important;
+  }
+  html[data-theme="sepia"] .phone-frame,
+  html[data-theme="sepia"] .overlay,
+  html[data-theme="sepia"] .main-scroll {
+    background: #f4ecdc !important;
+    color: #1f160d !important;
+  }
+  html[data-theme="sepia"] .app-header,
+  html[data-theme="sepia"] .bottom-nav,
+  html[data-theme="sepia"] #playerOverlay > div:first-child,
+  html[data-theme="sepia"] #playerOverlay > div:last-child,
+  html[data-theme="sepia"] #readerOverlay > div:first-child,
+  html[data-theme="sepia"] #readerOverlay > div:last-child {
+    background: #fbf6eb !important;
+    color: #1f160d !important;
+    border-color: rgba(138, 83, 0, 0.32) !important;
+  }
+  html[data-theme="sepia"] .card,
+  html[data-theme="sepia"] .app-card,
+  html[data-theme="sepia"] .lesson-card-live,
+  html[data-theme="sepia"] .queue-item,
+  html[data-theme="sepia"] .install-card,
+  html[data-theme="sepia"] .sheet,
+  html[data-theme="sepia"] details.dim-item {
+    background: #fbf6eb !important;
+    color: #1f160d !important;
+    border-color: rgba(138, 83, 0, 0.34) !important;
+    box-shadow: 0 8px 24px rgba(59, 45, 30, 0.10) !important;
+  }
+  html[data-theme="sepia"] .emerald-aura {
+    background: #f2f5ee !important;
+    border-color: rgba(15, 118, 110, 0.42) !important;
+    color: #1f160d !important;
+  }
+  html[data-theme="sepia"] .hero h1,
+  html[data-theme="sepia"] .app-name,
+  html[data-theme="sepia"] h1,
+  html[data-theme="sepia"] h2,
+  html[data-theme="sepia"] h3,
+  html[data-theme="sepia"] strong {
+    color: #1f160d !important;
+    text-shadow: none !important;
+  }
+  html[data-theme="sepia"] .hero p,
+  html[data-theme="sepia"] .app-desc,
+  html[data-theme="sepia"] .card p,
+  html[data-theme="sepia"] .card div,
+  html[data-theme="sepia"] .install-card {
+    color: #3b2d1e !important;
+  }
+  html[data-theme="sepia"] .chip,
+  html[data-theme="sepia"] .stat-bar,
+  html[data-theme="sepia"] .stat-tile,
+  html[data-theme="sepia"] .dim-pill,
+  html[data-theme="sepia"] .quiz-opt,
+  html[data-theme="sepia"] .pill-btn,
+  html[data-theme="sepia"] .progress-pill,
+  html[data-theme="sepia"] .btn-ghost,
+  html[data-theme="sepia"] .expand-btn,
+  html[data-theme="sepia"] .theme-pill-btn {
+    background: #ede2cc !important;
+    color: #1f160d !important;
+    border-color: rgba(138, 83, 0, 0.35) !important;
+  }
+  html[data-theme="sepia"] .kicker,
+  html[data-theme="sepia"] .badge {
+    background: #e5d6b7 !important;
+    color: #5c3400 !important;
+    border-color: rgba(138, 83, 0, 0.45) !important;
+  }
+  html[data-theme="sepia"] .quiz-opt.ok { background: #d1fae5 !important; border-color: #059669 !important; color: #064e3b !important; }
+  html[data-theme="sepia"] .quiz-opt.bad { background: #fee2e2 !important; border-color: #dc2626 !important; color: #7f1d1d !important; }
+  html[data-theme="sepia"] .term-pill { color: #7c4700 !important; background: rgba(154, 91, 0, 0.14) !important; border-bottom-color: #7c4700 !important; }
+  html[data-theme="sepia"] .canvas-box { background: #091318 !important; }
+  html[data-theme="sepia"] .canvas-tag { color: #fef3c7 !important; background: rgba(6, 13, 16, 0.9) !important; }
+  html[data-theme="sepia"] .search-input,
+  html[data-theme="sepia"] .note-textarea,
+  html[data-theme="sepia"] .audio-select { background: #ffffff !important; color: #1f160d !important; border-color: rgba(138, 83, 0, 0.45) !important; }
+  html[data-theme="sepia"] .nav-btn { color: #5c4934 !important; }
+  html[data-theme="sepia"] .nav-btn.active { color: #7c4700 !important; background: rgba(154, 91, 0, 0.15) !important; }
+
+  /* 3. CRISP DAY THEME (High-Contrast Dark Slate Ink on White) */
+  html[data-theme="day"] {
+    --bg-outer: #dbe4ee;
+    --bg-obsidian: #f1f5f9;
+    --bg-surface: #ffffff;
+    --bg-surface-2: #e2e8f0;
+    --border-gold: rgba(146, 64, 14, 0.28);
+    --border-emerald: rgba(4, 120, 87, 0.36);
+    --text-main: #0f172a;
+    --text-sub: #1e293b;
+    --text-muted: #475569;
+    --gold: #b45309;
+    --gold-light: #92400e;
+    --emerald: #047857;
+    background-color: #dbe4ee !important;
+    color-scheme: light;
+  }
+  html[data-theme="day"] body {
+    background-color: #dbe4ee !important;
+    background-image: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%) !important;
+    color: #0f172a !important;
+  }
+  html[data-theme="day"] .stage {
+    background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%) !important;
+  }
+  html[data-theme="day"] .phone-frame,
+  html[data-theme="day"] .overlay,
+  html[data-theme="day"] .main-scroll {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+  html[data-theme="day"] .app-header,
+  html[data-theme="day"] .bottom-nav,
+  html[data-theme="day"] #playerOverlay > div:first-child,
+  html[data-theme="day"] #playerOverlay > div:last-child,
+  html[data-theme="day"] #readerOverlay > div:first-child,
+  html[data-theme="day"] #readerOverlay > div:last-child {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: rgba(15, 23, 42, 0.14) !important;
+  }
+  html[data-theme="day"] .card,
+  html[data-theme="day"] .app-card,
+  html[data-theme="day"] .lesson-card-live,
+  html[data-theme="day"] .queue-item,
+  html[data-theme="day"] .install-card,
+  html[data-theme="day"] .sheet,
+  html[data-theme="day"] details.dim-item {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: rgba(15, 23, 42, 0.16) !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
+  }
+  html[data-theme="day"] .emerald-aura {
+    background: #ecfdf5 !important;
+    border-color: rgba(4, 120, 87, 0.38) !important;
+    color: #0f172a !important;
+  }
+  html[data-theme="day"] .hero h1,
+  html[data-theme="day"] .app-name,
+  html[data-theme="day"] h1,
+  html[data-theme="day"] h2,
+  html[data-theme="day"] h3,
+  html[data-theme="day"] strong {
+    color: #0f172a !important;
+    text-shadow: none !important;
+  }
+  html[data-theme="day"] .hero p,
+  html[data-theme="day"] .app-desc,
+  html[data-theme="day"] .card p,
+  html[data-theme="day"] .card div,
+  html[data-theme="day"] .install-card {
+    color: #1e293b !important;
+  }
+  html[data-theme="day"] .chip,
+  html[data-theme="day"] .stat-bar,
+  html[data-theme="day"] .stat-tile,
+  html[data-theme="day"] .dim-pill,
+  html[data-theme="day"] .quiz-opt,
+  html[data-theme="day"] .pill-btn,
+  html[data-theme="day"] .progress-pill,
+  html[data-theme="day"] .btn-ghost,
+  html[data-theme="day"] .expand-btn,
+  html[data-theme="day"] .theme-pill-btn {
+    background: #e2e8f0 !important;
+    color: #0f172a !important;
+    border-color: rgba(15, 23, 42, 0.22) !important;
+  }
+  html[data-theme="day"] .kicker,
+  html[data-theme="day"] .badge {
+    background: #d1fae5 !important;
+    color: #065f46 !important;
+    border-color: rgba(4, 120, 87, 0.42) !important;
+  }
+  html[data-theme="day"] .quiz-opt.ok { background: #d1fae5 !important; border-color: #059669 !important; color: #064e3b !important; }
+  html[data-theme="day"] .quiz-opt.bad { background: #fee2e2 !important; border-color: #dc2626 !important; color: #7f1d1d !important; }
+  html[data-theme="day"] .term-pill { color: #92400e !important; background: rgba(217, 119, 6, 0.14) !important; border-bottom-color: #92400e !important; }
+  html[data-theme="day"] .canvas-box { background: #091318 !important; }
+  html[data-theme="day"] .canvas-tag { color: #fef3c7 !important; background: rgba(6, 13, 16, 0.9) !important; }
+  html[data-theme="day"] .search-input,
+  html[data-theme="day"] .note-textarea,
+  html[data-theme="day"] .audio-select { background: #ffffff !important; color: #0f172a !important; border-color: rgba(15, 23, 42, 0.28) !important; }
+  html[data-theme="day"] .nav-btn { color: #475569 !important; }
+  html[data-theme="day"] .nav-btn.active { color: #047857 !important; background: rgba(4, 120, 87, 0.12) !important; }
+</style>
+<!-- SUITE_THEME_CSS_END -->
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div class="kicker">✦ Companion Web Apps · Offline-Ready PWA</div>
+      <h1>The Revelatorium Companion Suite</h1>
+      <p>
+        Two linked apps sharing one corpus, one 89-term glossary, and synchronized bookmarks—switch seamlessly between tactile geometry labs and front-to-back Daily Read study with Read Aloud audio.
+      </p>
+    </header>
+
+    <section class="cards">
+      <article class="app-card">
+        <div class="card-top">
+          <div class="app-icon">
+            <img src="./01_The_Cubit_Theory_App/icon.svg" alt="The Cubit Icon" />
+          </div>
+          <div>
+            <div class="app-tag">App 01 · Interactive Theory</div>
+            <h2 class="app-name">The Cubit</h2>
+          </div>
+        </div>
+        <p class="app-desc">
+          Master the geometry of Books I–III across 5 Tracks and 22 interactive labs, an interactive Concept Network, and the 18D Harmonic Octave Rail.
+        </p>
+        <div class="chips">
+          <span class="chip">22 Interactive Labs</span>
+          <span class="chip">18D Octave Rail</span>
+          <span class="chip">Concept Network</span>
+          <span class="chip">Books I–III</span>
+        </div>
+        <div class="stat-bar">
+          <span>Your Progress</span>
+          <strong id="cubitProgress" style="color: var(--gold-light);">0 / 22 Lessons</strong>
+        </div>
+        <a id="cubitLaunchBtn" class="btn btn-gold" href="./01_The_Cubit_Theory_App/index.html">
+          Launch The Cubit →
+        </a>
+      </article>
+
+      <article class="app-card reader-card">
+        <div class="card-top">
+          <div class="app-icon">
+            <img src="./02_The_Revelatorium_Reader_App/icon.svg" alt="The Revelatorium Reader Icon" />
+          </div>
+          <div>
+            <div class="app-tag" style="color: #6ee7b7;">App 02 · Daily Reader &amp; Audio</div>
+            <h2 class="app-name">The Revelatorium Reader</h2>
+          </div>
+        </div>
+        <p class="app-desc">
+          Read <em>The Intelligent Design of Creation</em> and <em>The Revelatorium of Alpha and Omega</em> (including Starrgrams 25 &amp; 26) front to back with Daily Read pacing, Read Aloud audio, tap-to-define terms, and Obsidian notes.
+        </p>
+        <div class="chips">
+          <span class="chip">Adaptive Daily Read</span>
+          <span class="chip">&#128266; Read Aloud Audio</span>
+          <span class="chip">Inline Glossary</span>
+          <span class="chip">Obsidian .md Export</span>
+        </div>
+        <div class="stat-bar">
+          <span>Your Progress</span>
+          <strong id="readerProgress" style="color: #6ee7b7;">Ready to Begin</strong>
+        </div>
+        <a id="readerLaunchBtn" class="btn btn-emerald" href="./02_The_Revelatorium_Reader_App/index.html">
+          Launch The Revelatorium Reader →
+        </a>
+      </article>
+    </section>
+
+    <section class="install-card">
+      <strong>Install Either App on Your Phone or PC:</strong>
+      Open either app above, then on <strong>iPhone/iPad (Safari)</strong> tap <em>Share → Add to Home Screen</em>, or on <strong>Android / Windows (Chrome/Edge)</strong> tap <em>Install App</em> in the browser menu. Both apps cache locally for offline reading and deep-link directly into each other’s chapters and labs.
+    </section>
+  </main>
+
+    <script>
+  const VALID_CUBIT_LESSONS = new Set([
+    't1_l1','t1_l2','t1_l3','t1_l4','t1_l5',
+    't2_l1','t2_l2','t2_l3','t2_l4','t2_l5',
+    't3_l1','t3_l2','t3_l3','t3_l4',
+    't4_l1','t4_l2','t4_l3','t4_l4',
+    't5_l1','t5_l2','t5_l3','t5_l4'
+  ]);
+  const LESSON_LABELS = {
+    t1_l1:'T1 L1 · First Spark', t1_l2:'T1 L2 · Starr of David', t1_l3:'T1 L3 · 13D Cubit',
+    t1_l4:'T1 L4 · Cross of Power', t1_l5:'T1 L5 · 7 Permutations',
+    t2_l1:'T2 L1 · 8D 90° Rotation', t2_l2:'T2 L2 · 49 Astral Levels', t2_l3:'T2 L3 · Galactic Underworld',
+    t2_l4:'T2 L4 · Ever-Present-Now', t2_l5:'T2 L5 · Andromeda 8th SU',
+    t3_l1:'T3 L1 · 199 Ovarian Atoms', t3_l2:'T3 L2 · Soul Mate Pairs', t3_l3:'T3 L3 · NPlus & The Veil',
+    t3_l4:'T3 L4 · Holy Grail & Translation',
+    t4_l1:'T4 L1 · Heavenly Host', t4_l2:'T4 L2 · Anchor Monopoles', t4_l3:'T4 L3 · 180° Anchor Pairs',
+    t4_l4:'T4 L4 · Mother/Father 4D Depth',
+    t5_l1:'T5 L1 · Radionic Fall Holes', t5_l2:'T5 L2 · Rainbow Prismatics',
+    t5_l3:'T5 L3 · Mobile Scouts', t5_l4:'T5 L4 · Sylphs & Sprites'
+  };
+
+  function renderRootStats() {
+    try {
+      const cubitRaw = localStorage.getItem('the_cubit_v5_state');
+      if (cubitRaw) {
+        const c = JSON.parse(cubitRaw);
+        const rawDone = Array.isArray(c.completed) ? c.completed : (c.completedLessons || []);
+        const done = rawDone.filter(id => VALID_CUBIT_LESSONS.has(id)).length;
+        const progEl = document.getElementById('cubitProgress');
+        if (progEl) progEl.textContent = `${done} / 22 Lessons`;
+        const btn = document.getElementById('cubitLaunchBtn');
+        const oldSub = document.getElementById('cubitContinueLink');
+        if (oldSub) oldSub.remove();
+        if (btn && c.lastOpenedLesson && VALID_CUBIT_LESSONS.has(c.lastOpenedLesson)) {
+          const link = document.createElement('a');
+          link.id = 'cubitContinueLink';
+          link.href = `./01_The_Cubit_Theory_App/index.html?lesson=${encodeURIComponent(c.lastOpenedLesson)}`;
+          link.style.cssText = 'display:block; text-align:center; font-size:12px; font-weight:600; color:#e8cc88; text-decoration:none; padding:6px 8px; border-radius:10px; background:rgba(200,164,93,0.10); border:1px solid rgba(200,164,93,0.28);';
+          link.textContent = `Resume ${LESSON_LABELS[c.lastOpenedLesson] || c.lastOpenedLesson} →`;
+          btn.insertAdjacentElement('afterend', link);
+        }
+      }
+    } catch (e) {}
+
+    try {
+      const revRaw = localStorage.getItem('revelatorium_reader_v1_state');
+      if (revRaw) {
+        const r = JSON.parse(revRaw);
+        const chunks = Array.isArray(r.readChunks) ? r.readChunks.length : 0;
+        const streak = r.streak || 1;
+        const progEl = document.getElementById('readerProgress');
+        if (progEl && chunks > 0) {
+          progEl.textContent = `${chunks} Chunks Read · ${streak}d Streak`;
+        }
+        const btn = document.getElementById('readerLaunchBtn');
+        const oldSub = document.getElementById('readerContinueLink');
+        if (oldSub) oldSub.remove();
+        const lastSec = r.lastSectionId || r.lastSection || r.currentSection || r.activeSection;
+        if (btn && lastSec) {
+          const link = document.createElement('a');
+          link.id = 'readerContinueLink';
+          link.href = `./02_The_Revelatorium_Reader_App/index.html?section=${encodeURIComponent(lastSec)}`;
+          link.style.cssText = 'display:block; text-align:center; font-size:12px; font-weight:600; color:#6ee7b7; text-decoration:none; padding:6px 8px; border-radius:10px; background:rgba(16,185,129,0.10); border:1px solid rgba(16,185,129,0.28);';
+          link.textContent = 'Continue Last Reading Section →';
+          btn.insertAdjacentElement('afterend', link);
+        }
+      }
+    } catch (e) {}
+  }
+
+  renderRootStats();
+  window.addEventListener('pageshow', renderRootStats);
+  window.addEventListener('storage', renderRootStats);
+  if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+ </script>
+<!-- SILVER_V23_ROOT_JS_START -->
+<script id="silverReleaseV23Root">
+(function() {
+  if (window.__silverV23RootInstalled) return;
+  window.__silverV23RootInstalled = true;
+
+  function enhanceRootLauncher() {
+    // 1. Show Rank & Seals count on The Cubit card
+    try {
+      const raw = localStorage.getItem('the_cubit_v5_state');
+      if (raw) {
+        const c = JSON.parse(raw);
+        const doneArr = Array.isArray(c.completed) ? c.completed : (c.completedLessons || []);
+        const validSet = typeof VALID_CUBIT_LESSONS !== 'undefined' ? VALID_CUBIT_LESSONS : new Set(doneArr);
+        const done = new Set(doneArr.filter(id => validSet.has(id)));
+        const n = done.size;
+        const t1 = ['t1_l1','t1_l2','t1_l3','t1_l4','t1_l5'].every(x => done.has(x));
+        const t2 = ['t2_l1','t2_l2','t2_l3','t2_l4','t2_l5'].every(x => done.has(x));
+        const t3 = ['t3_l1','t3_l2','t3_l3','t3_l4'].every(x => done.has(x));
+        const t4 = ['t4_l1','t4_l2','t4_l3','t4_l4'].every(x => done.has(x));
+        const t5 = ['t5_l1','t5_l2','t5_l3','t5_l4'].every(x => done.has(x));
+        const seals = (n >= 1 ? 1 : 0) + (t1?1:0) + (t2?1:0) + (t3?1:0) + (t4?1:0) + (t5?1:0) + (n >= 22 ? 1 : 0);
+        const rank = n >= 22 ? 'Revelatorium Master'
+          : n >= 18 ? 'Sky & Sylph Watcher'
+          : n >= 14 ? 'Radionic Analyst'
+          : n >= 10 ? 'Translation Adept'
+          : n >= 5  ? 'Cosmic Cartographer'
+          : n >= 1  ? 'Cubit Initiate'
+          : 'Seeker';
+        const progEl = document.getElementById('cubitProgress');
+        if (progEl) {
+          progEl.textContent = n > 0
+            ? `${n}/22 Lessons \u00B7 ${seals}/7 Seals (${rank})`
+            : '0 / 22 Lessons';
+        }
+      }
+    } catch (_e) {}
+
+    // 2. Patch Reader resume link to include exact &chunk= offset
+    try {
+      const revRaw = localStorage.getItem('revelatorium_reader_v1_state');
+      if (revRaw) {
+        const r = JSON.parse(revRaw);
+        const lastSec = r.lastSectionId || r.lastSection || r.currentSection || r.activeSection;
+        const lastChk = Number.isFinite(Number(r.lastChunkIdx)) ? Number(r.lastChunkIdx) : 0;
+        const link = document.getElementById('readerContinueLink');
+        if (link && lastSec) {
+          link.href = `./02_The_Revelatorium_Reader_App/index.html?section=${encodeURIComponent(lastSec)}&chunk=${lastChk}`;
+          link.textContent = lastChk > 0
+            ? `Continue Last Read (Part ${lastChk + 1}) \u2192`
+            : 'Continue Last Reading Section \u2192';
+        }
+      }
+    } catch (_e) {}
+  }
+
+  window.addEventListener('DOMContentLoaded', () => setTimeout(enhanceRootLauncher, 30));
+  window.addEventListener('pageshow', () => setTimeout(enhanceRootLauncher, 30));
+  window.addEventListener('storage', enhanceRootLauncher);
+})();
+</script>
+<!-- SILVER_V23_ROOT_JS_END -->
+<!-- SUITE_THEME_JS_START -->
+<script id="suiteThemeController">
+(function() {
+  const THEME_KEY = 'revelatorium_shared_theme_v1';
+  const THEMES = [
+    { id: 'obsidian', label: 'Obsidian' },
+    { id: 'midnight', label: 'Midnight' },
+    { id: 'sepia', label: 'Sepia' },
+    { id: 'day', label: 'Day' }
+  ];
+
+  function getSavedTheme() {
+    try {
+      const t = localStorage.getItem(THEME_KEY);
+      if (THEMES.some(x => x.id === t)) return t;
+    } catch (e) {}
+    return 'obsidian';
+  }
+
+  function applySuiteTheme(themeId, persist) {
+    const valid = THEMES.some(x => x.id === themeId) ? themeId : 'obsidian';
+    document.documentElement.setAttribute('data-theme', valid);
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, valid); } catch (e) {}
+    }
+    document.querySelectorAll('[data-suite-theme]').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-suite-theme') === valid);
+    });
+    const toggleBtn = document.getElementById('headerThemeToggle');
+    if (toggleBtn) {
+      const meta = THEMES.find(x => x.id === valid);
+      toggleBtn.textContent = 'Theme: ' + (meta ? meta.label : 'Obsidian');
+    }
+    // Sync Companion Reader prose surface if present
+    if (typeof state !== 'undefined' && typeof setReaderTheme === 'function' && !window.__inThemeSync) {
+      const readerMap = { obsidian: 'obsidian', midnight: 'obsidian', sepia: 'sepia', day: 'day' };
+      const mapped = readerMap[valid] || 'obsidian';
+      if (state.readerTheme !== mapped) {
+        window.__inThemeSync = true;
+        try {
+          state.readerTheme = mapped;
+          if (typeof saveState === 'function') saveState();
+          const ov = document.getElementById('readerOverlay');
+          if (ov && !ov.classList.contains('hidden') && typeof renderReaderChunk === 'function') {
+            renderReaderChunk();
+          }
+        } catch (e) {}
+        window.__inThemeSync = false;
+      }
+    }
+  }
+  window.applySuiteTheme = applySuiteTheme;
+
+  // Apply immediately before paint
+  applySuiteTheme(getSavedTheme(), false);
+
+  function mountThemeUI() {
+    const cur = getSavedTheme();
+    // Case A: Root Launcher (.wrap > .hero)
+    const hero = document.querySelector('main.wrap > header.hero');
+    if (hero && !document.getElementById('rootThemeBar')) {
+      const bar = document.createElement('div');
+      bar.id = 'rootThemeBar';
+      bar.className = 'theme-bar-float';
+      bar.innerHTML = '<span style="font-size:11px; font-weight:700; opacity:0.85; margin-right:4px;">Color Theme:</span>' +
+        THEMES.map(t => `<button type="button" data-suite-theme="${t.id}" class="theme-pill-btn ${t.id===cur?'active':''}">${t.label}</button>`).join('');
+      hero.insertBefore(bar, hero.firstChild);
+      bar.querySelectorAll('[data-suite-theme]').forEach(b => {
+        b.onclick = () => applySuiteTheme(b.getAttribute('data-suite-theme'), true);
+      });
+    }
+
+    // Case B: App Header inside Cubit or Reader (.app-header)
+    const appHeader = document.querySelector('#phoneFrame > header.app-header');
+    if (appHeader && !document.getElementById('headerThemeToggle')) {
+      const rightRow = appHeader.querySelector('.row');
+      const btn = document.createElement('button');
+      btn.id = 'headerThemeToggle';
+      btn.type = 'button';
+      btn.className = 'progress-pill';
+      btn.style.cursor = 'pointer';
+      btn.title = 'Switch Color Theme (Obsidian / Midnight / Sepia / Day)';
+      const meta = THEMES.find(x => x.id === cur);
+      btn.textContent = 'Theme: ' + (meta ? meta.label : 'Obsidian');
+      if (rightRow) rightRow.insertBefore(btn, rightRow.firstChild);
+      else appHeader.appendChild(btn);
+
+      const drawer = document.createElement('div');
+      drawer.id = 'suiteThemeDrawer';
+      drawer.className = 'theme-drawer hidden';
+      drawer.innerHTML = '<span style="font-size:10.5px; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Color Scheme</span>' +
+        '<div class="theme-drawer-btns">' +
+        THEMES.map(t => `<button type="button" data-suite-theme="${t.id}" class="theme-pill-btn ${t.id===cur?'active':''}">${t.label}</button>`).join('') +
+        '</div>';
+      appHeader.insertAdjacentElement('afterend', drawer);
+
+      btn.onclick = () => drawer.classList.toggle('hidden');
+      drawer.querySelectorAll('[data-suite-theme]').forEach(b => {
+        b.onclick = () => {
+          applySuiteTheme(b.getAttribute('data-suite-theme'), true);
+        };
+      });
+    }
+
+    // Hook Reader's built-in setReaderTheme so Aa theme buttons also sync globally
+    if (typeof window.setReaderTheme === 'function' && !window.__readerThemeWrapped) {
+      window.__readerThemeWrapped = true;
+      const origSet = window.setReaderTheme;
+      window.setReaderTheme = function(t) {
+        origSet(t);
+        if (!window.__inThemeSync) applySuiteTheme(t, true);
+      };
+    }
+
+    applySuiteTheme(cur, false);
+  }
+
+  window.addEventListener('DOMContentLoaded', mountThemeUI);
+  window.addEventListener('storage', e => { if (e.key === THEME_KEY) applySuiteTheme(getSavedTheme(), false); });
+  window.addEventListener('pageshow', () => applySuiteTheme(getSavedTheme(), false));
+})();
+</script>
+<!-- SUITE_THEME_JS_END -->
+</body>
+</html>

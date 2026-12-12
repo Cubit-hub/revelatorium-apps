@@ -640,6 +640,68 @@
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
  </script>
+<!-- SILVER_V23_ROOT_JS_START -->
+<script id="silverReleaseV23Root">
+(function() {
+  if (window.__silverV23RootInstalled) return;
+  window.__silverV23RootInstalled = true;
+
+  function enhanceRootLauncher() {
+    // 1. Show Rank & Seals count on The Cubit card
+    try {
+      const raw = localStorage.getItem('the_cubit_v5_state');
+      if (raw) {
+        const c = JSON.parse(raw);
+        const doneArr = Array.isArray(c.completed) ? c.completed : (c.completedLessons || []);
+        const validSet = typeof VALID_CUBIT_LESSONS !== 'undefined' ? VALID_CUBIT_LESSONS : new Set(doneArr);
+        const done = new Set(doneArr.filter(id => validSet.has(id)));
+        const n = done.size;
+        const t1 = ['t1_l1','t1_l2','t1_l3','t1_l4','t1_l5'].every(x => done.has(x));
+        const t2 = ['t2_l1','t2_l2','t2_l3','t2_l4','t2_l5'].every(x => done.has(x));
+        const t3 = ['t3_l1','t3_l2','t3_l3','t3_l4'].every(x => done.has(x));
+        const t4 = ['t4_l1','t4_l2','t4_l3','t4_l4'].every(x => done.has(x));
+        const t5 = ['t5_l1','t5_l2','t5_l3','t5_l4'].every(x => done.has(x));
+        const seals = (n >= 1 ? 1 : 0) + (t1?1:0) + (t2?1:0) + (t3?1:0) + (t4?1:0) + (t5?1:0) + (n >= 22 ? 1 : 0);
+        const rank = n >= 22 ? 'Revelatorium Master'
+          : n >= 18 ? 'Sky & Sylph Watcher'
+          : n >= 14 ? 'Radionic Analyst'
+          : n >= 10 ? 'Translation Adept'
+          : n >= 5  ? 'Cosmic Cartographer'
+          : n >= 1  ? 'Cubit Initiate'
+          : 'Seeker';
+        const progEl = document.getElementById('cubitProgress');
+        if (progEl) {
+          progEl.textContent = n > 0
+            ? `${n}/22 Lessons \u00B7 ${seals}/7 Seals (${rank})`
+            : '0 / 22 Lessons';
+        }
+      }
+    } catch (_e) {}
+
+    // 2. Patch Reader resume link to include exact &chunk= offset
+    try {
+      const revRaw = localStorage.getItem('revelatorium_reader_v1_state');
+      if (revRaw) {
+        const r = JSON.parse(revRaw);
+        const lastSec = r.lastSectionId || r.lastSection || r.currentSection || r.activeSection;
+        const lastChk = Number.isFinite(Number(r.lastChunkIdx)) ? Number(r.lastChunkIdx) : 0;
+        const link = document.getElementById('readerContinueLink');
+        if (link && lastSec) {
+          link.href = `./02_The_Revelatorium_Reader_App/index.html?section=${encodeURIComponent(lastSec)}&chunk=${lastChk}`;
+          link.textContent = lastChk > 0
+            ? `Continue Last Read (Part ${lastChk + 1}) \u2192`
+            : 'Continue Last Reading Section \u2192';
+        }
+      }
+    } catch (_e) {}
+  }
+
+  window.addEventListener('DOMContentLoaded', () => setTimeout(enhanceRootLauncher, 30));
+  window.addEventListener('pageshow', () => setTimeout(enhanceRootLauncher, 30));
+  window.addEventListener('storage', enhanceRootLauncher);
+})();
+</script>
+<!-- SILVER_V23_ROOT_JS_END -->
 <!-- SUITE_THEME_JS_START -->
 <script id="suiteThemeController">
 (function() {

@@ -1,10 +1,11 @@
-const CACHE_NAME = 'revelatorium-suite-pwa-v22';
+const CACHE_NAME = 'revelatorium-suite-pwa-v23';
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./01_The_Cubit_Theory_App/icon.svg",
-  "./02_The_Revelatorium_Reader_App/icon.svg"
+  "./02_The_Revelatorium_Reader_App/icon.svg",
+  "./01_The_Cubit_Theory_App/apple-touch-icon.png"
 ];
 
 self.addEventListener('install', event => {
@@ -18,7 +19,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k.startsWith('revelatorium-suite-pwa-') && k !== CACHE_NAME).map(k => caches.delete(k)))
+      Promise.all(keys.filter(k => k.startsWith('revelatorium-suite-') && k !== CACHE_NAME).map(k => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });

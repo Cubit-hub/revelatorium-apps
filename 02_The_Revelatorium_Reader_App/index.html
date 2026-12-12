@@ -603,6 +603,104 @@
   html[data-theme="day"] .nav-btn.active { color: #047857 !important; background: rgba(4, 120, 87, 0.12) !important; }
 </style>
 <!-- SUITE_THEME_CSS_END -->
+<!-- SILVER_V23_APP2_CSS_START -->
+<style id="silverV23MobileHeader">
+  @media (max-width: 430px) {
+    #headerThemeToggle {
+      padding: 5px 8px !important;
+      font-size: 11px !important;
+    }
+    #headerThemeToggle .theme-lbl-long { display: none !important; }
+    #headerThemeToggle .theme-lbl-short { display: inline !important; }
+  }
+  #headerThemeToggle .theme-lbl-short { display: none; }
+</style>
+<style id="silverV23ReaderStyles">
+  /* Fix Reader Sepia & Day contrast collisions */
+  html[data-theme="sepia"] .reader-surface-sepia .emerald-aura,
+  html[data-theme="sepia"] .emerald-aura {
+    background: #eef3ea !important;
+    color: #1f160d !important;
+    border-color: rgba(15, 118, 110, 0.45) !important;
+  }
+  html[data-theme="sepia"] .reader-surface-sepia .emerald-aura div,
+  html[data-theme="sepia"] .reader-surface-sepia .emerald-aura p,
+  html[data-theme="sepia"] .emerald-aura div {
+    color: #1f160d !important;
+  }
+  html[data-theme="day"] .reader-surface-day .emerald-aura,
+  html[data-theme="day"] .emerald-aura {
+    background: #ecfdf5 !important;
+    color: #0f172a !important;
+    border-color: rgba(4, 120, 87, 0.42) !important;
+  }
+  html[data-theme="day"] .reader-surface-day .emerald-aura div,
+  html[data-theme="day"] .reader-surface-day .emerald-aura p,
+  html[data-theme="day"] .emerald-aura div {
+    color: #0f172a !important;
+  }
+  html[data-theme="sepia"] #comfortBar {
+    background: #fbf6eb !important;
+    border-color: rgba(138, 83, 0, 0.36) !important;
+  }
+  html[data-theme="day"] #comfortBar {
+    background: #ffffff !important;
+    border-color: rgba(15, 23, 42, 0.18) !important;
+  }
+  html[data-theme="sepia"] #audioBar {
+    background: #f5eedf !important;
+    border-color: rgba(15, 118, 110, 0.42) !important;
+  }
+  html[data-theme="day"] #audioBar {
+    background: #f1f5f9 !important;
+    border-color: rgba(4, 120, 87, 0.35) !important;
+  }
+  html[data-theme="sepia"] [style*="color: #6ee7b7"],
+  html[data-theme="sepia"] [style*="color:#6ee7b7"],
+  html[data-theme="day"] [style*="color: #6ee7b7"],
+  html[data-theme="day"] [style*="color:#6ee7b7"],
+  html[data-theme="sepia"] [style*="color: #34d399"],
+  html[data-theme="day"] [style*="color: #34d399"] {
+    color: #047857 !important;
+  }
+  html[data-theme="sepia"] [style*="color: #ddd6fe"],
+  html[data-theme="day"] [style*="color: #ddd6fe"] {
+    color: #5b21b6 !important;
+  }
+  html[data-theme="sepia"] [style*="color: #a7f3d0"],
+  html[data-theme="day"] [style*="color: #a7f3d0"] {
+    color: #065f46 !important;
+    background: rgba(5, 150, 105, 0.12) !important;
+  }
+  .kokoro-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(200, 164, 93, 0.22);
+  }
+  .kokoro-prog-wrap {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.25);
+    overflow: hidden;
+  }
+  .kokoro-prog-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #10b981, #c8a45d);
+    transition: width 0.2s ease;
+  }
+  .pace-sub {
+    font-size: 9px;
+    color: var(--emerald);
+    font-weight: 700;
+    margin-top: 2px;
+  }
+</style>
+<!-- SILVER_V23_APP2_CSS_END -->
 </head>
 <body>
   <div class="stage">
@@ -777,7 +875,7 @@
               <div id="rTitle" style="font-family: var(--font-display); font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
             </div>
             <div class="row" style="flex-shrink: 0; gap: 5px;">
-              <button <button id="ttsHeaderBtn" onclick="toggleAudioBar()" class="btn btn-ghost btn-sm" style="color: #6ee7b7; border-color: rgba(16,185,129,0.45);" title="Read Aloud Audio">&#128266;</button>
+              <button id="ttsHeaderBtn" onclick="toggleAudioBar()" class="btn btn-ghost btn-sm" style="color: #6ee7b7; border-color: rgba(16,185,129,0.45);" title="Read Aloud Audio">&#128266;</button>
               <button onclick="toggleComfortBar()" class="btn btn-ghost btn-sm" title="Typography &amp; Theme">Aa</button>
               <button onclick="closeReader()" class="btn btn-ghost btn-sm" title="Close Reader">✕</button>
             </div>
@@ -2337,6 +2435,707 @@ if (!window.__readerSyncListenersAdded) {
   window.addEventListener('pageshow', pullReaderSharedBm);
 }
 </script>
+<!-- SILVER_V23_APP2_JS_START -->
+<script id="silverReleaseV23Reader">
+(function() {
+  if (window.__silverV23ReaderInstalled) return;
+  window.__silverV23ReaderInstalled = true;
+
+  // -------------------------------------------------------------------------
+  // 1. READER CORPUS CORRECTIONS (TRANSLATION, FOUNTAIN OF YOUTH, INNER CREATION, BRIDGES)
+  // -------------------------------------------------------------------------
+  function applyReaderCorpusFixes() {
+    const fixMap = {
+      translation: {
+        aliases: ['Melchizedek Translation', '5-Step Translation'],
+        anchor: '6D\u20133D \u00B7 5-Step Melchizedek Reasoning',
+        quick: 'A strict 5-step Melchizedek reasoning discipline (Statement of Being \u2192 Minor Premise \u2192 Major Premise \u2192 Conclusion \u2192 Absolute Statement of Being) using 6D Intelligence/Energy to dissolve Mentallized Illusions.',
+        detail: 'Formulated in the Melchizedek Worlds of the Magellanic Clouds ("Start with the answer"). Translating for others is the higher-frequency equivalent of praying for others; physical deathless merging at Level 33 is Transfiguration.',
+        source: 'Book II, Starrgrams 21 & 26'
+      },
+      fountain_of_youth: {
+        source: 'Book II, Starrgram 9'
+      },
+      inner_creation: {
+        aliases: ['13D Paradise', '12D\u20139D Rings'],
+        quick: 'Five eternal Intelligence-oriented dimensions: the pill-shaped 13D Island of Paradise surrounded by four donut-like rings (12D Wisdom, 11D Fulfillment, 10D Progression, 9D Harmony).',
+        source: 'Book I, Starrgram 7'
+      }
+    };
+
+    if (typeof CORPUS !== 'undefined' && CORPUS && Array.isArray(CORPUS.glossary)) {
+      CORPUS.glossary.forEach(g => {
+        if (g && fixMap[g.id]) Object.assign(g, fixMap[g.id]);
+      });
+      if (typeof rebuildGlossaryIndex === 'function') rebuildGlossaryIndex();
+    }
+
+    if (typeof CORPUS !== 'undefined' && CORPUS && Array.isArray(CORPUS.sections)) {
+      CORPUS.sections.forEach(sec => {
+        if (sec.section_id === 'book_1_00_preface' && Array.isArray(sec.cubit_lessons) && sec.cubit_lessons[0]) {
+          sec.cubit_lessons[0].lesson_id = 't1_l1';
+        }
+        if (sec.section_id === 'book_1_starrgram_01' && Array.isArray(sec.cubit_lessons) && sec.cubit_lessons[0]) {
+          sec.cubit_lessons[0].lesson_id = 't1_l1';
+        }
+        if (sec.section_id === 'book_2_starrgram_01' && Array.isArray(sec.cubit_lessons) && sec.cubit_lessons[0]) {
+          sec.cubit_lessons[0].lesson_id = 't3_l1';
+        }
+        if (sec.section_id === 'book_2_00_preface') {
+          sec.cubit_lessons = [{
+            track_num: 3,
+            track_title: 'Track 3 \u00B7 Soul Atoms, Inner Alignment & Translation',
+            lesson_title: 'Holy Grail, 5-Step Translation & Intones',
+            lesson_id: 't3_l4',
+            dimension_focus: ['6D', '5D', '4D', '3D'],
+            interactive_challenge: 'Practice 5-step Melchizedek Translation & Spine-to-Grail Manna induction.'
+          }];
+        }
+      });
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // 2. ADAPTIVE 'EST. FINISH' (ROLLING DAILY AVERAGE) + EXACT RESUME TRACKING
+  // -------------------------------------------------------------------------
+  function ensureDailyReads() {
+    if (typeof state === 'undefined' || !state) return {};
+    if (!state.dailyReads || typeof state.dailyReads !== 'object') {
+      state.dailyReads = {};
+      // Backfill existing read count onto today if user already read chunks before v23
+      if (Array.isArray(state.readChunks) && state.readChunks.length > 0 && state.lastReadDate) {
+        state.dailyReads[state.lastReadDate] = state.readChunks.length;
+      }
+    }
+    return state.dailyReads;
+  }
+
+  function computeAdaptivePace(unreadCount) {
+    const reads = ensureDailyReads();
+    const entries = Object.entries(reads).filter(([, cnt]) => Number(cnt) > 0).sort((a, b) => a[0].localeCompare(b[0]));
+    const totalLogged = entries.reduce((acc, [, c]) => acc + Number(c), 0);
+    const totalRead = Array.isArray(state.readChunks) ? state.readChunks.length : 0;
+
+    if (unreadCount <= 0) {
+      return { avgPerDay: 0, etaText: 'Complete!', subText: 'All read', hasPace: true };
+    }
+    if (totalRead === 0 || totalLogged === 0) {
+      return { avgPerDay: 0, etaText: 'Set Pace', subText: 'Read 1 chunk', hasPace: false };
+    }
+    // Use rolling last 7 active reading days so increasing speed cuts Est. Finish immediately
+    const recent = entries.slice(-7);
+    const recentSum = recent.reduce((acc, [, c]) => acc + Number(c), 0);
+    const avgPerDay = Math.max(0.5, recentSum / recent.length);
+    const daysLeft = Math.max(1, Math.ceil(unreadCount / avgPerDay));
+    const avgFmt = avgPerDay >= 10 ? Math.round(avgPerDay).toString() : avgPerDay.toFixed(1).replace(/\.0$/, '');
+    return {
+      avgPerDay,
+      etaText: `${daysLeft}d`,
+      subText: `${avgFmt}/day avg`,
+      hasPace: true
+    };
+  }
+
+  const prevMarkRead23 = window.markChunkRead;
+  if (typeof prevMarkRead23 === 'function') {
+    window.markChunkRead = function(cid) {
+      const wasUnread = (typeof state !== 'undefined' && Array.isArray(state.readChunks) && !state.readChunks.includes(cid));
+      const out = prevMarkRead23.apply(this, arguments);
+      if (wasUnread && typeof todayISO === 'function') {
+        const dr = ensureDailyReads();
+        const k = todayISO();
+        dr[k] = (Number(dr[k]) || 0) + 1;
+        if (typeof saveState === 'function') saveState();
+      }
+      return out;
+    };
+  }
+
+  const prevUpdateToday23 = window.updateTodayUI;
+  if (typeof prevUpdateToday23 === 'function') {
+    window.updateTodayUI = function() {
+      const out = prevUpdateToday23.apply(this, arguments);
+      try {
+        const plan = getDailyPlan();
+        const readCount = plan.flat.filter(c => plan.readSet.has(c.cid)).length;
+        const unreadCount = Math.max(0, plan.flat.length - readCount);
+        const pace = computeAdaptivePace(unreadCount);
+
+        const etaEl = document.getElementById('statEta');
+        if (etaEl) {
+          etaEl.textContent = pace.etaText;
+          let sub = document.getElementById('statEtaSub');
+          if (!sub && etaEl.parentElement) {
+            sub = document.createElement('div');
+            sub.id = 'statEtaSub';
+            sub.className = 'pace-sub';
+            etaEl.parentElement.appendChild(sub);
+          }
+          if (sub) sub.textContent = pace.subText;
+        }
+
+        // Honest 0d streak before first chunk read
+        const streakEl = document.getElementById('statStreak');
+        if (streakEl && readCount === 0) {
+          streakEl.textContent = '0d';
+        }
+
+        // Cap overwhelming backlog list cleanly (max 12 visible cards + Catch Up prompt)
+        const qList = document.getElementById('dailyQueueList');
+        if (qList && plan.queue.length > 12) {
+          const cards = Array.from(qList.children);
+          cards.slice(12).forEach(el => el.remove());
+          const extra = plan.queue.length - 12;
+          const note = document.createElement('div');
+          note.className = 'card row-between';
+          note.style.cssText = 'padding:10px 12px; font-size:11px;';
+          note.innerHTML = `<span style="color:var(--text-muted);">+${extra} more queued chunks</span>` +
+            `<button type="button" onclick="recalibrateToday()" class="btn btn-emerald btn-sm" style="min-height:28px; padding:3px 10px;">Reset Queue to Today</button>`;
+          qList.appendChild(note);
+        }
+      } catch (_e) {}
+      return out;
+    };
+  }
+
+  // Save exact live reading position (section + chunk) on EVERY turn
+  const prevRenderReaderChunk23 = window.renderReaderChunk;
+  if (typeof prevRenderReaderChunk23 === 'function') {
+    window.renderReaderChunk = function() {
+      const out = prevRenderReaderChunk23.apply(this, arguments);
+      try {
+        const sec = CORPUS.sections[rSecIdx];
+        if (sec && typeof state !== 'undefined') {
+          state.lastSectionId = sec.section_id;
+          state.lastChunkIdx = rChunkIdx;
+          if (typeof saveState === 'function') saveState();
+        }
+      } catch (_e) {}
+      return out;
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // 3. UPGRADED READ ALOUD: SENTENCE-CHUNKED SYSTEM VOICE + OPT-IN KOKORO-82M
+  // -------------------------------------------------------------------------
+  const KOKORO_VOICES = [
+    { id: 'af_heart',   label: 'Heart (US Female \u00B7 Warm)' },
+    { id: 'af_bella',   label: 'Bella (US Female \u00B7 Clear)' },
+    { id: 'af_sarah',   label: 'Sarah (US Female \u00B7 Calm)' },
+    { id: 'am_michael', label: 'Michael (US Male \u00B7 Rich)' },
+    { id: 'am_adam',    label: 'Adam (US Male \u00B7 Deep)' },
+    { id: 'bf_emma',    label: 'Emma (UK Female \u00B7 Crisp)' },
+    { id: 'bm_george',  label: 'George (UK Male \u00B7 Classic)' }
+  ];
+
+  // Inline Blob Module Worker for Kokoro-82M (zero server, zero bundler, ~92MB q8 cached)
+  const KOKORO_WORKER_SRC = `
+    let tts = null;
+    self.onmessage = async (e) => {
+      const msg = e.data || {};
+      if (msg.type === 'init') {
+        try {
+          if (!tts) {
+            self.postMessage({ type: 'status', text: 'Loading Kokoro-82M runtime...', pct: 4 });
+            const mod = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm');
+            const KokoroTTS = mod.KokoroTTS;
+            tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
+              dtype: 'q8',
+              device: 'wasm',
+              progress_callback: (info) => {
+                if (info && typeof info.progress === 'number') {
+                  self.postMessage({
+                    type: 'progress',
+                    pct: Math.max(5, Math.min(99, Math.round(info.progress))),
+                    file: info.file || 'model'
+                  });
+                }
+              }
+            });
+          }
+          self.postMessage({ type: 'ready' });
+        } catch (err) {
+          self.postMessage({ type: 'error', id: msg.id || 0, message: String((err && err.message) || err || 'Init failed') });
+        }
+        return;
+      }
+      if (msg.type === 'gen') {
+        try {
+          if (!tts) throw new Error('Kokoro-82M not initialized');
+          const out = await tts.generate(msg.text, { voice: msg.voice || 'af_heart' });
+          const raw = out.audio || out.data;
+          const sr = out.sampling_rate || out.sampleRate || 24000;
+          const f32 = raw instanceof Float32Array ? raw : new Float32Array(raw);
+          self.postMessage({ type: 'audio', id: msg.id, samples: f32, sampleRate: sr }, [f32.buffer]);
+        } catch (err) {
+          self.postMessage({ type: 'error', id: msg.id, message: String((err && err.message) || err || 'Synthesis failed') });
+        }
+      }
+    };
+  `;
+
+  let kokoroWorker = null;
+  let kokoroReady = false;
+  let kokoroLoading = false;
+  let kokoroReqId = 0;
+  const kokoroPending = new Map();
+  let currentAudioEl = null;
+  let currentAudioUrl = null;
+  let ttsSessionToken = 0;
+  let sentenceQueue = [];
+  let sIdx = 0;
+  let kokoroPrefetch = null; // { key, promise }
+
+  function getTtsEngine() {
+    return (typeof state !== 'undefined' && state.ttsEngine === 'kokoro') ? 'kokoro' : 'system';
+  }
+  function getKokoroVoice() {
+    return (typeof state !== 'undefined' && state.kokoroVoice) ? state.kokoroVoice : 'af_heart';
+  }
+
+  function cleanParagraphText(txt) {
+    return String(txt || '')
+      .replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, '$1')
+      .replace(/^#+\s*/gm, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function splitSentences(paraText) {
+    const clean = cleanParagraphText(paraText);
+    if (!clean) return [];
+    const parts = clean.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g) || [clean];
+    const out = [];
+    parts.forEach(seg => {
+      const s = seg.trim();
+      if (!s) return;
+      if (s.length <= 210) { out.push(s); return; }
+      // Split overly long sentences at commas/semicolons for Chrome speech & low-latency Kokoro
+      const words = s.split(' ');
+      let cur = '';
+      words.forEach(w => {
+        if ((cur + ' ' + w).length > 180 && cur) { out.push(cur.trim()); cur = w; }
+        else cur += (cur ? ' ' : '') + w;
+      });
+      if (cur.trim()) out.push(cur.trim());
+    });
+    return out;
+  }
+
+  function encodeWavUrl(samples, sampleRate) {
+    const numSamples = samples.length;
+    const buffer = new ArrayBuffer(44 + numSamples * 2);
+    const view = new DataView(buffer);
+    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + numSamples * 2, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, numSamples * 2, true);
+    let offset = 44;
+    for (let i = 0; i < numSamples; i++) {
+      const v = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(offset, v < 0 ? v * 0x8000 : v * 0x7FFF, true);
+      offset += 2;
+    }
+    return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+  }
+
+  function setKokoroProgress(pct, label) {
+    const wrap = document.getElementById('kokoroProgBox');
+    const fill = document.getElementById('kokoroProgFill');
+    const lbl = document.getElementById('ttsStatusLabel');
+    if (wrap) wrap.classList.toggle('hidden', pct <= 0 || pct >= 100);
+    if (fill) fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    if (lbl && label) lbl.textContent = label;
+  }
+
+  function ensureKokoroWorker() {
+    if (kokoroReady && kokoroWorker) return Promise.resolve();
+    if (kokoroLoading) {
+      return new Promise((res, rej) => {
+        const poll = setInterval(() => {
+          if (kokoroReady) { clearInterval(poll); res(); }
+          else if (!kokoroLoading) { clearInterval(poll); rej(new Error('Kokoro init cancelled')); }
+        }, 120);
+      });
+    }
+    kokoroLoading = true;
+    return new Promise((resolve, reject) => {
+      try {
+        const blob = new Blob([KOKORO_WORKER_SRC], { type: 'application/javascript' });
+        kokoroWorker = new Worker(URL.createObjectURL(blob), { type: 'module' });
+        kokoroWorker.onmessage = (e) => {
+          const msg = e.data || {};
+          if (msg.type === 'status') {
+            setKokoroProgress(msg.pct || 5, msg.text);
+          } else if (msg.type === 'progress') {
+            setKokoroProgress(msg.pct, `Downloading Kokoro-82M (${msg.pct}%)...`);
+          } else if (msg.type === 'ready') {
+            kokoroReady = true;
+            kokoroLoading = false;
+            setKokoroProgress(100, 'Kokoro-82M Ready');
+            resolve();
+          } else if (msg.type === 'audio') {
+            const p = kokoroPending.get(msg.id);
+            if (p) { kokoroPending.delete(msg.id); p.resolve(msg); }
+          } else if (msg.type === 'error') {
+            if (msg.id && kokoroPending.has(msg.id)) {
+              const p = kokoroPending.get(msg.id);
+              kokoroPending.delete(msg.id);
+              p.reject(new Error(msg.message));
+            } else {
+              kokoroLoading = false;
+              kokoroReady = false;
+              setKokoroProgress(0, 'AI Voice unavailable \u2014 using System Voice');
+              reject(new Error(msg.message));
+            }
+          }
+        };
+        kokoroWorker.onerror = (err) => {
+          kokoroLoading = false;
+          kokoroReady = false;
+          setKokoroProgress(0, 'AI Voice unavailable \u2014 using System Voice');
+          reject(new Error((err && err.message) || 'Worker load failed'));
+        };
+        kokoroWorker.postMessage({ type: 'init' });
+      } catch (err) {
+        kokoroLoading = false;
+        reject(err);
+      }
+    });
+  }
+
+  function synthKokoroSentence(text, voice) {
+    return new Promise((resolve, reject) => {
+      if (!kokoroWorker || !kokoroReady) { reject(new Error('Kokoro not ready')); return; }
+      const id = ++kokoroReqId;
+      kokoroPending.set(id, { resolve, reject });
+      kokoroWorker.postMessage({ type: 'gen', id, text, voice });
+    });
+  }
+
+  function cleanupAudioElement() {
+    if (currentAudioEl) {
+      try { currentAudioEl.pause(); currentAudioEl.onended = null; currentAudioEl.onerror = null; } catch (_e) {}
+      currentAudioEl = null;
+    }
+    if (currentAudioUrl) {
+      try { URL.revokeObjectURL(currentAudioUrl); } catch (_e) {}
+      currentAudioUrl = null;
+    }
+  }
+
+  function mountKokoroUI() {
+    const bar = document.getElementById('audioBar');
+    if (!bar || document.getElementById('kokoroControlRow')) return;
+    const row = document.createElement('div');
+    row.id = 'kokoroControlRow';
+    row.className = 'kokoro-row';
+    row.innerHTML = `
+      <span style="font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Engine</span>
+      <div class="row" style="gap:4px;">
+        <button type="button" id="engSystemBtn" onclick="S23_setTtsEngine('system')" class="btn btn-gold btn-sm" style="min-height:26px; padding:2px 8px; font-size:10px;">System</button>
+        <button type="button" id="engKokoroBtn" onclick="S23_setTtsEngine('kokoro')" class="btn btn-ghost btn-sm" style="min-height:26px; padding:2px 8px; font-size:10px;" title="Local neural voice (~92MB one-time cached download)">AI (Kokoro-82M)</button>
+      </div>`;
+    const prog = document.createElement('div');
+    prog.id = 'kokoroProgBox';
+    prog.className = 'kokoro-prog-wrap hidden';
+    prog.innerHTML = '<div id="kokoroProgFill" class="kokoro-prog-fill"></div>';
+    bar.appendChild(row);
+    bar.appendChild(prog);
+    syncVoiceDropdown();
+  }
+
+  function syncVoiceDropdown() {
+    const eng = getTtsEngine();
+    const sysBtn = document.getElementById('engSystemBtn');
+    const kokBtn = document.getElementById('engKokoroBtn');
+    if (sysBtn) sysBtn.className = `btn btn-sm ${eng === 'system' ? 'btn-gold' : 'btn-ghost'}`;
+    if (kokBtn) kokBtn.className = `btn btn-sm ${eng === 'kokoro' ? 'btn-emerald' : 'btn-ghost'}`;
+
+    const sel = document.getElementById('ttsVoiceSelect');
+    if (!sel) return;
+    if (eng === 'kokoro') {
+      const cur = getKokoroVoice();
+      sel.innerHTML = KOKORO_VOICES.map(v =>
+        `<option value="${v.id}" ${v.id === cur ? 'selected' : ''}>Kokoro \u00B7 ${v.label}</option>`
+      ).join('');
+    } else if (typeof populateVoices === 'function') {
+      populateVoices();
+    }
+  }
+
+  window.S23_setTtsEngine = function(eng) {
+    if (typeof state === 'undefined') return;
+    const wasPlaying = (typeof ttsState !== 'undefined' && ttsState.active && !ttsState.paused);
+    const curPara = (typeof ttsState !== 'undefined') ? ttsState.pIdx : 0;
+    if (typeof stopTts === 'function') stopTts();
+    state.ttsEngine = (eng === 'kokoro') ? 'kokoro' : 'system';
+    if (typeof saveState === 'function') saveState();
+    syncVoiceDropdown();
+    if (wasPlaying && typeof startTtsFromParagraph === 'function') {
+      startTtsFromParagraph(curPara);
+    }
+  };
+
+  // Override setTtsVoice, setTtsRate, toggleAudioBar, stopTts, toggleTtsPlay & speakCurrentParagraph
+  const origSetVoice = window.setTtsVoice;
+  window.setTtsVoice = function(val) {
+    if (getTtsEngine() === 'kokoro') {
+      state.kokoroVoice = val;
+      if (typeof saveState === 'function') saveState();
+      if (ttsState.active && !ttsState.paused) startTtsFromParagraph(ttsState.pIdx);
+      return;
+    }
+    if (typeof origSetVoice === 'function') return origSetVoice(val);
+  };
+
+  const origSetRate = window.setTtsRate;
+  window.setTtsRate = function(r) {
+    if (getTtsEngine() === 'kokoro') {
+      state.ttsRate = r;
+      if (typeof saveState === 'function') saveState();
+      if (typeof updateTtsUI === 'function') updateTtsUI();
+      if (currentAudioEl) {
+        currentAudioEl.playbackRate = r;
+        try { currentAudioEl.preservesPitch = true; } catch (_e) {}
+      }
+      return;
+    }
+    if (typeof origSetRate === 'function') return origSetRate(r);
+  };
+
+  const origToggleAudio = window.toggleAudioBar;
+  window.toggleAudioBar = function() {
+    mountKokoroUI();
+    const res = typeof origToggleAudio === 'function' ? origToggleAudio() : undefined;
+    syncVoiceDropdown();
+    return res;
+  };
+
+  window.stopTts = function() {
+    ttsSessionToken++;
+    kokoroPrefetch = null;
+    sentenceQueue = [];
+    sIdx = 0;
+    cleanupAudioElement();
+    if (typeof supportsSpeech === 'function' && supportsSpeech()) {
+      try { window.speechSynthesis.cancel(); } catch (_e) {}
+    }
+    if (typeof ttsState !== 'undefined') {
+      ttsState.active = false;
+      ttsState.paused = false;
+      ttsState.paras = [];
+      ttsState.pIdx = 0;
+    }
+    if (typeof clearSpeakingHighlights === 'function') clearSpeakingHighlights();
+    if (typeof updateTtsUI === 'function') updateTtsUI();
+  };
+
+  window.toggleTtsPlay = function() {
+    if (!ttsState.active) {
+      startTtsFromParagraph(0);
+      return;
+    }
+    if (getTtsEngine() === 'kokoro') {
+      if (ttsState.paused) {
+        ttsState.paused = false;
+        if (currentAudioEl) currentAudioEl.play().catch(() => {});
+      } else {
+        ttsState.paused = true;
+        if (currentAudioEl) currentAudioEl.pause();
+      }
+      if (typeof updateTtsUI === 'function') updateTtsUI();
+      return;
+    }
+    if (typeof supportsSpeech === 'function' && !supportsSpeech()) {
+      alert('Read Aloud audio is not supported in this browser.');
+      return;
+    }
+    if (ttsState.paused) {
+      ttsState.paused = false;
+      try { window.speechSynthesis.resume(); } catch (_e) {}
+    } else {
+      ttsState.paused = true;
+      try { window.speechSynthesis.pause(); } catch (_e) {}
+    }
+    if (typeof updateTtsUI === 'function') updateTtsUI();
+  };
+
+  function advanceAfterParagraph(token) {
+    if (token !== ttsSessionToken || !ttsState.active) return;
+    ttsState.pIdx++;
+    if (ttsState.pIdx >= ttsState.paras.length) {
+      const shouldAdv = ttsState.active && state.ttsAutoAdvance;
+      if (typeof clearSpeakingHighlights === 'function') clearSpeakingHighlights();
+      if (shouldAdv && typeof nextChunk === 'function') nextChunk(true);
+      else stopTts();
+      return;
+    }
+    speakCurrentParagraph();
+  }
+
+  function playNextSystemSentence(token) {
+    if (token !== ttsSessionToken || !ttsState.active) return;
+    if (sIdx >= sentenceQueue.length) { advanceAfterParagraph(token); return; }
+    const utt = new SpeechSynthesisUtterance(sentenceQueue[sIdx]);
+    utt.rate = state.ttsRate || 1.0;
+    const matchVoice = (ttsState.voices || []).find(v => v.name === state.ttsVoiceName);
+    if (matchVoice) utt.voice = matchVoice;
+    utt.onend = () => {
+      if (token !== ttsSessionToken || !ttsState.active) return;
+      sIdx++;
+      playNextSystemSentence(token);
+    };
+    utt.onerror = () => {
+      if (token !== ttsSessionToken) return;
+      stopTts();
+    };
+    window.speechSynthesis.speak(utt);
+  }
+
+  async function playNextKokoroSentence(token) {
+    if (token !== ttsSessionToken || !ttsState.active) return;
+    if (sIdx >= sentenceQueue.length) { advanceAfterParagraph(token); return; }
+    const voice = getKokoroVoice();
+    const curText = sentenceQueue[sIdx];
+    const key = `${voice}::${curText}`;
+    const lbl = document.getElementById('ttsStatusLabel');
+    try {
+      await ensureKokoroWorker();
+      if (token !== ttsSessionToken || !ttsState.active) return;
+      if (lbl) lbl.textContent = `AI Voice \u00B7 \u00B6 ${ttsState.pIdx + 1}/${ttsState.paras.length}`;
+      let audioMsg;
+      if (kokoroPrefetch && kokoroPrefetch.key === key) {
+        audioMsg = await kokoroPrefetch.promise;
+        kokoroPrefetch = null;
+      } else {
+        audioMsg = await synthKokoroSentence(curText, voice);
+      }
+      if (token !== ttsSessionToken || !ttsState.active) return;
+
+      // Look-ahead prefetch next sentence while current sentence plays
+      if (sIdx + 1 < sentenceQueue.length) {
+        const nextText = sentenceQueue[sIdx + 1];
+        kokoroPrefetch = {
+          key: `${voice}::${nextText}`,
+          promise: synthKokoroSentence(nextText, voice).catch(() => null)
+        };
+      }
+
+      cleanupAudioElement();
+      currentAudioUrl = encodeWavUrl(audioMsg.samples, audioMsg.sampleRate);
+      currentAudioEl = new Audio(currentAudioUrl);
+      currentAudioEl.playbackRate = state.ttsRate || 1.0;
+      try { currentAudioEl.preservesPitch = true; } catch (_e) {}
+      currentAudioEl.onended = () => {
+        if (token !== ttsSessionToken || !ttsState.active) return;
+        sIdx++;
+        playNextKokoroSentence(token);
+      };
+      currentAudioEl.onerror = () => {
+        if (token !== ttsSessionToken) return;
+        stopTts();
+      };
+      if (!ttsState.paused) {
+        await currentAudioEl.play();
+      }
+    } catch (_err) {
+      // Graceful fallback to sentence-chunked System Voice if offline / memory-limited
+      if (token !== ttsSessionToken || !ttsState.active) return;
+      state.ttsEngine = 'system';
+      if (typeof saveState === 'function') saveState();
+      syncVoiceDropdown();
+      if (lbl) lbl.textContent = 'Switched to System Voice';
+      if (typeof supportsSpeech === 'function' && supportsSpeech()) {
+        playNextSystemSentence(token);
+      } else {
+        stopTts();
+      }
+    }
+  }
+
+  window.speakCurrentParagraph = function() {
+    if (!ttsState.active || ttsState.pIdx >= ttsState.paras.length) {
+      const shouldAdv = ttsState.active && state.ttsAutoAdvance;
+      if (typeof clearSpeakingHighlights === 'function') clearSpeakingHighlights();
+      if (shouldAdv && typeof nextChunk === 'function') nextChunk(true);
+      else stopTts();
+      return;
+    }
+    const token = ++ttsSessionToken;
+    sentenceQueue = splitSentences(ttsState.paras[ttsState.pIdx]);
+    sIdx = 0;
+    if (!sentenceQueue.length) { advanceAfterParagraph(token); return; }
+    if (typeof highlightSpeakingParagraph === 'function') highlightSpeakingParagraph(ttsState.pIdx);
+    if (typeof updateTtsUI === 'function') updateTtsUI();
+
+    if (getTtsEngine() === 'kokoro') {
+      playNextKokoroSentence(token);
+    } else if (typeof supportsSpeech === 'function' && supportsSpeech()) {
+      try { window.speechSynthesis.cancel(); } catch (_e) {}
+      playNextSystemSentence(token);
+    } else {
+      stopTts();
+    }
+  };
+
+  // Compact mobile header theme button + deep-link URL cleanup
+  function polishReaderHeaderAndUrl() {
+    const btn = document.getElementById('headerThemeToggle');
+    if (btn && btn.dataset.s23Compact !== '1') {
+      btn.dataset.s23Compact = '1';
+      const syncLabel = () => {
+        const cur = (document.documentElement.getAttribute('data-theme') || 'obsidian');
+        const pretty = cur.charAt(0).toUpperCase() + cur.slice(1);
+        btn.innerHTML = `<span class="theme-lbl-long">Theme: ${pretty}</span><span class="theme-lbl-short" aria-label="Theme: ${pretty}">\uD83C\uDFA8</span>`;
+      };
+      syncLabel();
+      const origApply = window.applySuiteTheme;
+      if (typeof origApply === 'function' && !window.__s23ThemeCompactWrapped) {
+        window.__s23ThemeCompactWrapped = true;
+        window.applySuiteTheme = function() {
+          const res = origApply.apply(this, arguments);
+          syncLabel();
+          return res;
+        };
+      }
+    }
+    try {
+      const p = new URLSearchParams(window.location.search);
+      if (p.has('section') || p.has('term')) {
+        setTimeout(() => {
+          try { history.replaceState({}, '', window.location.pathname); } catch (_e) {}
+        }, 500);
+      }
+    } catch (_e) {}
+  }
+
+  function bootReaderSilver() {
+    applyReaderCorpusFixes();
+    mountKokoroUI();
+    polishReaderHeaderAndUrl();
+    if (typeof updateTodayUI === 'function') updateTodayUI();
+    if (typeof renderGlossary === 'function') renderGlossary();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(bootReaderSilver, 70));
+  } else {
+    setTimeout(bootReaderSilver, 70);
+  }
+})();
+</script>
+<!-- SILVER_V23_APP2_JS_END -->
 <!-- SUITE_THEME_JS_START -->
 <script id="suiteThemeController">
 (function() {
