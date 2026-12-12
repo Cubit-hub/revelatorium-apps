@@ -627,6 +627,81 @@
   }
 </style>
 <!-- SUITE_V26_CSS_END -->
+<!-- SUITE_V27_CSS_START -->
+<style id="suiteUpgradeV27Styles">
+  /* Wide Line Spacing Reading Comfort */
+  .v27-wide-leading .prose-body {
+    line-height: 2.08 !important;
+    letter-spacing: 0.015em;
+  }
+  .v27-wide-leading .prose-body p {
+    margin-bottom: 1.35em !important;
+  }
+
+  /* Pocket / Driving Giant-Button Audio Overlay */
+  .v27-pocket-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 48;
+    background: radial-gradient(circle at 50% 18%, rgba(16, 185, 129, 0.16), var(--bg-obsidian) 72%);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px 16px 24px;
+    gap: 14px;
+  }
+  .v27-pocket-overlay.hidden { display: none !important; }
+  .v27-pocket-btn-xl {
+    min-height: 68px !important;
+    font-size: 16px !important;
+    border-radius: 18px !important;
+  }
+  .v27-pocket-btn-lg {
+    min-height: 54px !important;
+    font-size: 13.5px !important;
+    border-radius: 15px !important;
+  }
+
+  /* Service Worker Update Ready Toast */
+  .v27-update-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 72px;
+    transform: translateX(-50%);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #065f46, #0f766e);
+    color: #f8fafc;
+    border: 1.5px solid #e8cc88;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .v27-update-toast.hidden { display: none !important; }
+
+  /* Spaced-Repetition Refresher Card */
+  .v27-refresh-card {
+    border: 1px solid rgba(167, 139, 250, 0.45) !important;
+  }
+
+  /* Reduced Motion Accessibility */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+<!-- SUITE_V27_CSS_END -->
 </head>
 <body>
   <main class="wrap">
@@ -852,11 +927,16 @@
   const IS_THEORY = !!document.getElementById('playerOverlay');
   const APP_MODE = IS_READER ? 'reader' : (IS_THEORY ? 'theory' : 'root');
 
+  // All 9 Solfeggio Frequencies (Hz)
+  const SOLFEGGIO_9 = [174, 285, 396, 417, 528, 639, 741, 852, 963];
+  const SOLF_TAPER = [0.062, 0.054, 0.046, 0.040, 0.036, 0.028, 0.022, 0.018, 0.014];
+
   const READER_TRACKS = [
     { id: 'none',           label: 'Off (Silence)' },
+    { id: 'solfeggio_9',    label: '\u25CE 9-Solfeggio Resonance (174\u2013963 Hz)' },
+    { id: 'harmonic_drone', label: '\u25CE Harmonic Grounding Drone (Pure)' },
     { id: 'heavenly_pad',   label: '\u2726 Heavenly Pad (Vocal-Carved)' },
     { id: 'celestial_harp', label: '\u2728 Celestial Harp & Shimmer' },
-    { id: 'harmonic_drone', label: '\u25CE Harmonic Grounding Drone' },
     { id: 'fireplace',      label: '\uD83D\uDD25 Crackling Fireplace' },
     { id: 'gentle_rain',    label: '\uD83C\uDF27 Gentle Rain' },
     { id: 'night_wind',     label: '\uD83C\uDF19 Night Wind & Soft Chimes' }
@@ -867,17 +947,20 @@
     { id: 'cosmic_pulse',       label: '\u25C8 Cosmic Pulse (Interactive)' },
     { id: 'crystalline_matrix', label: '\u2B21 Crystalline Matrix' },
     { id: 'deep_space',         label: '\u2726 Deep Space Observatory' },
+    { id: 'solfeggio_9',        label: '\u25CE 9-Solfeggio Resonance (174\u2013963 Hz)' },
+    { id: 'harmonic_drone',     label: '\u25CE Harmonic Grounding Drone (Pure)' },
     { id: 'heavenly_pad',       label: '\u2728 Heavenly Pad' },
     { id: 'gentle_rain',        label: '\uD83C\uDF27 Gentle Rain' }
   ];
 
-  // Everything strictly OFF by default
+  // Everything strictly OFF by default; solfUnderlay stays active behind non-grounding tracks once soundscape is turned on
   let prefs = {
     sfxEnabled: false,
     readerTrack: 'none',
     theoryTrack: 'none',
     ambientVol: 0.34,
     droneHz: 432,
+    solfUnderlay: true,
     wakeLockEnabled: false
   };
 
@@ -902,12 +985,12 @@
   }
 
   // -------------------------------------------------------------------------
-  // A. PROCEDURAL WEB AUDIO ENGINE (SFX + SOUNDSCAPES + SMOOTH FADES + DUCKING)
+  // A. PROCEDURAL WEB AUDIO ENGINE (SFX + 9-SOLFEGGIO + SOUNDSCAPES + DUCKING)
   // -------------------------------------------------------------------------
   let actx = null;
   let ambMaster = null;
   let ambDuck = null;
-  let activeNodes = null; // { stop: fn, id: string }
+  let activeNodes = null;
   let isDucked = false;
   let duckInterval = null;
   let lastSliderTick = 0;
@@ -943,7 +1026,6 @@
         out[i] = last * 3.2;
       }
     } else {
-      // Pink noise (Paul Kellet filter)
       let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
       for (let i = 0; i < len; i++) {
         const w = Math.random() * 2 - 1;
@@ -960,7 +1042,7 @@
     return buf;
   }
 
-  // --- UI Sound Effects ---
+  // --- Tactile UI Sound Effects ---
   function playTone(freq, dur, vol, type, endFreq) {
     if (!prefs.sfxEnabled) return;
     const ctx = ensureAudioCtx();
@@ -1001,6 +1083,42 @@
   };
   window.V26_SFX = SFX;
 
+  // --- Shared 9-Solfeggio Layer Builder (Full Track OR Near-Silent Underlay) ---
+  function addSolfeggio9Layer(ctx, dest, nodes, scaleMult, cutoffHz) {
+    const bus = ctx.createGain();
+    bus.gain.value = scaleMult;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = cutoffHz || 1300;
+    bus.connect(lp);
+    lp.connect(dest);
+    nodes.push(bus, lp);
+
+    SOLFEGGIO_9.forEach((hz, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      const baseG = SOLF_TAPER[idx] || 0.02;
+      osc.type = 'sine';
+      osc.frequency.value = hz;
+      g.gain.value = baseG;
+
+      // Gentle independent breathing modulation so all 9 frequencies shimmer smoothly
+      const lfo = ctx.createOscillator();
+      const lfoG = ctx.createGain();
+      lfo.type = 'sine';
+      lfo.frequency.value = 0.035 + idx * 0.011;
+      lfoG.gain.value = baseG * 0.22;
+      lfo.connect(lfoG);
+      lfoG.connect(g.gain);
+
+      osc.connect(g);
+      g.connect(bus);
+      osc.start();
+      lfo.start();
+      nodes.push(osc, g, lfo, lfoG);
+    });
+  }
+
   // --- Ambient Soundscape Synthesizers ---
   function buildTrackGraph(ctx, trackId, dest) {
     const nodes = [];
@@ -1038,48 +1156,11 @@
       o.stop(now + dur + 0.05);
     }
 
-    if (trackId === 'heavenly_pad') {
-      // Vocal-carved warm C-major/fifth ethereal pad (low-pass + gentle LFO)
-      const lp = ctx.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.value = 520;
-      lp.connect(trackGain);
-      nodes.push(lp);
-
-      const lfo = ctx.createOscillator();
-      const lfoG = ctx.createGain();
-      lfo.frequency.value = 0.07;
-      lfoG.gain.value = 180;
-      lfo.connect(lfoG);
-      lfoG.connect(lp.frequency);
-      lfo.start();
-      nodes.push(lfo, lfoG);
-
-      [130.81, 196.0, 261.63, 392.0, 523.25].forEach((f, idx) => {
-        regOsc(f, idx < 2 ? 'sine' : 'triangle', idx < 2 ? 0.11 : 0.045, lp);
-        regOsc(f * 1.003, 'sine', 0.035, lp);
-      });
-    } else if (trackId === 'celestial_harp') {
-      const lp = ctx.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.value = 1800;
-      lp.connect(trackGain);
-      nodes.push(lp);
-      // Soft underlying halo bed
-      regOsc(130.81, 'sine', 0.06, lp);
-      regOsc(196.0, 'sine', 0.04, lp);
-      const scale = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99];
-      const iv = setInterval(() => {
-        if (!actx || actx.state !== 'running') return;
-        const f = scale[Math.floor(Math.random() * scale.length)];
-        regChime(f, 2.8, 0.075, lp);
-        if (Math.random() < 0.35) {
-          setTimeout(() => regChime(f * 1.5, 2.2, 0.035, lp), 240);
-        }
-      }, 1900);
-      timers.push(iv);
-      regChime(392.0, 2.6, 0.065, lp);
+    if (trackId === 'solfeggio_9') {
+      // Dedicated 9-Solfeggio Resonance track (all 9 frequencies: 174-963 Hz)
+      addSolfeggio9Layer(ctx, trackGain, nodes, 0.92, 1350);
     } else if (trackId === 'harmonic_drone') {
+      // Grounding Drone left pure & untouched (396 / 432 / 528 Hz)
       const baseHz = Number(prefs.droneHz) || 432;
       const lp = ctx.createBiquadFilter();
       lp.type = 'lowpass';
@@ -1090,6 +1171,41 @@
       regOsc(baseHz, 'sine', 0.075, lp);
       regOsc(baseHz * 1.002, 'sine', 0.045, lp);
       regOsc((baseHz / 2) * 1.5, 'sine', 0.04, lp);
+    } else if (trackId === 'heavenly_pad') {
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 520;
+      lp.connect(trackGain);
+      nodes.push(lp);
+      const lfo = ctx.createOscillator();
+      const lfoG = ctx.createGain();
+      lfo.frequency.value = 0.07;
+      lfoG.gain.value = 180;
+      lfo.connect(lfoG);
+      lfoG.connect(lp.frequency);
+      lfo.start();
+      nodes.push(lfo, lfoG);
+      [130.81, 196.0, 261.63, 392.0, 523.25].forEach((f, idx) => {
+        regOsc(f, idx < 2 ? 'sine' : 'triangle', idx < 2 ? 0.11 : 0.045, lp);
+        regOsc(f * 1.003, 'sine', 0.035, lp);
+      });
+    } else if (trackId === 'celestial_harp') {
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 1800;
+      lp.connect(trackGain);
+      nodes.push(lp);
+      regOsc(130.81, 'sine', 0.06, lp);
+      regOsc(196.0, 'sine', 0.04, lp);
+      const scale = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99];
+      const iv = setInterval(() => {
+        if (!actx || actx.state !== 'running') return;
+        const f = scale[Math.floor(Math.random() * scale.length)];
+        regChime(f, 2.8, 0.075, lp);
+        if (Math.random() < 0.35) setTimeout(() => regChime(f * 1.5, 2.2, 0.035, lp), 240);
+      }, 1900);
+      timers.push(iv);
+      regChime(392.0, 2.6, 0.065, lp);
     } else if (trackId === 'fireplace') {
       const src = ctx.createBufferSource();
       src.buffer = createNoiseBuffer(ctx, 'brown');
@@ -1102,12 +1218,9 @@
       src.connect(lp); lp.connect(rg); rg.connect(trackGain);
       src.start();
       nodes.push(src, lp, rg);
-
-      // Gentle hearth flicker & occasional soft ember crackle
       const popBuf = createNoiseBuffer(ctx, 'pink');
       const iv = setInterval(() => {
-        if (!actx || actx.state !== 'running') return;
-        if (Math.random() > 0.55) return;
+        if (!actx || actx.state !== 'running' || Math.random() > 0.55) return;
         const now = ctx.currentTime;
         const ps = ctx.createBufferSource();
         ps.buffer = popBuf;
@@ -1163,7 +1276,6 @@
       }, 3400);
       timers.push(iv);
     } else if (trackId === 'cosmic_pulse') {
-      // Engaging soft rhythmic arpeggio & warm bass for interactive labs
       const lp = ctx.createBiquadFilter();
       lp.type = 'lowpass';
       lp.frequency.value = 920;
@@ -1205,6 +1317,11 @@
         regOsc(f, i < 2 ? 'sine' : 'triangle', i < 2 ? 0.11 : 0.032, lp);
         regOsc(f * 1.004, 'sine', 0.028, lp);
       });
+    }
+
+    // Near-silent 9-Solfeggio harmonic bed behind all other tracks (NOT harmonic_drone, NOT solfeggio_9 itself)
+    if (prefs.solfUnderlay !== false && trackId !== 'harmonic_drone' && trackId !== 'solfeggio_9' && trackId !== 'none') {
+      addSolfeggio9Layer(ctx, trackGain, nodes, 0.075, 1100);
     }
 
     return {
@@ -1328,6 +1445,17 @@
     else syncSoundDrawerUI();
   };
 
+  window.V27_toggleSolfUnderlay = function() {
+    prefs.solfUnderlay = !(prefs.solfUnderlay !== false);
+    savePrefs();
+    const cur = getActiveTrackId();
+    if (cur && cur !== 'none' && cur !== 'harmonic_drone' && cur !== 'solfeggio_9') {
+      startAmbient(cur);
+    } else {
+      syncSoundDrawerUI();
+    }
+  };
+
   // --- Screen Wake Lock ---
   let wakeLockSentinel = null;
   async function syncWakeLock() {
@@ -1349,7 +1477,6 @@
   };
   document.addEventListener('visibilitychange', syncWakeLock);
 
-  // Global delegated UI click & slider audio cues (no-op when sfxEnabled is false)
   document.addEventListener('click', (e) => {
     if (!prefs.sfxEnabled) return;
     const btn = e.target && e.target.closest('button, .queue-item, .b11-card');
@@ -1370,7 +1497,6 @@
     if (e.target && e.target.type === 'range') SFX.tick();
   }, true);
 
-  // Hook Badge / Lesson Mastery toast for shimmer chord
   const prevToast26 = window.showMilestoneToast;
   if (typeof prevToast26 === 'function') {
     window.showMilestoneToast = function() {
@@ -1379,7 +1505,6 @@
     };
   }
 
-  // Mount compact Soundscape Drawer in Theory App & Reader App headers
   function syncSoundDrawerUI() {
     const tId = getActiveTrackId();
     const isPlaying = !!(activeNodes && tId !== 'none');
@@ -1400,6 +1525,13 @@
       wlBtn.classList.toggle('on', !!prefs.wakeLockEnabled);
       wlBtn.textContent = prefs.wakeLockEnabled ? '\u2713 Keep Awake' : 'Wake Lock: Off';
     }
+    const bedBtn = document.getElementById('v27SolfBedBtn');
+    if (bedBtn) {
+      const bedOn = prefs.solfUnderlay !== false;
+      bedBtn.classList.toggle('on', bedOn);
+      bedBtn.textContent = bedOn ? '\u25CE 9-Solf Bed: On' : '9-Solf Bed: Off';
+      bedBtn.style.opacity = (tId === 'harmonic_drone' || tId === 'solfeggio_9') ? '0.45' : '1';
+    }
     const hzRow = document.getElementById('v26DroneHzRow');
     if (hzRow) {
       hzRow.classList.toggle('hidden', tId !== 'harmonic_drone');
@@ -1419,7 +1551,7 @@
     btn.type = 'button';
     btn.className = 'progress-pill';
     btn.style.cursor = 'pointer';
-    btn.title = 'Ambient Soundscapes, UI Clicks & Wake Lock (Off by default)';
+    btn.title = 'Ambient Soundscapes, 9-Solfeggio & UI Clicks (Off by default)';
     btn.textContent = '\uD83C\uDFB5';
     if (rightRow) rightRow.insertBefore(btn, rightRow.firstChild);
     else appHeader.appendChild(btn);
@@ -1446,8 +1578,8 @@
       </div>
       <div class="v26-sound-row">
         <button type="button" id="v26SfxBtn" onclick="V26_toggleSfx()" class="v26-chip-btn">Clicks: Off</button>
+        <button type="button" id="v27SolfBedBtn" onclick="V27_toggleSolfUnderlay()" class="v26-chip-btn on" title="Embeds all 9 Solfeggio frequencies almost silently behind other ambient tracks (Grounding Drone stays pure)">\u25CE 9-Solf Bed: On</button>
         <button type="button" id="v26WakeBtn" onclick="V26_toggleWakeLock()" class="v26-chip-btn">Wake Lock: Off</button>
-        <span style="font-size:9.5px; color:var(--text-muted);">Auto-ducks with TTS</span>
       </div>`;
 
     const themeDrawer = document.getElementById('suiteThemeDrawer');
@@ -1460,7 +1592,7 @@
   }
 
   // -------------------------------------------------------------------------
-  // B. ONE-CLICK PWA INSTALL (NATIVE beforeinstallprompt + iOS SAFARI GUIDE)
+  // B. ONE-CLICK PWA INSTALL + IN-APP SW UPDATE TOAST
   // -------------------------------------------------------------------------
   let deferredInstallPrompt = null;
   const isStandalone = () =>
@@ -1510,10 +1642,7 @@
       syncInstallButtons();
       return;
     }
-    if (isIOS()) {
-      showIosInstallModal();
-      return;
-    }
+    if (isIOS()) { showIosInstallModal(); return; }
     alert('To install: open your browser menu (three dots) and click "Install App" or "Add to Home Screen".');
   };
 
@@ -1527,6 +1656,42 @@
     });
   }
 
+  function showUpdateReadyToast() {
+    let toast = document.getElementById('v27UpdateToast');
+    if (!toast) {
+      toast = document.createElement('button');
+      toast.id = 'v27UpdateToast';
+      toast.type = 'button';
+      toast.className = 'v27-update-toast';
+      toast.textContent = '\u2726 New update ready \u2014 Tap to Refresh';
+      toast.onclick = () => window.location.reload();
+      document.body.appendChild(toast);
+    }
+    toast.classList.remove('hidden');
+  }
+
+  function watchServiceWorkerUpdates() {
+    if (!('serviceWorker' in navigator) || !window.location.protocol.startsWith('http')) return;
+    let hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController) showUpdateReadyToast();
+      hadController = true;
+    });
+    navigator.serviceWorker.getRegistration().then(reg => {
+      if (!reg) return;
+      if (reg.waiting && hadController) showUpdateReadyToast();
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            showUpdateReadyToast();
+          }
+        });
+      });
+    }).catch(() => {});
+  }
+
   // -------------------------------------------------------------------------
   // C. UNIFIED SUITE PROGRESS BACKUP & RESTORE (.json)
   // -------------------------------------------------------------------------
@@ -1535,13 +1700,14 @@
     'revelatorium_reader_v1_state',
     'revelatorium_shared_bookmarks_v1',
     'revelatorium_shared_theme_v1',
-    AUDIO_PREF_KEY
+    AUDIO_PREF_KEY,
+    'revelatorium_v27_wide_spacing'
   ];
 
   window.V26_exportSuiteBackup = function() {
     const dump = {
       app: 'The Revelatorium Companion Suite',
-      schema: 'suite_backup_v26',
+      schema: 'suite_backup_v27',
       exportedAt: new Date().toISOString(),
       storage: {}
     };
@@ -1588,7 +1754,6 @@
   };
 
   function mountInstallAndBackupCards() {
-    // 1. Root Launcher install card
     const instCard = document.querySelector('section.install-card');
     if (instCard && !document.getElementById('v26RootActionRow')) {
       const row = document.createElement('div');
@@ -1604,7 +1769,6 @@
       instCard.appendChild(row);
     }
 
-    // 2. Theory App modal (#cubitLinkModal .sheet)
     const cubitSheet = document.querySelector('#cubitLinkModal .sheet');
     if (cubitSheet && !document.getElementById('v26CubitBackupCard')) {
       const card = document.createElement('div');
@@ -1623,7 +1787,6 @@
       cubitSheet.appendChild(card);
     }
 
-    // 3. Reader App modal (#settingsModal .sheet)
     const readerSheet = document.querySelector('#settingsModal .sheet');
     if (readerSheet && !document.getElementById('v26ReaderBackupCard')) {
       const card = document.createElement('div');
@@ -1651,6 +1814,7 @@
   function bootV26Shared() {
     mountSoundDrawer();
     mountInstallAndBackupCards();
+    watchServiceWorkerUpdates();
   }
 
   if (document.readyState === 'loading') {

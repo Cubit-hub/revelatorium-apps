@@ -873,6 +873,81 @@
   }
 </style>
 <!-- SUITE_V26_CSS_END -->
+<!-- SUITE_V27_CSS_START -->
+<style id="suiteUpgradeV27Styles">
+  /* Wide Line Spacing Reading Comfort */
+  .v27-wide-leading .prose-body {
+    line-height: 2.08 !important;
+    letter-spacing: 0.015em;
+  }
+  .v27-wide-leading .prose-body p {
+    margin-bottom: 1.35em !important;
+  }
+
+  /* Pocket / Driving Giant-Button Audio Overlay */
+  .v27-pocket-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 48;
+    background: radial-gradient(circle at 50% 18%, rgba(16, 185, 129, 0.16), var(--bg-obsidian) 72%);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px 16px 24px;
+    gap: 14px;
+  }
+  .v27-pocket-overlay.hidden { display: none !important; }
+  .v27-pocket-btn-xl {
+    min-height: 68px !important;
+    font-size: 16px !important;
+    border-radius: 18px !important;
+  }
+  .v27-pocket-btn-lg {
+    min-height: 54px !important;
+    font-size: 13.5px !important;
+    border-radius: 15px !important;
+  }
+
+  /* Service Worker Update Ready Toast */
+  .v27-update-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 72px;
+    transform: translateX(-50%);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #065f46, #0f766e);
+    color: #f8fafc;
+    border: 1.5px solid #e8cc88;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .v27-update-toast.hidden { display: none !important; }
+
+  /* Spaced-Repetition Refresher Card */
+  .v27-refresh-card {
+    border: 1px solid rgba(167, 139, 250, 0.45) !important;
+  }
+
+  /* Reduced Motion Accessibility */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+<!-- SUITE_V27_CSS_END -->
 </head>
 <body>
   <div class="stage">
@@ -4447,11 +4522,16 @@ if (!window.__readerSyncListenersAdded) {
   const IS_THEORY = !!document.getElementById('playerOverlay');
   const APP_MODE = IS_READER ? 'reader' : (IS_THEORY ? 'theory' : 'root');
 
+  // All 9 Solfeggio Frequencies (Hz)
+  const SOLFEGGIO_9 = [174, 285, 396, 417, 528, 639, 741, 852, 963];
+  const SOLF_TAPER = [0.062, 0.054, 0.046, 0.040, 0.036, 0.028, 0.022, 0.018, 0.014];
+
   const READER_TRACKS = [
     { id: 'none',           label: 'Off (Silence)' },
+    { id: 'solfeggio_9',    label: '\u25CE 9-Solfeggio Resonance (174\u2013963 Hz)' },
+    { id: 'harmonic_drone', label: '\u25CE Harmonic Grounding Drone (Pure)' },
     { id: 'heavenly_pad',   label: '\u2726 Heavenly Pad (Vocal-Carved)' },
     { id: 'celestial_harp', label: '\u2728 Celestial Harp & Shimmer' },
-    { id: 'harmonic_drone', label: '\u25CE Harmonic Grounding Drone' },
     { id: 'fireplace',      label: '\uD83D\uDD25 Crackling Fireplace' },
     { id: 'gentle_rain',    label: '\uD83C\uDF27 Gentle Rain' },
     { id: 'night_wind',     label: '\uD83C\uDF19 Night Wind & Soft Chimes' }
@@ -4462,17 +4542,20 @@ if (!window.__readerSyncListenersAdded) {
     { id: 'cosmic_pulse',       label: '\u25C8 Cosmic Pulse (Interactive)' },
     { id: 'crystalline_matrix', label: '\u2B21 Crystalline Matrix' },
     { id: 'deep_space',         label: '\u2726 Deep Space Observatory' },
+    { id: 'solfeggio_9',        label: '\u25CE 9-Solfeggio Resonance (174\u2013963 Hz)' },
+    { id: 'harmonic_drone',     label: '\u25CE Harmonic Grounding Drone (Pure)' },
     { id: 'heavenly_pad',       label: '\u2728 Heavenly Pad' },
     { id: 'gentle_rain',        label: '\uD83C\uDF27 Gentle Rain' }
   ];
 
-  // Everything strictly OFF by default
+  // Everything strictly OFF by default; solfUnderlay stays active behind non-grounding tracks once soundscape is turned on
   let prefs = {
     sfxEnabled: false,
     readerTrack: 'none',
     theoryTrack: 'none',
     ambientVol: 0.34,
     droneHz: 432,
+    solfUnderlay: true,
     wakeLockEnabled: false
   };
 
@@ -4497,12 +4580,12 @@ if (!window.__readerSyncListenersAdded) {
   }
 
   // -------------------------------------------------------------------------
-  // A. PROCEDURAL WEB AUDIO ENGINE (SFX + SOUNDSCAPES + SMOOTH FADES + DUCKING)
+  // A. PROCEDURAL WEB AUDIO ENGINE (SFX + 9-SOLFEGGIO + SOUNDSCAPES + DUCKING)
   // -------------------------------------------------------------------------
   let actx = null;
   let ambMaster = null;
   let ambDuck = null;
-  let activeNodes = null; // { stop: fn, id: string }
+  let activeNodes = null;
   let isDucked = false;
   let duckInterval = null;
   let lastSliderTick = 0;
@@ -4538,7 +4621,6 @@ if (!window.__readerSyncListenersAdded) {
         out[i] = last * 3.2;
       }
     } else {
-      // Pink noise (Paul Kellet filter)
       let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
       for (let i = 0; i < len; i++) {
         const w = Math.random() * 2 - 1;
@@ -4555,7 +4637,7 @@ if (!window.__readerSyncListenersAdded) {
     return buf;
   }
 
-  // --- UI Sound Effects ---
+  // --- Tactile UI Sound Effects ---
   function playTone(freq, dur, vol, type, endFreq) {
     if (!prefs.sfxEnabled) return;
     const ctx = ensureAudioCtx();
@@ -4596,6 +4678,42 @@ if (!window.__readerSyncListenersAdded) {
   };
   window.V26_SFX = SFX;
 
+  // --- Shared 9-Solfeggio Layer Builder (Full Track OR Near-Silent Underlay) ---
+  function addSolfeggio9Layer(ctx, dest, nodes, scaleMult, cutoffHz) {
+    const bus = ctx.createGain();
+    bus.gain.value = scaleMult;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = cutoffHz || 1300;
+    bus.connect(lp);
+    lp.connect(dest);
+    nodes.push(bus, lp);
+
+    SOLFEGGIO_9.forEach((hz, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      const baseG = SOLF_TAPER[idx] || 0.02;
+      osc.type = 'sine';
+      osc.frequency.value = hz;
+      g.gain.value = baseG;
+
+      // Gentle independent breathing modulation so all 9 frequencies shimmer smoothly
+      const lfo = ctx.createOscillator();
+      const lfoG = ctx.createGain();
+      lfo.type = 'sine';
+      lfo.frequency.value = 0.035 + idx * 0.011;
+      lfoG.gain.value = baseG * 0.22;
+      lfo.connect(lfoG);
+      lfoG.connect(g.gain);
+
+      osc.connect(g);
+      g.connect(bus);
+      osc.start();
+      lfo.start();
+      nodes.push(osc, g, lfo, lfoG);
+    });
+  }
+
   // --- Ambient Soundscape Synthesizers ---
   function buildTrackGraph(ctx, trackId, dest) {
     const nodes = [];
@@ -4633,48 +4751,11 @@ if (!window.__readerSyncListenersAdded) {
       o.stop(now + dur + 0.05);
     }
 
-    if (trackId === 'heavenly_pad') {
-      // Vocal-carved warm C-major/fifth ethereal pad (low-pass + gentle LFO)
-      const lp = ctx.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.value = 520;
-      lp.connect(trackGain);
-      nodes.push(lp);
-
-      const lfo = ctx.createOscillator();
-      const lfoG = ctx.createGain();
-      lfo.frequency.value = 0.07;
-      lfoG.gain.value = 180;
-      lfo.connect(lfoG);
-      lfoG.connect(lp.frequency);
-      lfo.start();
-      nodes.push(lfo, lfoG);
-
-      [130.81, 196.0, 261.63, 392.0, 523.25].forEach((f, idx) => {
-        regOsc(f, idx < 2 ? 'sine' : 'triangle', idx < 2 ? 0.11 : 0.045, lp);
-        regOsc(f * 1.003, 'sine', 0.035, lp);
-      });
-    } else if (trackId === 'celestial_harp') {
-      const lp = ctx.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.value = 1800;
-      lp.connect(trackGain);
-      nodes.push(lp);
-      // Soft underlying halo bed
-      regOsc(130.81, 'sine', 0.06, lp);
-      regOsc(196.0, 'sine', 0.04, lp);
-      const scale = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99];
-      const iv = setInterval(() => {
-        if (!actx || actx.state !== 'running') return;
-        const f = scale[Math.floor(Math.random() * scale.length)];
-        regChime(f, 2.8, 0.075, lp);
-        if (Math.random() < 0.35) {
-          setTimeout(() => regChime(f * 1.5, 2.2, 0.035, lp), 240);
-        }
-      }, 1900);
-      timers.push(iv);
-      regChime(392.0, 2.6, 0.065, lp);
+    if (trackId === 'solfeggio_9') {
+      // Dedicated 9-Solfeggio Resonance track (all 9 frequencies: 174-963 Hz)
+      addSolfeggio9Layer(ctx, trackGain, nodes, 0.92, 1350);
     } else if (trackId === 'harmonic_drone') {
+      // Grounding Drone left pure & untouched (396 / 432 / 528 Hz)
       const baseHz = Number(prefs.droneHz) || 432;
       const lp = ctx.createBiquadFilter();
       lp.type = 'lowpass';
@@ -4685,6 +4766,41 @@ if (!window.__readerSyncListenersAdded) {
       regOsc(baseHz, 'sine', 0.075, lp);
       regOsc(baseHz * 1.002, 'sine', 0.045, lp);
       regOsc((baseHz / 2) * 1.5, 'sine', 0.04, lp);
+    } else if (trackId === 'heavenly_pad') {
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 520;
+      lp.connect(trackGain);
+      nodes.push(lp);
+      const lfo = ctx.createOscillator();
+      const lfoG = ctx.createGain();
+      lfo.frequency.value = 0.07;
+      lfoG.gain.value = 180;
+      lfo.connect(lfoG);
+      lfoG.connect(lp.frequency);
+      lfo.start();
+      nodes.push(lfo, lfoG);
+      [130.81, 196.0, 261.63, 392.0, 523.25].forEach((f, idx) => {
+        regOsc(f, idx < 2 ? 'sine' : 'triangle', idx < 2 ? 0.11 : 0.045, lp);
+        regOsc(f * 1.003, 'sine', 0.035, lp);
+      });
+    } else if (trackId === 'celestial_harp') {
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 1800;
+      lp.connect(trackGain);
+      nodes.push(lp);
+      regOsc(130.81, 'sine', 0.06, lp);
+      regOsc(196.0, 'sine', 0.04, lp);
+      const scale = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99];
+      const iv = setInterval(() => {
+        if (!actx || actx.state !== 'running') return;
+        const f = scale[Math.floor(Math.random() * scale.length)];
+        regChime(f, 2.8, 0.075, lp);
+        if (Math.random() < 0.35) setTimeout(() => regChime(f * 1.5, 2.2, 0.035, lp), 240);
+      }, 1900);
+      timers.push(iv);
+      regChime(392.0, 2.6, 0.065, lp);
     } else if (trackId === 'fireplace') {
       const src = ctx.createBufferSource();
       src.buffer = createNoiseBuffer(ctx, 'brown');
@@ -4697,12 +4813,9 @@ if (!window.__readerSyncListenersAdded) {
       src.connect(lp); lp.connect(rg); rg.connect(trackGain);
       src.start();
       nodes.push(src, lp, rg);
-
-      // Gentle hearth flicker & occasional soft ember crackle
       const popBuf = createNoiseBuffer(ctx, 'pink');
       const iv = setInterval(() => {
-        if (!actx || actx.state !== 'running') return;
-        if (Math.random() > 0.55) return;
+        if (!actx || actx.state !== 'running' || Math.random() > 0.55) return;
         const now = ctx.currentTime;
         const ps = ctx.createBufferSource();
         ps.buffer = popBuf;
@@ -4758,7 +4871,6 @@ if (!window.__readerSyncListenersAdded) {
       }, 3400);
       timers.push(iv);
     } else if (trackId === 'cosmic_pulse') {
-      // Engaging soft rhythmic arpeggio & warm bass for interactive labs
       const lp = ctx.createBiquadFilter();
       lp.type = 'lowpass';
       lp.frequency.value = 920;
@@ -4800,6 +4912,11 @@ if (!window.__readerSyncListenersAdded) {
         regOsc(f, i < 2 ? 'sine' : 'triangle', i < 2 ? 0.11 : 0.032, lp);
         regOsc(f * 1.004, 'sine', 0.028, lp);
       });
+    }
+
+    // Near-silent 9-Solfeggio harmonic bed behind all other tracks (NOT harmonic_drone, NOT solfeggio_9 itself)
+    if (prefs.solfUnderlay !== false && trackId !== 'harmonic_drone' && trackId !== 'solfeggio_9' && trackId !== 'none') {
+      addSolfeggio9Layer(ctx, trackGain, nodes, 0.075, 1100);
     }
 
     return {
@@ -4923,6 +5040,17 @@ if (!window.__readerSyncListenersAdded) {
     else syncSoundDrawerUI();
   };
 
+  window.V27_toggleSolfUnderlay = function() {
+    prefs.solfUnderlay = !(prefs.solfUnderlay !== false);
+    savePrefs();
+    const cur = getActiveTrackId();
+    if (cur && cur !== 'none' && cur !== 'harmonic_drone' && cur !== 'solfeggio_9') {
+      startAmbient(cur);
+    } else {
+      syncSoundDrawerUI();
+    }
+  };
+
   // --- Screen Wake Lock ---
   let wakeLockSentinel = null;
   async function syncWakeLock() {
@@ -4944,7 +5072,6 @@ if (!window.__readerSyncListenersAdded) {
   };
   document.addEventListener('visibilitychange', syncWakeLock);
 
-  // Global delegated UI click & slider audio cues (no-op when sfxEnabled is false)
   document.addEventListener('click', (e) => {
     if (!prefs.sfxEnabled) return;
     const btn = e.target && e.target.closest('button, .queue-item, .b11-card');
@@ -4965,7 +5092,6 @@ if (!window.__readerSyncListenersAdded) {
     if (e.target && e.target.type === 'range') SFX.tick();
   }, true);
 
-  // Hook Badge / Lesson Mastery toast for shimmer chord
   const prevToast26 = window.showMilestoneToast;
   if (typeof prevToast26 === 'function') {
     window.showMilestoneToast = function() {
@@ -4974,7 +5100,6 @@ if (!window.__readerSyncListenersAdded) {
     };
   }
 
-  // Mount compact Soundscape Drawer in Theory App & Reader App headers
   function syncSoundDrawerUI() {
     const tId = getActiveTrackId();
     const isPlaying = !!(activeNodes && tId !== 'none');
@@ -4995,6 +5120,13 @@ if (!window.__readerSyncListenersAdded) {
       wlBtn.classList.toggle('on', !!prefs.wakeLockEnabled);
       wlBtn.textContent = prefs.wakeLockEnabled ? '\u2713 Keep Awake' : 'Wake Lock: Off';
     }
+    const bedBtn = document.getElementById('v27SolfBedBtn');
+    if (bedBtn) {
+      const bedOn = prefs.solfUnderlay !== false;
+      bedBtn.classList.toggle('on', bedOn);
+      bedBtn.textContent = bedOn ? '\u25CE 9-Solf Bed: On' : '9-Solf Bed: Off';
+      bedBtn.style.opacity = (tId === 'harmonic_drone' || tId === 'solfeggio_9') ? '0.45' : '1';
+    }
     const hzRow = document.getElementById('v26DroneHzRow');
     if (hzRow) {
       hzRow.classList.toggle('hidden', tId !== 'harmonic_drone');
@@ -5014,7 +5146,7 @@ if (!window.__readerSyncListenersAdded) {
     btn.type = 'button';
     btn.className = 'progress-pill';
     btn.style.cursor = 'pointer';
-    btn.title = 'Ambient Soundscapes, UI Clicks & Wake Lock (Off by default)';
+    btn.title = 'Ambient Soundscapes, 9-Solfeggio & UI Clicks (Off by default)';
     btn.textContent = '\uD83C\uDFB5';
     if (rightRow) rightRow.insertBefore(btn, rightRow.firstChild);
     else appHeader.appendChild(btn);
@@ -5041,8 +5173,8 @@ if (!window.__readerSyncListenersAdded) {
       </div>
       <div class="v26-sound-row">
         <button type="button" id="v26SfxBtn" onclick="V26_toggleSfx()" class="v26-chip-btn">Clicks: Off</button>
+        <button type="button" id="v27SolfBedBtn" onclick="V27_toggleSolfUnderlay()" class="v26-chip-btn on" title="Embeds all 9 Solfeggio frequencies almost silently behind other ambient tracks (Grounding Drone stays pure)">\u25CE 9-Solf Bed: On</button>
         <button type="button" id="v26WakeBtn" onclick="V26_toggleWakeLock()" class="v26-chip-btn">Wake Lock: Off</button>
-        <span style="font-size:9.5px; color:var(--text-muted);">Auto-ducks with TTS</span>
       </div>`;
 
     const themeDrawer = document.getElementById('suiteThemeDrawer');
@@ -5055,7 +5187,7 @@ if (!window.__readerSyncListenersAdded) {
   }
 
   // -------------------------------------------------------------------------
-  // B. ONE-CLICK PWA INSTALL (NATIVE beforeinstallprompt + iOS SAFARI GUIDE)
+  // B. ONE-CLICK PWA INSTALL + IN-APP SW UPDATE TOAST
   // -------------------------------------------------------------------------
   let deferredInstallPrompt = null;
   const isStandalone = () =>
@@ -5105,10 +5237,7 @@ if (!window.__readerSyncListenersAdded) {
       syncInstallButtons();
       return;
     }
-    if (isIOS()) {
-      showIosInstallModal();
-      return;
-    }
+    if (isIOS()) { showIosInstallModal(); return; }
     alert('To install: open your browser menu (three dots) and click "Install App" or "Add to Home Screen".');
   };
 
@@ -5122,6 +5251,42 @@ if (!window.__readerSyncListenersAdded) {
     });
   }
 
+  function showUpdateReadyToast() {
+    let toast = document.getElementById('v27UpdateToast');
+    if (!toast) {
+      toast = document.createElement('button');
+      toast.id = 'v27UpdateToast';
+      toast.type = 'button';
+      toast.className = 'v27-update-toast';
+      toast.textContent = '\u2726 New update ready \u2014 Tap to Refresh';
+      toast.onclick = () => window.location.reload();
+      document.body.appendChild(toast);
+    }
+    toast.classList.remove('hidden');
+  }
+
+  function watchServiceWorkerUpdates() {
+    if (!('serviceWorker' in navigator) || !window.location.protocol.startsWith('http')) return;
+    let hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController) showUpdateReadyToast();
+      hadController = true;
+    });
+    navigator.serviceWorker.getRegistration().then(reg => {
+      if (!reg) return;
+      if (reg.waiting && hadController) showUpdateReadyToast();
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            showUpdateReadyToast();
+          }
+        });
+      });
+    }).catch(() => {});
+  }
+
   // -------------------------------------------------------------------------
   // C. UNIFIED SUITE PROGRESS BACKUP & RESTORE (.json)
   // -------------------------------------------------------------------------
@@ -5130,13 +5295,14 @@ if (!window.__readerSyncListenersAdded) {
     'revelatorium_reader_v1_state',
     'revelatorium_shared_bookmarks_v1',
     'revelatorium_shared_theme_v1',
-    AUDIO_PREF_KEY
+    AUDIO_PREF_KEY,
+    'revelatorium_v27_wide_spacing'
   ];
 
   window.V26_exportSuiteBackup = function() {
     const dump = {
       app: 'The Revelatorium Companion Suite',
-      schema: 'suite_backup_v26',
+      schema: 'suite_backup_v27',
       exportedAt: new Date().toISOString(),
       storage: {}
     };
@@ -5183,7 +5349,6 @@ if (!window.__readerSyncListenersAdded) {
   };
 
   function mountInstallAndBackupCards() {
-    // 1. Root Launcher install card
     const instCard = document.querySelector('section.install-card');
     if (instCard && !document.getElementById('v26RootActionRow')) {
       const row = document.createElement('div');
@@ -5199,7 +5364,6 @@ if (!window.__readerSyncListenersAdded) {
       instCard.appendChild(row);
     }
 
-    // 2. Theory App modal (#cubitLinkModal .sheet)
     const cubitSheet = document.querySelector('#cubitLinkModal .sheet');
     if (cubitSheet && !document.getElementById('v26CubitBackupCard')) {
       const card = document.createElement('div');
@@ -5218,7 +5382,6 @@ if (!window.__readerSyncListenersAdded) {
       cubitSheet.appendChild(card);
     }
 
-    // 3. Reader App modal (#settingsModal .sheet)
     const readerSheet = document.querySelector('#settingsModal .sheet');
     if (readerSheet && !document.getElementById('v26ReaderBackupCard')) {
       const card = document.createElement('div');
@@ -5246,6 +5409,7 @@ if (!window.__readerSyncListenersAdded) {
   function bootV26Shared() {
     mountSoundDrawer();
     mountInstallAndBackupCards();
+    watchServiceWorkerUpdates();
   }
 
   if (document.readyState === 'loading') {
@@ -5626,6 +5790,834 @@ if (!window.__readerSyncListenersAdded) {
 })();
 </script>
 <!-- READER_V26_QOL_JS_END -->
+<!-- SUITE_V27_QOL_JS_START -->
+<script id="suitePolishQolV27">
+(function() {
+  if (window.__suitePolishV27Installed) return;
+  window.__suitePolishV27Installed = true;
+
+  const IS_READER = !!document.getElementById('readerOverlay');
+  const IS_THEORY = !!document.getElementById('playerOverlay');
+  const WIDE_KEY = 'revelatorium_v27_wide_spacing';
+
+  // -------------------------------------------------------------------------
+  // 1. GLOSSARY BACK-TRAIL (BOTH THEORY & READER APPS)
+  // -------------------------------------------------------------------------
+  let glossTrail = [];
+  let steppingBack = false;
+
+  function syncGlossBackBtn() {
+    const modal = document.getElementById('gmModal');
+    if (!modal) return;
+    let backBtn = document.getElementById('v27GlossBackBtn');
+    const bmBtn = document.getElementById('gmBmBtn');
+    if (!backBtn && bmBtn && bmBtn.parentElement) {
+      backBtn = document.createElement('button');
+      backBtn.id = 'v27GlossBackBtn';
+      backBtn.type = 'button';
+      backBtn.className = 'btn btn-ghost btn-sm hidden';
+      backBtn.textContent = '\u2190 Back';
+      backBtn.onclick = () => {
+        if (glossTrail.length <= 1) return;
+        glossTrail.pop();
+        const prevId = glossTrail[glossTrail.length - 1];
+        steppingBack = true;
+        try { if (typeof openGlossary === 'function') openGlossary(prevId); } finally { steppingBack = false; }
+        syncGlossBackBtn();
+      };
+      bmBtn.parentElement.insertBefore(backBtn, bmBtn);
+    }
+    if (backBtn) backBtn.classList.toggle('hidden', glossTrail.length <= 1);
+  }
+
+  if (typeof window.openGlossary === 'function') {
+    const origOpenG = window.openGlossary;
+    window.openGlossary = function(id) {
+      const modal = document.getElementById('gmModal');
+      const wasHidden = !modal || modal.classList.contains('hidden');
+      if (!steppingBack) {
+        if (wasHidden) glossTrail = [id];
+        else if (glossTrail[glossTrail.length - 1] !== id) glossTrail.push(id);
+      }
+      const res = origOpenG.apply(this, arguments);
+      syncGlossBackBtn();
+      return res;
+    };
+  }
+  if (typeof window.closeGlossary === 'function') {
+    const origCloseG = window.closeGlossary;
+    window.closeGlossary = function() {
+      glossTrail = [];
+      syncGlossBackBtn();
+      return origCloseG.apply(this, arguments);
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // 2. WEB SHARE HELPER (NATIVE SHARE SHEET + CLIPBOARD FALLBACK)
+  // -------------------------------------------------------------------------
+  async function shareOrCopy(title, text, url, btnEl) {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text, url });
+        return;
+      } catch (_e) {}
+    }
+    const payload = `${text}\n${url}`;
+    try {
+      await navigator.clipboard.writeText(payload);
+      if (btnEl) {
+        const old = btnEl.textContent;
+        btnEl.textContent = '\u2713 Link Copied';
+        setTimeout(() => { btnEl.textContent = old; }, 1600);
+      }
+    } catch (_e) {
+      prompt('Copy share link:', payload);
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // 3. READER APP: POCKET / DRIVING MODE + WIDE LINE SPACING + WEB SHARE
+  // -------------------------------------------------------------------------
+  if (IS_READER) {
+    let pocketTimer = null;
+
+    function isAbMode() {
+      const box = document.getElementById('abPlayerBox');
+      return !!(box && !box.classList.contains('hidden'));
+    }
+
+    function syncPocketOverlay() {
+      const ov = document.getElementById('v27PocketOverlay');
+      if (!ov || ov.classList.contains('hidden')) return;
+      const sec = (typeof CORPUS !== 'undefined' && CORPUS.sections) ? CORPUS.sections[rSecIdx] : null;
+      const tEl = document.getElementById('v27PkTitle');
+      const sEl = document.getElementById('v27PkSub');
+      const pBtn = document.getElementById('v27PkPlayBtn');
+      const curEl = document.getElementById('v27PkCur');
+      const durEl = document.getElementById('v27PkDur');
+      const scr = document.getElementById('v27PkScrub');
+      const scrubRow = document.getElementById('v27PkScrubRow');
+
+      if (sec) {
+        if (tEl) tEl.textContent = sec.title || sec.label;
+        if (sEl) sEl.textContent = `${sec.label} \u00B7 Part ${rChunkIdx + 1}/${sec.chunks.length}`;
+      }
+
+      if (isAbMode()) {
+        const abPlay = document.getElementById('abPlayBtn');
+        const abCur = document.getElementById('abCurTime');
+        const abDur = document.getElementById('abDurTime');
+        const abScr = document.getElementById('abScrub');
+        const playing = !!(abPlay && String(abPlay.textContent || '').includes('Pause'));
+        if (pBtn) pBtn.textContent = playing ? '\u23F8 Pause Audiobook' : '\u25B6 Play Audiobook';
+        if (curEl && abCur) curEl.textContent = abCur.textContent;
+        if (durEl && abDur) durEl.textContent = abDur.textContent;
+        if (scr && abScr) scr.value = abScr.value;
+        if (scrubRow) scrubRow.classList.remove('hidden');
+      } else {
+        const ttsPlay = document.getElementById('ttsPlayBtn');
+        const ttsLbl = document.getElementById('ttsStatusLabel');
+        const playing = !!(ttsPlay && String(ttsPlay.textContent || '').includes('Pause'));
+        if (pBtn) pBtn.textContent = playing ? '\u23F8 Pause Read Aloud' : '\u25B6 Listen Read Aloud';
+        if (sEl && ttsLbl && ttsLbl.textContent) sEl.textContent = `${sec ? sec.label : ''} \u00B7 ${ttsLbl.textContent}`;
+        if (scrubRow) scrubRow.classList.add('hidden');
+      }
+    }
+
+    window.V27_openPocketMode = function() {
+      const frame = document.getElementById('phoneFrame');
+      if (!frame) return;
+      let ov = document.getElementById('v27PocketOverlay');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'v27PocketOverlay';
+        ov.className = 'v27-pocket-overlay hidden';
+        ov.innerHTML = `
+          <div class="row-between">
+            <span class="badge" style="background:rgba(16,185,129,0.2); color:#6ee7b7; border:1px solid rgba(16,185,129,0.45);">\uD83D\uDE97 Pocket / Driving Mode</span>
+            <button type="button" onclick="V27_closePocketMode()" class="btn btn-ghost btn-sm">Exit \u2715</button>
+          </div>
+          <div class="stack" style="text-align:center; padding:6px 4px;">
+            <div id="v27PkSub" style="font-size:11.5px; color:var(--gold-light); font-weight:700; text-transform:uppercase; letter-spacing:0.6px;"></div>
+            <h2 id="v27PkTitle" style="font-family:var(--font-display); font-size:21px; margin:0; line-height:1.3;"></h2>
+            <div id="v27PkScrubRow" class="row hidden" style="gap:8px; margin-top:8px;">
+              <span id="v27PkCur" class="ab-time">0:00</span>
+              <input id="v27PkScrub" class="ab-scrub" type="range" min="0" max="1000" value="0" oninput="if(typeof G24_scrubAb==='function') G24_scrubAb(this.value);" />
+              <span id="v27PkDur" class="ab-time">0:00</span>
+            </div>
+          </div>
+          <div class="stack">
+            <button type="button" id="v27PkPlayBtn" onclick="V27_pocketPlayToggle()" class="btn btn-gold v27-pocket-btn-xl" style="width:100%;">\u25B6 Play</button>
+            <div class="grid-2">
+              <button type="button" onclick="V27_pocketBack()" class="btn btn-ghost v27-pocket-btn-lg">\u21BA -15s / Prev</button>
+              <button type="button" onclick="V27_pocketFwd()" class="btn btn-ghost v27-pocket-btn-lg">+30s / Next \u21BB</button>
+            </div>
+            <div class="grid-2">
+              <button type="button" onclick="if(typeof G24_cycleSleep==='function') G24_cycleSleep();" class="btn btn-ghost btn-sm g24-sleep-btn">Sleep: Off</button>
+              <button type="button" onclick="if(typeof nextChunk==='function'){ nextChunk(true); setTimeout(V27_syncPocketNow, 150); }" class="btn btn-emerald btn-sm">Next Part \u2192</button>
+            </div>
+          </div>`;
+        frame.appendChild(ov);
+      }
+      ov.classList.remove('hidden');
+      syncPocketOverlay();
+      if (pocketTimer) clearInterval(pocketTimer);
+      pocketTimer = setInterval(syncPocketOverlay, 300);
+    };
+    window.V27_syncPocketNow = syncPocketOverlay;
+
+    window.V27_closePocketMode = function() {
+      const ov = document.getElementById('v27PocketOverlay');
+      if (ov) ov.classList.add('hidden');
+      if (pocketTimer) { clearInterval(pocketTimer); pocketTimer = null; }
+    };
+
+    window.V27_pocketPlayToggle = function() {
+      if (isAbMode() && typeof G24_toggleAudiobook === 'function') G24_toggleAudiobook();
+      else if (typeof toggleTtsPlay === 'function') toggleTtsPlay();
+      setTimeout(syncPocketOverlay, 120);
+    };
+    window.V27_pocketBack = function() {
+      if (isAbMode() && typeof G24_skipAb === 'function') G24_skipAb(-15);
+      else if (typeof prevChunk === 'function') prevChunk();
+      setTimeout(syncPocketOverlay, 120);
+    };
+    window.V27_pocketFwd = function() {
+      if (isAbMode() && typeof G24_skipAb === 'function') G24_skipAb(30);
+      else if (typeof nextChunk === 'function') nextChunk(true);
+      setTimeout(syncPocketOverlay, 120);
+    };
+
+    // Wide Line Spacing toggle inside Reader Aa comfort bar
+    function applyWideSpacing(enabled, save) {
+      document.documentElement.classList.toggle('v27-wide-leading', !!enabled);
+      if (save) { try { localStorage.setItem(WIDE_KEY, enabled ? '1' : '0'); } catch (_e) {} }
+      const b = document.getElementById('v27WideSpaceBtn');
+      if (b) b.textContent = enabled ? 'Spacing: Wide' : 'Spacing: Normal';
+    }
+    window.V27_toggleWideSpacing = function() {
+      const cur = document.documentElement.classList.contains('v27-wide-leading');
+      applyWideSpacing(!cur, true);
+    };
+
+    function mountReaderV27Controls() {
+      try { applyWideSpacing(localStorage.getItem(WIDE_KEY) === '1', false); } catch (_e) {}
+
+      // Add Spacing toggle to #comfortBar
+      const cb = document.getElementById('comfortBar');
+      if (cb && !document.getElementById('v27WideSpaceBtn')) {
+        const row = document.createElement('div');
+        row.className = 'row-between';
+        row.style.marginTop = '8px';
+        row.innerHTML = `<span style="font-size:10.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Line Spacing</span>
+          <button type="button" id="v27WideSpaceBtn" onclick="V27_toggleWideSpacing()" class="btn btn-ghost btn-sm" style="min-height:28px;">Spacing: Normal</button>`;
+        cb.appendChild(row);
+        applyWideSpacing(document.documentElement.classList.contains('v27-wide-leading'), false);
+      }
+
+      // Add Pocket Mode button into #audioBar top row
+      const playBtn = document.getElementById('ttsPlayBtn');
+      if (playBtn && playBtn.parentElement && !document.getElementById('v27PocketOpenBtn')) {
+        const pk = document.createElement('button');
+        pk.id = 'v27PocketOpenBtn';
+        pk.type = 'button';
+        pk.className = 'btn btn-ghost btn-sm';
+        pk.style.cssText = 'min-height:30px; padding:3px 8px; font-size:10.5px; color:var(--gold-light);';
+        pk.title = 'Open Giant-Button Pocket / Driving Audio Mode';
+        pk.textContent = '\uD83D\uDE97 Pocket';
+        pk.onclick = window.V27_openPocketMode;
+        playBtn.parentElement.insertBefore(pk, playBtn);
+      }
+    }
+
+    // Add Share button next to Copy Quote inside Reader chunk view
+    const prevRenderChk27 = window.renderReaderChunk;
+    if (typeof prevRenderChk27 === 'function') {
+      window.renderReaderChunk = function() {
+        const out = prevRenderChk27.apply(this, arguments);
+        setTimeout(() => {
+          const cp = document.getElementById('v26CopyQuoteBtn');
+          if (cp && !document.getElementById('v27SharePassageBtn')) {
+            const sh = document.createElement('button');
+            sh.id = 'v27SharePassageBtn';
+            sh.type = 'button';
+            sh.className = 'btn btn-ghost btn-sm';
+            sh.textContent = '\uD83D\uDCE4';
+            sh.title = 'Share passage & direct deep-link';
+            sh.onclick = () => {
+              const sec = CORPUS.sections[rSecIdx];
+              const chk = sec && sec.chunks && sec.chunks[rChunkIdx];
+              if (!sec || !chk) return;
+              const excerpt = String(chk.text || '').replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, '$1').replace(/^#+\s*/gm, '').trim().slice(0, 220) + '\u2026';
+              const deepUrl = `${window.location.origin}${window.location.pathname}?section=${encodeURIComponent(sec.section_id)}&chunk=${rChunkIdx}`;
+              shareOrCopy(`${sec.label} \u2014 ${sec.title}`, `"${excerpt}" \u2014 The Revelatorium (${sec.label})`, deepUrl, sh);
+            };
+            cp.insertAdjacentElement('afterend', sh);
+          }
+        }, 40);
+        return out;
+      };
+    }
+
+    const prevCloseR27 = window.closeReader;
+    if (typeof prevCloseR27 === 'function') {
+      window.closeReader = function() {
+        window.V27_closePocketMode();
+        return prevCloseR27.apply(this, arguments);
+      };
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => setTimeout(mountReaderV27Controls, 180));
+    } else {
+      setTimeout(mountReaderV27Controls, 180);
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // 4. THEORY APP: DAILY 3-QUESTION SPACED-REPETITION REFRESHER + LESSON SHARE
+  // -------------------------------------------------------------------------
+  if (IS_THEORY) {
+    const REFRESHER_BANK = {
+      t1_l1: { q: 'What two causeless realities co-existed in the 18D Great Even Pool of Darkness?', o: ['Intelligent Breath & Tiny Particles of Substance', 'Matter & Anti-Matter galaxies', 'Gravity & Electromagnetism'], a: 0, exp: 'Book I SG 2: Singular pulsating Intelligent Breath (Alpha) and countless Tiny Particles of Substance (Omega).' },
+      t1_l2: { q: 'In the 14D Starr of David, which triangle is downward-pointing (+) and which is upward-pointing (\u2212)?', o: ['Downward Upper = + Son (Intelligence); Upward Lower = \u2212 Daughter (Substance)', 'Both triangles carry negative polarity', 'Upward = Father; Downward = Gravity only'], a: 0, exp: 'Book I SG 3: Downward Upper Triangle (+ Son/Intelligence) interlocks with upward Lower Triangle (\u2212 Daughter/Substance).' },
+      t1_l3: { q: 'What is a Cubit in The Intelligent Design of Creation?', o: ['A unit of elbow-to-fingertip length', 'The 14D Cube & Sphere projected corner-to-corner into a 13D hexagon ("a whatisit")', 'A 3D chemical molecule'], a: 1, exp: 'Book I SG 5: "A cubit is not a howlongisit, it is a whatisit" \u2014 the 13D living working genome.' },
+      t1_l4: { q: 'Why does cross-legged posture stall at 108 instead of the 144 frequencies of Solar Law?', o: ['It blocks the 36 frequencies of Capricorn, Aquarius & Pisces (knees, ankles, feet)', 'There are only 108 stars in the galaxy', 'Solar Law has 108 facets'], a: 0, exp: 'Book I SG 5: 12\u00D712 = 144 Solar Law facets minus 3\u00D712 = 36 blocked lower-limb frequencies = 108.' },
+      t1_l5: { q: 'Why does Cubistic expansion use Rods rather than packing cubits like a tight honeycomb?', o: ['A honeycomb blocks open Staff energy radiation', 'Honeycombs have five sides', 'Rods are only used in 3D'], a: 0, exp: 'Book I SG 6: Rod-guided expansion lets Staffs radiate freely while keeping individual domains distinct.' },
+      t2_l1: { q: 'What happens to a Soul Atom\'s orientation when crossing the 8D Transformational Void?', o: ['It rotates 90\u00B0 (shifting Intelligence from 12:00 to 3:00) while in passive stasis', 'It merges into the 18D Pool', 'It splits into 199 copies'], a: 0, exp: 'Book I SG 7: 8D rotates Inner Creation frequencies 90\u00B0 into the Outer Creation.' },
+      t2_l2: { q: 'How many astral levels comprise the 4th Dimension, and which level marks Transfiguration?', o: ['12 levels; Level 12', '49 levels (7\u00D77 octaves); Level 33 marks Transfiguration', '7 levels; Level 7'], a: 1, exp: 'Book I SG 8 & Book II SG 6: 4D expands into 7 sub-octaves \u00D7 7 levels = 49 astral states; Level 33 stamps 5D on 4D.' },
+      t2_l3: { q: 'Which dimensions constitute the Galactic Underworld in Book I, Starrgram 9?', o: ['The 3rd and 4th dimensions (Matter Substance engine room beneath 5D)', 'The 1st and 2nd dimensions only', 'The 9th through 13th dimensions'], a: 0, exp: 'Book I SG 9: 3D and 4D form the normally unpopulated Matter Substance engine room upholding 5D.' },
+      t2_l4: { q: 'Where do Time Lines actually exist according to Book I, Starrgram 10?', o: ['Strictly inside 3D/4D-interred consciousness as a by-product of photon inertia', 'Inside every star and planet across 18 dimensions', 'Only inside the 14D Cube and Sphere'], a: 0, exp: 'Book I SG 10: Stars and planets are never in a time line, and in 5D+ time is unknown.' },
+      t2_l5: { q: 'Where is the new 8th Super Universe being built, and how are its cubits oriented?', o: ['Between the parts of Andromeda\'s atoms, built bottom-up with 180\u00B0 inverted Daughter Y cubits', 'Outside the 18th Dimension', 'Inside Earth\'s core'], a: 0, exp: 'Book I SG 12: Female Anti-Matter Super Universe built bottom-up by Ascendancy inside Andromeda\'s inter-atomic space.' },
+      t3_l1: { q: 'What does the Akasic z-axis (Golden Chord) connect every Soul Atom to forever?', o: ['The 16D Absolute Lake of Intelligence and Energy', 'Earth\'s magnetic North Pole', 'The 3D physical body'], a: 0, exp: 'Book II SG 2: x = Inner Christ, y = Outer works, z = unbreakable Golden Chord to the 16D Lake.' },
+      t3_l2: { q: 'Where do split Soul Mate Pairs exist, and what is Adopted Fruit?', o: ['3D-only due to Earth\'s animal matrix; worthy outer-consciousness gains absorbed upward into the Soul Atom', 'In 13D Paradise; discarded physical bodies', 'In 8D Void; 3D memories erased'], a: 0, exp: 'Book II SGs 3 & 5: In 5D+ you are unified Androgen; 3D splits one Ovarian Atom. Adopted Fruit = worthy gains absorbed upward.' },
+      t3_l3: { q: 'What are the bodily and consciousness halves of 6-6-6 in Book II, Starrgram 10?', o: ['Carbon-12 (6p/6n/6e) and the 3, 7 & 11 o\'clock Lower Triangle cubits (3\u00D76)', 'Carbon-7 and the Upper Triangle', 'Six stars and six moons'], a: 0, exp: 'Book II SG 10: Physical Carbon-12 (2-strand animal DNA) + 3/7/11 o\'clock Lower Triangle animal Id underlay.' },
+      t3_l4: { q: 'What is Translation in Book II, Starrgram 21?', o: ['A 5-step Melchizedek reasoning sequence using 6D I/E to dissolve Mentallized Illusions', 'Physical deathless body merge (that is Transfiguration)', 'Silent cross-legged mantra chanting'], a: 0, exp: 'Book II SG 21: Statement of Being \u2192 Minor Premise \u2192 Major Premise \u2192 Conclusion \u2192 Absolute Statement of Being.' },
+      t4_l1: { q: 'What protects Earth\'s unstable lower-4D NPlus static during Armageddon cleanup?', o: ['An emerald-green Love field projected by the outer-Pluto Heavenly Host fleet', 'The ~1,000 quarantined Tin Pots', 'Jet contrails'], a: 0, exp: 'Book III SGs 18 & 19: The 5D Heavenly Host projects an emerald-green Love field around Earth while clearing Stygian static.' },
+      t4_l2: { q: 'How do Negative and Positive Anchor Ship sky arrays differ visually?', o: ['Negative = dense cotton-wad base + bold center flume; Positive = empty blue V & white cloud V', 'Both look identical', 'Anchor arrays stretch horizontally with no apex'], a: 0, exp: 'Book III SGs 2 & 3: Both converge 10\u00B0\u201315\u00B0 above the horizon; Negative is attractive/dense, Positive is projective/V-cutout.' },
+      t4_l3: { q: 'Where does an Anchor Ship\'s opposite-pole partner sit, and do Mobile Scouts also pair up?', o: ['180\u00B0 opposite across the sky; yes, Mobile Scouts also project in pairs', '90\u00B0 away; Mobile Scouts are always solo', 'Directly underground'], a: 0, exp: 'Book III SGs 2 & 19: Magnetic monopoles cannot exist alone anywhere in Creation \u2014 Anchor, Mother/Father, and Mobile Scouts all pair up.' },
+      t4_l4: { q: 'How do Mother Ships and Father Ships differ in fleet role and cloud tell?', o: ['Mother Ships carry ships (tubes/tendrils); Father Ships carry people (frills/eyelashes)', 'Father Ships teleport in from Pluto alone', 'Mother Ships never pair with Father Ships'], a: 0, exp: 'Book III SGs 5, 6 & 19: Mother Ships carry ships (drop off & move out); Father Ships carry people and linger longer.' },
+      t5_l1: { q: 'What carves a Radionic Fall Hole in a lower cloud deck?', o: ['Outward magnetic field pressure from a low-hovering Mother or Father Ship', 'Lightning strikes only', 'Surface heat'], a: 0, exp: 'Book III SGs 6 & 11: Magnetic pressure pushes cloud moisture back, revealing Father eyelash frills or Mother tendrils.' },
+      t5_l2: { q: 'At what solar elevation do noonday circumhorizontal arcs ignite on Radionic clouds?', o: ['High noonday Sun above 58\u00B0 (58\u00B0\u201375\u00B0 sweet spot)', 'Below 10\u00B0 at sunset only', 'At midnight'], a: 0, exp: 'Book III SGs 11 & 15: High noonday sunlight (>58\u00B0) refracts through ionized Radionic clouds & Fall Holes.' },
+      t5_l3: { q: 'In virtual 3D sightings, how do Positive vs. Negative Mobile Scout Ships appear?', o: ['Positive = molybdenum-silver saucers/pills ("M&Ms"); Negative = dark blobs', 'Both appear as solid metallic tin pots', 'Only visible at 10\u00B0 horizon apex'], a: 0, exp: 'Book III SG 16: Even when solid-looking, virtual Mobile Scout projections let a bird or baseball pass right through.' },
+      t5_l4: { q: 'How do Bipolar Pleiadian Ship clouds differ from Monopole Radionic Ship clouds?', o: ['Pleiadian = parallel bar-magnet/grill lines & trapezoidal forms; Radionic = outward-fanning radial lines & ovals', 'Pleiadian ships are 4D Sylphs', 'Both produce identical radial spokes'], a: 0, exp: 'Book III SG 19: Pleiadian ships carry both poles on one craft \u2192 parallel lines & trapezoidal condensates/Fall Holes.' }
+    };
+
+    let refItems = [];
+    let refAns = [];
+    let refOpen = false;
+
+    function pickNewRefresher() {
+      const done = (typeof state !== 'undefined' && Array.isArray(state.completed)) ? state.completed : [];
+      const pool = done.filter(id => REFRESHER_BANK[id]);
+      const shuffled = pool.slice().sort(() => Math.random() - 0.5);
+      refItems = shuffled.slice(0, Math.min(3, shuffled.length)).map(id => ({ id, ...REFRESHER_BANK[id] }));
+      refAns = refItems.map(() => null);
+    }
+
+    window.V27_toggleRefresher = function() {
+      refOpen = !refOpen;
+      if (refOpen && !refItems.length) pickNewRefresher();
+      renderRefresherCard();
+    };
+    window.V27_shuffleRefresher = function() {
+      pickNewRefresher();
+      refOpen = true;
+      renderRefresherCard();
+    };
+    window.V27_pickRefAns = function(qi, oi) {
+      refAns[qi] = oi;
+      renderRefresherCard();
+    };
+
+    function renderRefresherCard() {
+      const learnSec = document.getElementById('tab-learn');
+      const tracksEl = document.getElementById('tracksList');
+      if (!learnSec || !tracksEl) return;
+      const doneCount = (typeof state !== 'undefined' && Array.isArray(state.completed))
+        ? state.completed.filter(id => REFRESHER_BANK[id]).length : 0;
+
+      let box = document.getElementById('v27RefresherBox');
+      if (doneCount < 1) {
+        if (box) box.remove();
+        return;
+      }
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'v27RefresherBox';
+        box.className = 'card v27-refresh-card stack-sm';
+        learnSec.insertBefore(box, tracksEl);
+      }
+      if (!refItems.length) pickNewRefresher();
+      const score = refItems.filter((it, i) => refAns[i] === it.a).length;
+      const allAnswered = refItems.length > 0 && refAns.every(v => v !== null);
+
+      box.innerHTML = `
+        <div class="row-between">
+          <div>
+            <div style="font-size:10px; text-transform:uppercase; font-weight:700; color:#c4b5fd; letter-spacing:0.6px;">\u2726 60-Second Retention Check</div>
+            <div style="font-family:var(--font-display); font-size:13.5px; font-weight:700;">Daily ${refItems.length}-Question Refresher</div>
+          </div>
+          <button type="button" onclick="V27_toggleRefresher()" class="btn btn-ghost btn-sm" style="min-height:30px;">${refOpen ? 'Hide' : 'Start \u2192'}</button>
+        </div>
+        ${refOpen ? `
+          <div class="stack-sm" style="margin-top:4px;">
+            ${refItems.map((it, qi) => `
+              <div class="card stack-sm" style="padding:10px;">
+                <div style="font-size:11.5px; font-weight:700; line-height:1.4;">${qi + 1}. ${it.q}</div>
+                <div class="stack-sm">
+                  ${it.o.map((opt, oi) => {
+                    const picked = refAns[qi] === oi;
+                    const cls = picked ? (oi === it.a ? 'ok' : 'bad') : '';
+                    return `<button type="button" onclick="V27_pickRefAns(${qi}, ${oi})" class="quiz-opt ${cls}">${opt}</button>`;
+                  }).join('')}
+                </div>
+                ${refAns[qi] !== null ? `<div style="font-size:10.5px; color:${refAns[qi]===it.a?'#6ee7b7':'#fca5a5'}; line-height:1.45;">${it.exp}</div>` : ''}
+              </div>
+            `).join('')}
+            <div class="row-between">
+              <span style="font-size:11px; color:var(--gold-light); font-weight:700;">${allAnswered ? `Score: ${score}/${refItems.length}` : `From ${doneCount} mastered lesson${doneCount===1?'':'s'}`}</span>
+              <button type="button" onclick="V27_shuffleRefresher()" class="btn btn-emerald btn-sm" style="min-height:30px;">\u21BB New Questions</button>
+            </div>
+          </div>` : ''}`;
+    }
+
+    // Add Share Lesson button to #playerOverlay header
+    function mountTheoryShareBtn() {
+      const srcBtn = document.querySelector('#playerOverlay button[onclick="jumpPlayerToSource()"]');
+      if (srcBtn && srcBtn.parentElement && !document.getElementById('v27ShareLessonBtn')) {
+        const sh = document.createElement('button');
+        sh.id = 'v27ShareLessonBtn';
+        sh.type = 'button';
+        sh.className = 'btn btn-ghost btn-sm';
+        sh.textContent = '\uD83D\uDCE4';
+        sh.title = 'Share direct link to this interactive lesson';
+        sh.onclick = () => {
+          if (typeof curLesson === 'undefined' || !curLesson) return;
+          const title = document.getElementById('pTitle')?.textContent || curLesson;
+          const deepUrl = `${window.location.origin}${window.location.pathname}?lesson=${encodeURIComponent(curLesson)}`;
+          shareOrCopy(`The Cubit \u2014 ${title}`, `Explore "${title}" in The Cubit Interactive Companion:`, deepUrl, sh);
+        };
+        srcBtn.parentElement.insertBefore(sh, srcBtn);
+      }
+    }
+
+    const prevComplete27 = window.completeLesson;
+    if (typeof prevComplete27 === 'function') {
+      window.completeLesson = function() {
+        const out = prevComplete27.apply(this, arguments);
+        setTimeout(renderRefresherCard, 60);
+        return out;
+      };
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => setTimeout(() => { renderRefresherCard(); mountTheoryShareBtn(); }, 200));
+    } else {
+      setTimeout(() => { renderRefresherCard(); mountTheoryShareBtn(); }, 200);
+    }
+  }
+})();
+</script>
+<!-- SUITE_V27_QOL_JS_END -->
+<!-- SUITE_V28_JS_START -->
+<script id="suiteUpgradeV28">
+(function() {
+  if (window.__suiteV28Installed) return;
+  window.__suiteV28Installed = true;
+
+  const IS_READER = !!document.getElementById('readerOverlay');
+  const IS_THEORY = !!document.getElementById('playerOverlay');
+  const AUDIO_PREF_KEY = 'revelatorium_suite_audio_v26';
+  const TRACK_ID = 'emerald_sanctuary';
+
+  function getPrefs28() {
+    try { return JSON.parse(localStorage.getItem(AUDIO_PREF_KEY) || '{}'); } catch (_e) { return {}; }
+  }
+  function saveTrackPref28(id) {
+    const p = getPrefs28();
+    if (IS_READER) p.readerTrack = id;
+    else if (IS_THEORY) p.theoryTrack = id;
+    try { localStorage.setItem(AUDIO_PREF_KEY, JSON.stringify(p)); } catch (_e) {}
+  }
+
+  // -------------------------------------------------------------------------
+  // A. FEATURED MASTERED TRACK: EMERALD BEATIFIC SANCTUARY (9-SOLFEGGIO)
+  //    Streams mastered MP3/WAV with smooth fade + TTS ducking, or live 528 Hz fallback
+  // -------------------------------------------------------------------------
+  let sanctuaryAudio = null;
+  let sanctuaryFallback = null;
+  let sanctuaryDuckIv = null;
+  let sanctuaryFadeIv = null;
+  let sanctuaryActive = false;
+  let manifestCache28 = null;
+
+  function isVoicePlaying28() {
+    try {
+      if (typeof window.speechSynthesis !== 'undefined' && window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+        return true;
+      }
+    } catch (_e) {}
+    if (typeof ttsState !== 'undefined' && ttsState && ttsState.active && !ttsState.paused) return true;
+    const abBtn = document.getElementById('abPlayBtn');
+    if (abBtn && String(abBtn.textContent || '').includes('Pause')) return true;
+    return false;
+  }
+
+  function getTargetVol28() {
+    const base = Math.max(0.05, Math.min(0.95, Number(getPrefs28().ambientVol) || 0.34));
+    return isVoicePlaying28() ? base * 0.28 : base;
+  }
+
+  async function loadManifest28() {
+    if (manifestCache28) return manifestCache28;
+    const urls = IS_READER
+      ? ['./audiobook_manifest.json']
+      : ['../02_The_Revelatorium_Reader_App/audiobook_manifest.json'];
+    for (const u of urls) {
+      try {
+        const r = await fetch(u, { cache: 'no-cache' });
+        if (r && r.ok) {
+          manifestCache28 = await r.json();
+          return manifestCache28;
+        }
+      } catch (_e) {}
+    }
+    return { tracks: {}, book_totals: {} };
+  }
+
+  async function buildCandidateUrls28() {
+    const list = [];
+    const m = await loadManifest28();
+    const baseUrl = (typeof state !== 'undefined' && state && state.audiobookBaseUrl)
+      || (m && m.baseUrl)
+      || '';
+    if (m && m.ambient && m.ambient.emerald_sanctuary) {
+      const u = m.ambient.emerald_sanctuary;
+      list.push(/^https?:\/\//i.test(u) || u.startsWith('.') || u.startsWith('/') ? u : baseUrl.replace(/\/?$/, '/') + u);
+    }
+    if (baseUrl && /^https?:\/\//i.test(baseUrl)) {
+      const b = baseUrl.replace(/\/?$/, '/');
+      list.push(b + 'emerald_sanctuary.mp3');
+      list.push(b + '01_Emerald_Beatific_Sanctuary_9Solfeggio.wav');
+    }
+    if (IS_READER) {
+      list.push('./audio/emerald_sanctuary.mp3');
+      list.push('./audio/01_Emerald_Beatific_Sanctuary_9Solfeggio.wav');
+    } else if (IS_THEORY) {
+      list.push('./audio/emerald_sanctuary.mp3');
+      list.push('../02_The_Revelatorium_Reader_App/audio/emerald_sanctuary.mp3');
+      list.push('../02_The_Revelatorium_Reader_App/audio/01_Emerald_Beatific_Sanctuary_9Solfeggio.wav');
+    }
+    return Array.from(new Set(list));
+  }
+
+  function stopSanctuaryTrack(immediate) {
+    sanctuaryActive = false;
+    if (sanctuaryDuckIv) { clearInterval(sanctuaryDuckIv); sanctuaryDuckIv = null; }
+    if (sanctuaryFadeIv) { clearInterval(sanctuaryFadeIv); sanctuaryFadeIv = null; }
+    if (sanctuaryFallback) {
+      try { sanctuaryFallback.stop(); } catch (_e) {}
+      sanctuaryFallback = null;
+    }
+    if (sanctuaryAudio) {
+      const a = sanctuaryAudio;
+      sanctuaryAudio = null;
+      if (immediate) {
+        try { a.pause(); a.src = ''; } catch (_e) {}
+      } else {
+        let v = a.volume;
+        const iv = setInterval(() => {
+          v = Math.max(0, v - 0.04);
+          try { a.volume = v; } catch (_e) {}
+          if (v <= 0.005) {
+            clearInterval(iv);
+            try { a.pause(); a.src = ''; } catch (_e) {}
+          }
+        }, 45);
+      }
+    }
+  }
+
+  function startProceduralSanctuaryFallback() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = new AC();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, ctx.currentTime);
+    master.gain.linearRampToValueAtTime(getTargetVol28(), ctx.currentTime + 1.2);
+    master.connect(ctx.destination);
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1150;
+    lp.connect(master);
+
+    const nodes = [master, lp];
+    // 528 Hz C-Major / Lydian pad + 9 Solfeggio bed
+    [132, 198, 264, 330, 396, 528].forEach((f, idx) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = idx < 3 ? 'sine' : 'triangle';
+      o.frequency.value = f;
+      g.gain.value = idx < 2 ? 0.09 : 0.038;
+      o.connect(g); g.connect(lp); o.start();
+      nodes.push(o, g);
+    });
+    const solf9 = [174, 285, 396, 417, 528, 639, 741, 852, 963];
+    solf9.forEach((hz, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = hz;
+      g.gain.value = Math.max(0.003, 0.011 - i * 0.0009);
+      o.connect(g); g.connect(lp); o.start();
+      nodes.push(o, g);
+    });
+    // Gentle 528 Hz celestial harp notes
+    const harpPool = [528, 396, 660, 495, 440, 792];
+    const iv = setInterval(() => {
+      if (ctx.state !== 'running') return;
+      const now = ctx.currentTime;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = harpPool[Math.floor(Math.random() * harpPool.length)];
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.055, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
+      o.connect(g); g.connect(lp);
+      o.start(now); o.stop(now + 3.3);
+    }, 2400);
+
+    sanctuaryDuckIv = setInterval(() => {
+      if (!sanctuaryActive) return;
+      try { master.gain.setTargetAtTime(getTargetVol28(), ctx.currentTime, 0.25); } catch (_e) {}
+    }, 320);
+
+    sanctuaryFallback = {
+      stop: () => {
+        clearInterval(iv);
+        nodes.forEach(n => {
+          try { if (typeof n.stop === 'function') n.stop(); } catch (_e) {}
+          try { if (typeof n.disconnect === 'function') n.disconnect(); } catch (_e) {}
+        });
+        try { ctx.close(); } catch (_e) {}
+      }
+    };
+  }
+
+  async function tryLoadAudioUrl(url) {
+    return new Promise((resolve, reject) => {
+      const a = new Audio();
+      a.loop = true;
+      a.preload = 'auto';
+      a.volume = 0.0;
+      const onOk = () => { cleanup(); resolve(a); };
+      const onErr = () => { cleanup(); reject(new Error('Load failed')); };
+      const cleanup = () => {
+        a.removeEventListener('canplaythrough', onOk);
+        a.removeEventListener('loadeddata', onOk);
+        a.removeEventListener('error', onErr);
+      };
+      a.addEventListener('canplaythrough', onOk, { once: true });
+      a.addEventListener('loadeddata', onOk, { once: true });
+      a.addEventListener('error', onErr, { once: true });
+      a.src = url;
+      a.load();
+    });
+  }
+
+  async function startSanctuaryTrack() {
+    stopSanctuaryTrack(true);
+    sanctuaryActive = true;
+    saveTrackPref28(TRACK_ID);
+
+    const hdrBtn = document.getElementById('headerSoundToggle');
+    if (hdrBtn) { hdrBtn.classList.add('sound-active'); hdrBtn.textContent = '\uD83C\uDFB5 On'; }
+    const sel = document.getElementById('v26TrackSelect');
+    if (sel) sel.value = TRACK_ID;
+
+    const candidates = await buildCandidateUrls28();
+    let loaded = null;
+    for (const url of candidates) {
+      if (!sanctuaryActive) return;
+      try {
+        loaded = await tryLoadAudioUrl(url);
+        break;
+      } catch (_e) {}
+    }
+    if (!sanctuaryActive) {
+      if (loaded) { try { loaded.pause(); } catch (_e) {} }
+      return;
+    }
+
+    if (loaded) {
+      sanctuaryAudio = loaded;
+      try { await sanctuaryAudio.play(); } catch (_e) {}
+      // Smooth fade-in + live TTS auto-ducking
+      sanctuaryDuckIv = setInterval(() => {
+        if (!sanctuaryActive || !sanctuaryAudio) return;
+        const target = getTargetVol28();
+        const cur = sanctuaryAudio.volume;
+        const step = (target - cur) * 0.22;
+        sanctuaryAudio.volume = Math.max(0, Math.min(1, cur + step));
+      }, 90);
+    } else {
+      // Mastered audio file not placed in ./audio/ yet -> seamless live 528 Hz Sanctuary fallback
+      startProceduralSanctuaryFallback();
+    }
+  }
+
+  function injectSanctuaryOption() {
+    const sel = document.getElementById('v26TrackSelect');
+    if (!sel || sel.querySelector(`option[value="${TRACK_ID}"]`)) return;
+    const opt = document.createElement('option');
+    opt.value = TRACK_ID;
+    opt.textContent = '\u2726 Emerald Beatific Sanctuary (9-Solfeggio \u00B7 Featured)';
+    const firstOpt = sel.querySelector('option[value="none"]');
+    if (firstOpt && firstOpt.nextSibling) sel.insertBefore(opt, firstOpt.nextSibling);
+    else sel.appendChild(opt);
+  }
+
+  // Wrap V26_setAmbientTrack & V26_setAmbientVol so Emerald Sanctuary integrates seamlessly
+  const origSetAmb28 = window.V26_setAmbientTrack;
+  if (typeof origSetAmb28 === 'function') {
+    window.V26_setAmbientTrack = function(id) {
+      if (id === TRACK_ID) {
+        // Silence any running procedural Web Audio track first
+        origSetAmb28('none');
+        startSanctuaryTrack();
+        return;
+      }
+      stopSanctuaryTrack(false);
+      return origSetAmb28.apply(this, arguments);
+    };
+  }
+
+  const origSetVol28 = window.V26_setAmbientVol;
+  if (typeof origSetVol28 === 'function') {
+    window.V26_setAmbientVol = function(val) {
+      const out = origSetVol28.apply(this, arguments);
+      if (sanctuaryActive && sanctuaryAudio) {
+        sanctuaryAudio.volume = getTargetVol28();
+      }
+      return out;
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // B. READER APP: PER-CHAPTER AUDIO DURATIONS & BOOK I / II HOURS REMAINING
+  // -------------------------------------------------------------------------
+  function fmtHoursMins(totalSecs) {
+    const s = Math.max(0, Math.round(Number(totalSecs) || 0));
+    if (s <= 0) return '0m';
+    const hrs = Math.floor(s / 3600);
+    const mins = Math.round((s % 3600) / 60);
+    if (hrs > 0) return `${hrs}h ${mins}m`;
+    return `${Math.max(1, mins)}m`;
+  }
+
+  if (IS_READER) {
+    let durManifest = null;
+    async function refreshDurations28() {
+      durManifest = await loadManifest28();
+      decorateBookDurations();
+    }
+
+    function decorateBookDurations() {
+      if (!durManifest || !durManifest.tracks || typeof CORPUS === 'undefined') return;
+      const tracks = durManifest.tracks;
+      const readSet = new Set((typeof state !== 'undefined' && Array.isArray(state.readChunks)) ? state.readChunks : []);
+
+      // 1. Compute live remaining audio time per book
+      const calcBookRem = (bookNum) => {
+        let totalSec = 0;
+        let remSec = 0;
+        let readyCnt = 0;
+        (CORPUS.sections || []).filter(s => s.book_num === bookNum).forEach(sec => {
+          const tr = tracks[sec.section_id];
+          if (!tr || !Number(tr.duration_sec)) return;
+          const d = Number(tr.duration_sec);
+          totalSec += d;
+          readyCnt++;
+          const allRead = (sec.chunks || []).length > 0 && sec.chunks.every(c => readSet.has(c.cid));
+          if (!allRead) remSec += d;
+        });
+        return { totalSec, remSec, readyCnt };
+      };
+
+      const b1 = calcBookRem(1);
+      const b2 = calcBookRem(2);
+      const audioBar = document.getElementById('v26BookAudioBar');
+      if (audioBar && (b1.totalSec > 0 || b2.totalSec > 0)) {
+        let remEl = document.getElementById('v28HoursRemaining');
+        if (!remEl) {
+          remEl = document.createElement('div');
+          remEl.id = 'v28HoursRemaining';
+          remEl.style.cssText = 'font-size:10.5px; color:var(--emerald); font-weight:700;';
+          const targetRow = audioBar.children[1];
+          if (targetRow) targetRow.insertAdjacentElement('afterend', remEl);
+          else audioBar.appendChild(remEl);
+        }
+        const parts = [];
+        if (b1.totalSec > 0) parts.push(`Book I: ${fmtHoursMins(b1.remSec)} left (${fmtHoursMins(b1.totalSec)} total)`);
+        if (b2.totalSec > 0) parts.push(`Book II: ${fmtHoursMins(b2.remSec)} left (${fmtHoursMins(b2.totalSec)} total)`);
+        remEl.textContent = '\u23F1 ' + parts.join(' \u00B7 ');
+      }
+
+      // 2. Append per-chapter duration badge on each Books card
+      const listEl = document.getElementById('sectionsList');
+      if (listEl) {
+        Array.from(listEl.children).forEach(card => {
+          const readBtn = card.querySelector('button[onclick*="openReaderAtSection"]');
+          if (!readBtn) return;
+          const m = String(readBtn.getAttribute('onclick') || '').match(/openReaderAtSection\((\d+),/);
+          if (!m) return;
+          const sec = CORPUS.sections[Number(m[1])];
+          if (!sec) return;
+          const tr = tracks[sec.section_id];
+          if (!tr || !Number(tr.duration_sec)) return;
+          const dlBtn = card.querySelector('.v26-mp3-btn');
+          const durLbl = tr.duration_label || fmtHoursMins(tr.duration_sec);
+          if (dlBtn && !dlBtn.dataset.v28Dur) {
+            dlBtn.dataset.v28Dur = '1';
+            dlBtn.textContent = `\uD83C\uDFA7 ${durLbl} \u00B7 \u2B07`;
+            dlBtn.title = `Download MP3 (${durLbl}${tr.size_mb ? ', ' + tr.size_mb + ' MB' : ''})`;
+          }
+        });
+      }
+    }
+
+    const prevRenderBooks28 = window.renderBooksList;
+    if (typeof prevRenderBooks28 === 'function') {
+      window.renderBooksList = function() {
+        const out = prevRenderBooks28.apply(this, arguments);
+        setTimeout(decorateBookDurations, 20);
+        return out;
+      };
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => setTimeout(refreshDurations28, 220));
+    } else {
+      setTimeout(refreshDurations28, 220);
+    }
+  }
+
+  function bootV28() {
+    injectSanctuaryOption();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(bootV28, 200));
+  } else {
+    setTimeout(bootV28, 200);
+  }
+})();
+</script>
+<!-- SUITE_V28_JS_END -->
 <!-- SUITE_THEME_JS_START -->
 <script id="suiteThemeController">
 (function() {

@@ -3,7 +3,7 @@
   "baseUrl": "./audio/",
   "format": "mp3",
   "voice": "en-US-AndrewMultilingualNeural",
-  "updated": "2026-12-12 09:26",
+  "updated": "2026-12-12 10:02",
   "tracks": {
     "book_1_00_preface": {
       "url": "book_1_00_preface.mp3",
@@ -22,6 +22,12 @@
       "title": "Starrgram 2: ORIGINS OF THE INTELLIGENT DESIGN",
       "voice": "en-US-AndrewMultilingualNeural",
       "size_mb": 13.41
+    },
+    "book_1_starrgram_03": {
+      "url": "book_1_starrgram_03.mp3",
+      "title": "Starrgram 3: The Point and Center of Creation",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 10.05
     }
   }
 }
