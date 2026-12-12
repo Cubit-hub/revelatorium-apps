@@ -948,6 +948,93 @@
   }
 </style>
 <!-- SUITE_V27_CSS_END -->
+<!-- SUITE_V29_CSS_START -->
+<style id="suiteMobileAudioV29Styles">
+  /* Guarantee Music & Theme buttons never clip off narrow mobile headers */
+  @media (max-width: 430px) {
+    #phoneFrame > header.app-header {
+      padding: 10px 10px 8px !important;
+      gap: 4px !important;
+    }
+    #phoneFrame > header.app-header .brand {
+      gap: 6px !important;
+      min-width: 0 !important;
+      flex: 1 1 auto !important;
+    }
+    #phoneFrame > header.app-header .brand-sub {
+      display: none !important;
+    }
+    #phoneFrame > header.app-header .row {
+      gap: 4px !important;
+      flex-shrink: 0 !important;
+    }
+    #phoneFrame > header.app-header .progress-pill {
+      padding: 4px 7px !important;
+      font-size: 10px !important;
+      gap: 4px !important;
+    }
+  }
+  #v26SoundDrawer {
+    position: relative;
+    z-index: 46 !important;
+  }
+  .v29-pill-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding-top: 2px;
+  }
+  .v29-track-pill {
+    border: 1px solid var(--border-gold);
+    background: var(--bg-obsidian);
+    color: var(--text-sub);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    min-height: 30px;
+  }
+  .v29-track-pill.active {
+    background: rgba(16, 185, 129, 0.24);
+    border-color: var(--emerald);
+    color: #6ee7b7;
+  }
+  .v29-overlay-music-btn {
+    min-height: 30px !important;
+    padding: 4px 8px !important;
+    font-size: 12px !important;
+  }
+  .v29-overlay-music-btn.sound-active {
+    border-color: var(--emerald) !important;
+    color: #6ee7b7 !important;
+  }
+  .v29-mobile-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    background: rgba(0, 0, 0, 0.65);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 56px 10px 14px;
+  }
+  .v29-mobile-sheet-backdrop.hidden { display: none !important; }
+  .v29-mobile-sheet {
+    width: 100%;
+    max-width: 420px;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--gold);
+    border-radius: 18px;
+    padding: 12px;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.78);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+</style>
+<!-- SUITE_V29_CSS_END -->
 </head>
 <body>
   <div class="stage">
@@ -6618,6 +6705,397 @@ if (!window.__readerSyncListenersAdded) {
 })();
 </script>
 <!-- SUITE_V28_JS_END -->
+<!-- SUITE_V29_JS_START -->
+<script id="suiteMobileAudioV29">
+(function() {
+  if (window.__suiteMobileAudioV29Installed) return;
+  window.__suiteMobileAudioV29Installed = true;
+
+  const IS_READER = !!document.getElementById('readerOverlay');
+  const IS_THEORY = !!document.getElementById('playerOverlay');
+  if (!IS_READER && !IS_THEORY) return;
+
+  const AUDIO_PREF_KEY = 'revelatorium_suite_audio_v26';
+  const TRACK_SANCTUARY = 'emerald_sanctuary';
+
+  // -------------------------------------------------------------------------
+  // 1. GLOBAL iOS / ANDROID AUDIOCONTEXT SILENT-BUFFER UNLOCKER
+  // -------------------------------------------------------------------------
+  let sharedUnlockCtx = null;
+  let audioUnlocked = false;
+
+  function getUnlockedCtx29() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!sharedUnlockCtx) sharedUnlockCtx = new AC();
+    if (sharedUnlockCtx.state === 'suspended') {
+      try { sharedUnlockCtx.resume(); } catch (_e) {}
+    }
+    if (!audioUnlocked) {
+      try {
+        const b = sharedUnlockCtx.createBuffer(1, 1, 22050);
+        const s = sharedUnlockCtx.createBufferSource();
+        s.buffer = b;
+        s.connect(sharedUnlockCtx.destination);
+        s.start(0);
+        audioUnlocked = true;
+      } catch (_e) {}
+    }
+    return sharedUnlockCtx;
+  }
+
+  ['touchstart', 'pointerdown', 'click'].forEach((evt) => {
+    window.addEventListener(evt, () => {
+      if (sharedUnlockCtx && sharedUnlockCtx.state === 'suspended') {
+        sharedUnlockCtx.resume().catch(() => {});
+      }
+    }, { passive: true, capture: true });
+  });
+
+  // -------------------------------------------------------------------------
+  // 2. BACKGROUND PRE-RESOLUTION OF EMERALD SANCTUARY AUDIO (NEVER AWAIT ON TAP)
+  // -------------------------------------------------------------------------
+  let resolvedSanctuaryUrl = null;
+  let reusableAudioEl = null;
+  let sancActive29 = false;
+  let sancFallback29 = null;
+  let sancDuckIv29 = null;
+
+  function getPrefs29() {
+    try { return JSON.parse(localStorage.getItem(AUDIO_PREF_KEY) || '{}'); } catch (_e) { return {}; }
+  }
+  function saveTrack29(id) {
+    const p = getPrefs29();
+    if (IS_READER) p.readerTrack = id;
+    else p.theoryTrack = id;
+    try { localStorage.setItem(AUDIO_PREF_KEY, JSON.stringify(p)); } catch (_e) {}
+  }
+  function getCurTrack29() {
+    const p = getPrefs29();
+    return IS_READER ? (p.readerTrack || 'none') : (p.theoryTrack || 'none');
+  }
+  function isVoiceActive29() {
+    try {
+      if (typeof window.speechSynthesis !== 'undefined' && window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+        return true;
+      }
+    } catch (_e) {}
+    if (typeof ttsState !== 'undefined' && ttsState && ttsState.active && !ttsState.paused) return true;
+    const abBtn = document.getElementById('abPlayBtn');
+    if (abBtn && String(abBtn.textContent || '').includes('Pause')) return true;
+    return false;
+  }
+  function getTargetVol29() {
+    const base = Math.max(0.05, Math.min(0.95, Number(getPrefs29().ambientVol) || 0.34));
+    return isVoiceActive29() ? base * 0.28 : base;
+  }
+
+  async function preResolveSanctuaryUrl29() {
+    const candidates = [];
+    const mUrl = IS_READER ? './audiobook_manifest.json' : '../02_The_Revelatorium_Reader_App/audiobook_manifest.json';
+    try {
+      const r = await fetch(mUrl, { cache: 'no-cache' });
+      if (r && r.ok) {
+        const m = await r.json();
+        const b = ((typeof state !== 'undefined' && state && state.audiobookBaseUrl) || (m && m.baseUrl) || '').replace(/\/?$/, '/');
+        if (m && m.ambient && m.ambient.emerald_sanctuary) {
+          const u = m.ambient.emerald_sanctuary;
+          candidates.push(/^https?:\/\//i.test(u) || u.startsWith('.') || u.startsWith('/') ? u : b + u);
+        }
+        if (/^https?:\/\//i.test(b)) {
+          candidates.push(b + 'emerald_sanctuary.mp3');
+        }
+      }
+    } catch (_e) {}
+
+    if (IS_READER) {
+      candidates.push('./audio/emerald_sanctuary.mp3');
+      candidates.push('./audio/01_Emerald_Beatific_Sanctuary_9Solfeggio.wav');
+    } else {
+      candidates.push('../02_The_Revelatorium_Reader_App/audio/emerald_sanctuary.mp3');
+      candidates.push('../02_The_Revelatorium_Reader_App/audio/01_Emerald_Beatific_Sanctuary_9Solfeggio.wav');
+    }
+
+    for (const url of Array.from(new Set(candidates))) {
+      try {
+        const head = await fetch(url, { method: 'HEAD' });
+        if (head && head.ok) {
+          resolvedSanctuaryUrl = url;
+          break;
+        }
+      } catch (_e) {}
+    }
+  }
+
+  function stopSanctuary29() {
+    sancActive29 = false;
+    if (sancDuckIv29) { clearInterval(sancDuckIv29); sancDuckIv29 = null; }
+    if (sancFallback29) {
+      try { sancFallback29.stop(); } catch (_e) {}
+      sancFallback29 = null;
+    }
+    if (reusableAudioEl) {
+      try { reusableAudioEl.pause(); } catch (_e) {}
+    }
+  }
+
+  // Synchronous tap-safe 528 Hz + 9-Solfeggio Sanctuary Synth on shared unlocked AudioContext
+  function startSyncSanctuarySynth29() {
+    const ctx = getUnlockedCtx29();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.linearRampToValueAtTime(getTargetVol29(), now + 1.1);
+    master.connect(ctx.destination);
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1150;
+    lp.connect(master);
+
+    const nodes = [master, lp];
+    [132, 198, 264, 330, 396, 528].forEach((f, idx) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = idx < 3 ? 'sine' : 'triangle';
+      o.frequency.value = f;
+      g.gain.value = idx < 2 ? 0.095 : 0.04;
+      o.connect(g); g.connect(lp); o.start(now);
+      nodes.push(o, g);
+    });
+    [174, 285, 396, 417, 528, 639, 741, 852, 963].forEach((hz, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = hz;
+      g.gain.value = Math.max(0.003, 0.011 - i * 0.0009);
+      o.connect(g); g.connect(lp); o.start(now);
+      nodes.push(o, g);
+    });
+    const harp = [528, 396, 660, 495, 440, 792];
+    const iv = setInterval(() => {
+      if (!sancActive29 || ctx.state !== 'running') return;
+      const t = ctx.currentTime;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = harp[Math.floor(Math.random() * harp.length)];
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.055, t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 3.0);
+      o.connect(g); g.connect(lp);
+      o.start(t); o.stop(t + 3.1);
+    }, 2400);
+
+    sancDuckIv29 = setInterval(() => {
+      if (!sancActive29) return;
+      try { master.gain.setTargetAtTime(getTargetVol29(), ctx.currentTime, 0.22); } catch (_e) {}
+    }, 300);
+
+    sancFallback29 = {
+      stop: () => {
+        clearInterval(iv);
+        nodes.forEach((n) => {
+          try { if (typeof n.stop === 'function') n.stop(); } catch (_e) {}
+          try { if (typeof n.disconnect === 'function') n.disconnect(); } catch (_e) {}
+        });
+      }
+    };
+  }
+
+  // Synchronous tap-safe starter for Emerald Sanctuary (no await before play!)
+  function startSanctuarySync29() {
+    stopSanctuary29();
+    getUnlockedCtx29();
+    sancActive29 = true;
+    saveTrack29(TRACK_SANCTUARY);
+
+    if (resolvedSanctuaryUrl) {
+      if (!reusableAudioEl) {
+        reusableAudioEl = document.createElement('audio');
+        reusableAudioEl.loop = true;
+        reusableAudioEl.playsInline = true;
+        reusableAudioEl.setAttribute('playsinline', '');
+        reusableAudioEl.setAttribute('webkit-playsinline', '');
+      }
+      if (reusableAudioEl.src !== resolvedSanctuaryUrl) {
+        reusableAudioEl.src = resolvedSanctuaryUrl;
+      }
+      reusableAudioEl.volume = getTargetVol29();
+      const playPromise = reusableAudioEl.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // If mobile blocks remote audio element, seamlessly run unlocked 528 Hz Sanctuary synth
+          if (sancActive29 && !sancFallback29) startSyncSanctuarySynth29();
+        });
+      }
+      sancDuckIv29 = setInterval(() => {
+        if (!sancActive29 || !reusableAudioEl || reusableAudioEl.paused) return;
+        const target = getTargetVol29();
+        reusableAudioEl.volume = Math.max(0, Math.min(1, reusableAudioEl.volume + (target - reusableAudioEl.volume) * 0.25));
+      }, 120);
+    } else {
+      startSyncSanctuarySynth29();
+    }
+    syncAllMobileMusicUI29();
+  }
+
+  // Wrap V26_setAmbientTrack so ALL track switches unlock audio synchronously on tap
+  const prevSetTrack29 = window.V26_setAmbientTrack;
+  window.V26_setAmbientTrack = function(trackId) {
+    getUnlockedCtx29();
+    if (trackId === TRACK_SANCTUARY) {
+      if (typeof prevSetTrack29 === 'function') prevSetTrack29('none');
+      startSanctuarySync29();
+      return;
+    }
+    stopSanctuary29();
+    if (typeof prevSetTrack29 === 'function') prevSetTrack29(trackId);
+    setTimeout(syncAllMobileMusicUI29, 60);
+  };
+
+  const prevSetVol29 = window.V26_setAmbientVol;
+  window.V26_setAmbientVol = function(val) {
+    if (typeof prevSetVol29 === 'function') prevSetVol29(val);
+    if (sancActive29 && reusableAudioEl) reusableAudioEl.volume = getTargetVol29();
+  };
+
+  // -------------------------------------------------------------------------
+  // 3. ONE-TAP TRACK PILLS + OVERLAY MUSIC BUTTONS (READER & CUBIT LABS)
+  // -------------------------------------------------------------------------
+  const QUICK_PILLS_READER = [
+    { id: 'none',              label: '\u23F9 Off' },
+    { id: 'emerald_sanctuary', label: '\u2726 Sanctuary' },
+    { id: 'solfeggio_9',       label: '\u25CE 9-Solfeggio' },
+    { id: 'heavenly_pad',      label: '\u2728 Heavenly' },
+    { id: 'fireplace',         label: '\uD83D\uDD25 Fireplace' },
+    { id: 'gentle_rain',       label: '\uD83C\uDF27 Rain' },
+    { id: 'harmonic_drone',    label: '\u25CE Grounding' }
+  ];
+  const QUICK_PILLS_THEORY = [
+    { id: 'none',               label: '\u23F9 Off' },
+    { id: 'emerald_sanctuary',  label: '\u2726 Sanctuary' },
+    { id: 'cosmic_pulse',       label: '\u25C8 Pulse' },
+    { id: 'crystalline_matrix', label: '\u2B21 Matrix' },
+    { id: 'solfeggio_9',        label: '\u25CE 9-Solfeggio' },
+    { id: 'gentle_rain',        label: '\uD83C\uDF27 Rain' }
+  ];
+
+  function syncAllMobileMusicUI29() {
+    const cur = getCurTrack29();
+    const isPlaying = cur && cur !== 'none';
+    const sel = document.getElementById('v26TrackSelect');
+    if (sel) sel.value = cur;
+    const hdr = document.getElementById('headerSoundToggle');
+    if (hdr) {
+      hdr.classList.toggle('sound-active', isPlaying || !!getPrefs29().sfxEnabled);
+      hdr.textContent = isPlaying ? '\uD83C\uDFB5 On' : '\uD83C\uDFB5';
+    }
+    document.querySelectorAll('.v29-track-pill').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.track === cur);
+    });
+    document.querySelectorAll('.v29-overlay-music-btn').forEach((btn) => {
+      btn.classList.toggle('sound-active', isPlaying);
+      btn.textContent = isPlaying ? '\uD83C\uDFB5 On' : '\uD83C\uDFB5';
+    });
+  }
+
+  function buildPillsMarkup29() {
+    const list = IS_READER ? QUICK_PILLS_READER : QUICK_PILLS_THEORY;
+    return list.map((it) =>
+      `<button type="button" class="v29-track-pill" data-track="${it.id}" onclick="V26_setAmbientTrack('${it.id}')">${it.label}</button>`
+    ).join('');
+  }
+
+  // Floating overlay Soundscape Sheet (accessible from inside Reader chapters & Cubit lessons!)
+  window.V29_openSoundSheet = function() {
+    getUnlockedCtx29();
+    let bd = document.getElementById('v29SoundSheetBackdrop');
+    if (!bd) {
+      bd = document.createElement('div');
+      bd.id = 'v29SoundSheetBackdrop';
+      bd.className = 'v29-mobile-sheet-backdrop hidden';
+      bd.onclick = (e) => { if (e.target === bd) bd.classList.add('hidden'); };
+      const volPct = Math.round((Number(getPrefs29().ambientVol) || 0.34) * 100);
+      bd.innerHTML = `
+        <div class="v29-mobile-sheet">
+          <div class="row-between">
+            <strong style="font-family:var(--font-display); font-size:14px; color:var(--gold-light);">\uD83C\uDFB5 Soundscapes &amp; 9-Solfeggio</strong>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('v29SoundSheetBackdrop').classList.add('hidden')">Done</button>
+          </div>
+          <div class="v29-pill-grid">${buildPillsMarkup29()}</div>
+          <div class="row-between" style="gap:8px; padding-top:4px;">
+            <span style="font-size:11px; color:var(--text-muted); font-weight:700;">Volume</span>
+            <input type="range" style="flex:1; accent-color:var(--gold);" min="5" max="90" value="${volPct}" oninput="V26_setAmbientVol(this.value)" />
+          </div>
+          <div style="font-size:10px; color:var(--text-muted);">
+            Tap any pill above to start immediately on mobile. Auto-ducks when Read Aloud or Audiobook plays.
+          </div>
+        </div>`;
+      document.body.appendChild(bd);
+    }
+    bd.classList.remove('hidden');
+    syncAllMobileMusicUI29();
+  };
+
+  function mountMobileAudioUpgrades29() {
+    // 1. Add one-tap mobile pills inside existing #v26SoundDrawer
+    const drawer = document.getElementById('v26SoundDrawer');
+    if (drawer && !document.getElementById('v29DrawerPills')) {
+      const grid = document.createElement('div');
+      grid.id = 'v29DrawerPills';
+      grid.className = 'v29-pill-grid';
+      grid.innerHTML = buildPillsMarkup29();
+      drawer.insertBefore(grid, drawer.children[1] || null);
+    }
+
+    // 2. Mount Music button inside #readerOverlay header (Reader App)
+    if (IS_READER) {
+      const ttsBtn = document.getElementById('ttsHeaderBtn');
+      if (ttsBtn && ttsBtn.parentElement && !document.getElementById('v29ReaderOverlayMusicBtn')) {
+        const b = document.createElement('button');
+        b.id = 'v29ReaderOverlayMusicBtn';
+        b.type = 'button';
+        b.className = 'btn btn-ghost btn-sm v29-overlay-music-btn';
+        b.title = 'Open Soundscapes & 9-Solfeggio Music';
+        b.textContent = '\uD83C\uDFB5';
+        b.onclick = window.V29_openSoundSheet;
+        ttsBtn.parentElement.insertBefore(b, ttsBtn);
+      }
+    }
+
+    // 3. Mount Music button inside #playerOverlay header (The Cubit Theory App)
+    if (IS_THEORY) {
+      const srcBtn = document.querySelector('#playerOverlay button[onclick="jumpPlayerToSource()"]');
+      if (srcBtn && srcBtn.parentElement && !document.getElementById('v29TheoryOverlayMusicBtn')) {
+        const b = document.createElement('button');
+        b.id = 'v29TheoryOverlayMusicBtn';
+        b.type = 'button';
+        b.className = 'btn btn-ghost btn-sm v29-overlay-music-btn';
+        b.title = 'Open Soundscapes & 9-Solfeggio Music';
+        b.textContent = '\uD83C\uDFB5';
+        b.onclick = window.V29_openSoundSheet;
+        srcBtn.parentElement.insertBefore(b, srcBtn);
+      }
+    }
+
+    syncAllMobileMusicUI29();
+  }
+
+  function bootV29() {
+    preResolveSanctuaryUrl29();
+    mountMobileAudioUpgrades29();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(bootV29, 260));
+  } else {
+    setTimeout(bootV29, 260);
+  }
+})();
+</script>
+<!-- SUITE_V29_JS_END -->
 <!-- SUITE_THEME_JS_START -->
 <script id="suiteThemeController">
 (function() {

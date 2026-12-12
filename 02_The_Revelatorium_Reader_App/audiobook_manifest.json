@@ -3,31 +3,89 @@
   "baseUrl": "./audio/",
   "format": "mp3",
   "voice": "en-US-AndrewMultilingualNeural",
-  "updated": "2026-12-12 10:02",
+  "updated": "2026-12-12 17:06",
+  "book_totals": {
+    "book_1": {
+      "seconds": 18969.8,
+      "label": "5h 16m"
+    },
+    "book_2": {
+      "seconds": 0,
+      "label": "1m"
+    }
+  },
   "tracks": {
     "book_1_00_preface": {
       "url": "book_1_00_preface.mp3",
       "title": "Preface",
       "voice": "en-US-AndrewMultilingualNeural",
-      "size_mb": 4.12
+      "size_mb": 4.12,
+      "duration_sec": 719.2,
+      "duration_label": "12m"
     },
     "book_1_starrgram_01": {
       "url": "book_1_starrgram_01.mp3",
       "title": "Starrgram 1: BRIEF SUMMARY OF THE INTELLIGENT DESIGN",
       "voice": "en-US-AndrewMultilingualNeural",
-      "size_mb": 6.18
+      "size_mb": 6.18,
+      "duration_sec": 1080.6,
+      "duration_label": "18m"
     },
     "book_1_starrgram_02": {
       "url": "book_1_starrgram_02.mp3",
       "title": "Starrgram 2: ORIGINS OF THE INTELLIGENT DESIGN",
       "voice": "en-US-AndrewMultilingualNeural",
-      "size_mb": 13.41
+      "size_mb": 13.41,
+      "duration_sec": 2343.7,
+      "duration_label": "39m"
     },
     "book_1_starrgram_03": {
       "url": "book_1_starrgram_03.mp3",
       "title": "Starrgram 3: The Point and Center of Creation",
       "voice": "en-US-AndrewMultilingualNeural",
-      "size_mb": 10.05
+      "size_mb": 10.05,
+      "duration_sec": 1756.2,
+      "duration_label": "29m"
+    },
+    "book_1_starrgram_04": {
+      "url": "book_1_starrgram_04.mp3",
+      "title": "Starrgram 4: The Cube and Sphere of Alpha and Omega",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 19.84,
+      "duration_sec": 3467.3,
+      "duration_label": "58m"
+    },
+    "book_1_starrgram_05": {
+      "url": "book_1_starrgram_05.mp3",
+      "title": "Starrgram 5: Principles of the Cubit",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 10.1,
+      "duration_sec": 1765.8,
+      "duration_label": "29m"
+    },
+    "book_1_starrgram_06": {
+      "url": "book_1_starrgram_06.mp3",
+      "title": "Starrgram 6: Expansion of the Cubit",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 9.32,
+      "duration_sec": 1628.9,
+      "duration_label": "27m"
+    },
+    "book_1_starrgram_07": {
+      "url": "book_1_starrgram_07.mp3",
+      "title": "Starrgram 7: The Inner and Outer Creations",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 20.08,
+      "duration_sec": 3509.8,
+      "duration_label": "59m"
+    },
+    "book_1_starrgram_08": {
+      "url": "book_1_starrgram_08.mp3",
+      "title": "Starrgram 8: The Seven Dimensions of the Outer Creation",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 15.44,
+      "duration_sec": 2698.3,
+      "duration_label": "45m"
     }
   }
 }
