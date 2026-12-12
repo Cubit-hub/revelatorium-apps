@@ -15,3 +15,13 @@ upgrade_labs_v2.py
 upgrade_track1_v3.py
 upgrade_track2_3_v4.py
 upgrade_track4_5_v6.py
+.tmp.drivedownload/
+upgrade_lesson_t1l1_v7.py
+upgrade_lesson_t1l2_v8.py
+upgrade_lesson_t1l3_v9.py
+upgrade_lesson_t1l4_v10.py
+upgrade_badges_and_t1l5_v11.py
+upgrade_track2_full_v12.py
+upgrade_track4_5_full_v14.py
+polish_release_v15.py
+*.py
