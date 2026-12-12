@@ -16575,6 +16575,269 @@ function startCoreLabCanvas() {
 })();
 </script>
 <!-- RELEASE_POLISH_V16_JS_END -->
+<!-- BUGFIX_PASSOVER_V17_JS_START -->
+<script id="bugfixPassoverV17">
+(function() {
+  if (window.__bugfixPassoverV17Installed) return;
+  window.__bugfixPassoverV17Installed = true;
+
+  // -------------------------------------------------------------------------
+  // 1. Repair GLOSSARY & GMAP schema so openGlossary() & search NEVER crash
+  // -------------------------------------------------------------------------
+  function normalizeGlossaryEntry(g, fallbackId) {
+    if (!g || typeof g !== 'object') {
+      const id = String(fallbackId || 'term');
+      return {
+        id: id,
+        term: id.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+        aliases: '',
+        category: 'Core Geometry & Cubistics',
+        mentions: 1,
+        books: [1, 0, 0],
+        anchor: 'Corpus Term',
+        quick: 'Concept in The Revelatorium corpus.',
+        detail: 'Grounded in Books I\u2013III of The Revelatorium.',
+        source: 'The Revelatorium Corpus',
+        related: []
+      };
+    }
+    const textDef = g.quick || g.short || g.def || g.definition || 'Concept in The Revelatorium corpus.';
+    if (!g.quick) g.quick = textDef;
+    if (!g.detail) g.detail = g.definition || g.def || textDef;
+    if (!g.category) g.category = 'Core Geometry & Cubistics';
+    if (!g.anchor) g.anchor = g.dim || 'Corpus Term';
+    if (!g.source) g.source = 'The Revelatorium Corpus';
+    if (typeof g.mentions !== 'number') g.mentions = 1;
+    if (!Array.isArray(g.books) || g.books.length < 3) g.books = [1, 0, 0];
+    if (!Array.isArray(g.related)) g.related = [];
+    if (g.aliases == null) g.aliases = '';
+    return g;
+  }
+
+  function repairGlossaryAll() {
+    if (typeof GLOSSARY !== 'undefined' && Array.isArray(GLOSSARY)) {
+      GLOSSARY.forEach(g => {
+        normalizeGlossaryEntry(g, g && g.id);
+        if (typeof GMAP !== 'undefined' && GMAP && g && g.id) {
+          GMAP[g.id] = g;
+        }
+      });
+    }
+    if (typeof renderGlossary === 'function' && document.getElementById('glossaryCards')) {
+      try { renderGlossary(); } catch (_e) {}
+    }
+  }
+
+  const prevGetGloss17 = window.getGlossaryEntry;
+  if (typeof prevGetGloss17 === 'function') {
+    window.getGlossaryEntry = function(id) {
+      const res = prevGetGloss17(id);
+      return normalizeGlossaryEntry(res, id);
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // 2. Fix Badges <-> PlayerOverlay & switchTab() synchronization
+  // -------------------------------------------------------------------------
+  function hideBadgesDOM(restoreNav) {
+    const vb = document.getElementById('viewBadges');
+    if (vb) vb.classList.add('hidden');
+    const main = document.querySelector('.main-scroll');
+    if (main) {
+      Array.from(main.children).forEach(ch => {
+        if (ch.id !== 'viewBadges') ch.classList.remove('badges-mode-hidden');
+      });
+    }
+    const nb = document.getElementById('navBadges');
+    if (nb) nb.classList.remove('active');
+    if (restoreNav && typeof activeTab !== 'undefined') {
+      document.querySelectorAll('.bottom-nav .nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === activeTab);
+      });
+    }
+  }
+
+  function forceClosePlayerOverlay() {
+    const po = document.getElementById('playerOverlay');
+    if (po && !po.classList.contains('hidden')) {
+      if (typeof closePlayer === 'function') {
+        try { closePlayer(); } catch (_e) {}
+      }
+      po.classList.add('hidden');
+    }
+  }
+
+  function addSettingsLinkInBadges() {
+    const vb = document.getElementById('viewBadges');
+    if (!vb || vb.querySelector('#b17OfflineBtn')) return;
+    const stack = vb.querySelector('.stack');
+    if (!stack) return;
+    const btn = document.createElement('button');
+    btn.id = 'b17OfflineBtn';
+    btn.type = 'button';
+    btn.className = 'btn btn-ghost btn-sm';
+    btn.style.cssText = 'width:100%; margin-top:4px;';
+    btn.textContent = '\u2699 Companion Reader Link & Offline Copy';
+    btn.onclick = () => {
+      if (typeof openCubitAppModal === 'function') openCubitAppModal();
+    };
+    stack.appendChild(btn);
+  }
+
+  const prevOpenBadges17 = window.openBadgesView;
+  if (typeof prevOpenBadges17 === 'function') {
+    window.openBadgesView = function() {
+      // CRITICAL FIX: Always close #playerOverlay & any open modal first!
+      forceClosePlayerOverlay();
+      if (typeof closeGlossary === 'function') { try { closeGlossary(); } catch (_e) {} }
+      if (typeof closeCubitAppModal === 'function') { try { closeCubitAppModal(); } catch (_e) {} }
+      const out = prevOpenBadges17.apply(this, arguments);
+      addSettingsLinkInBadges();
+      return out;
+    };
+  }
+
+  const prevFilterBadges17 = window.B11_setFilter;
+  if (typeof prevFilterBadges17 === 'function') {
+    window.B11_setFilter = function() {
+      const out = prevFilterBadges17.apply(this, arguments);
+      addSettingsLinkInBadges();
+      return out;
+    };
+  }
+
+  const prevClickBadge17 = window.B11_clickLessonBadge;
+  if (typeof prevClickBadge17 === 'function') {
+    window.B11_clickLessonBadge = function(lessonId, isUnlocked, lessonTitle) {
+      if (isUnlocked) hideBadgesDOM(true);
+      return prevClickBadge17.apply(this, arguments);
+    };
+  }
+
+  const prevClickSeal17 = window.B11_clickSeal;
+  if (typeof prevClickSeal17 === 'function') {
+    window.B11_clickSeal = function(firstLessonId, isUnlocked, sealName) {
+      if (isUnlocked && firstLessonId) hideBadgesDOM(true);
+      return prevClickSeal17.apply(this, arguments);
+    };
+  }
+
+  const prevSwitchTab17 = window.switchTab;
+  if (typeof prevSwitchTab17 === 'function') {
+    window.switchTab = function(t) {
+      hideBadgesDOM(false);
+      return prevSwitchTab17.apply(this, arguments);
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // 3. Fix Header Button Conflict (Reader stays Reader; X/22 Pill -> Badges)
+  // -------------------------------------------------------------------------
+  function fixHeaderPills() {
+    // Strip accidental Badges listener from the Reader button by cloning it cleanly
+    const readerBtn = document.querySelector('header button[onclick*="openCompanionReader"]');
+    if (readerBtn && readerBtn.dataset.badgesWired === '1') {
+      const cleanReader = readerBtn.cloneNode(true);
+      delete cleanReader.dataset.badgesWired;
+      readerBtn.replaceWith(cleanReader);
+    }
+    // Wire the ACTUAL "0/22 Lessons" pill to open Badges
+    const progSpan = document.getElementById('headerProgress');
+    const progPill = progSpan ? progSpan.closest('.progress-pill') : null;
+    if (progPill && !progPill.dataset.v17BadgesPill) {
+      progPill.dataset.v17BadgesPill = '1';
+      progPill.removeAttribute('onclick');
+      progPill.title = 'Open Collectible Badges & Mastery Progress';
+      progPill.addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof window.openBadgesView === 'function') window.openBadgesView();
+      });
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // 4. Add a Working "View Badges" Button to ALL 22 Mastery Check Cards!
+  // -------------------------------------------------------------------------
+  function ensureQuizBadgesButton() {
+    if (typeof curStep === 'undefined' || curStep !== 3) return;
+    const pBody = document.getElementById('pBody');
+    if (!pBody) return;
+    const doneCard = pBody.querySelector('.card.emerald-aura');
+    if (!doneCard) return;
+    // Skip if a View Badges button is already present
+    if (doneCard.querySelector('button[onclick*="openBadgesView"]')) return;
+    const existingBtn = doneCard.querySelector('button');
+    if (!existingBtn) return;
+
+    const row = document.createElement('div');
+    row.className = 'grid-2';
+    row.style.marginTop = '10px';
+
+    const badgesBtn = document.createElement('button');
+    badgesBtn.type = 'button';
+    badgesBtn.className = 'btn btn-emerald btn-sm';
+    badgesBtn.textContent = 'View Badges \u2726';
+    badgesBtn.onclick = () => {
+      if (typeof window.openBadgesView === 'function') window.openBadgesView();
+    };
+
+    existingBtn.className = 'btn btn-gold btn-sm';
+    existingBtn.style.marginTop = '0';
+    existingBtn.style.width = '100%';
+
+    existingBtn.parentNode.insertBefore(row, existingBtn);
+    row.appendChild(badgesBtn);
+    row.appendChild(existingBtn);
+  }
+
+  const prevRenderStep17 = window.renderStep;
+  if (typeof prevRenderStep17 === 'function') {
+    window.renderStep = function() {
+      const out = prevRenderStep17.apply(this, arguments);
+      const pb = document.getElementById('pBody');
+      if (pb) pb.scrollTop = 0;
+      ensureQuizBadgesButton();
+      return out;
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // 5. Fix Keyboard Navigation inside #playerOverlay (Esc, Left, Right)
+  // -------------------------------------------------------------------------
+  document.addEventListener('keydown', e => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
+    const gm = document.getElementById('gmModal');
+    const cm = document.getElementById('cubitLinkModal');
+    const po = document.getElementById('playerOverlay');
+    if (e.key === 'Escape') {
+      if (gm && !gm.classList.contains('hidden')) return; // handled by v15
+      if (cm && !cm.classList.contains('hidden')) return;
+      if (po && !po.classList.contains('hidden') && typeof closePlayer === 'function') {
+        e.preventDefault();
+        closePlayer();
+      }
+      return;
+    }
+    if (po && !po.classList.contains('hidden')) {
+      if (e.key === 'ArrowRight' && typeof nextStep === 'function') { e.preventDefault(); nextStep(); }
+      if (e.key === 'ArrowLeft' && typeof prevStep === 'function') { e.preventDefault(); prevStep(); }
+    }
+  });
+
+  // Run repairs after DOM is ready (and immediately if already loaded)
+  function bootV17() {
+    repairGlossaryAll();
+    fixHeaderPills();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(bootV17, 40));
+  } else {
+    setTimeout(bootV17, 40);
+  }
+})();
+</script>
+<!-- BUGFIX_PASSOVER_V17_JS_END -->
 <!-- SUITE_THEME_JS_START -->
 <script id="suiteThemeController">
 (function() {
