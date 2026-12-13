@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="obsidian">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -9,9 +9,10 @@
   <meta name="apple-mobile-web-app-title" content="Frequency Lab" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23060d10'/%3E%3Ccircle cx='64' cy='64' r='44' fill='none' stroke='%23c8a45d' stroke-width='5'/%3E%3Ccircle cx='64' cy='64' r='26' fill='none' stroke='%2310b981' stroke-width='4'/%3E%3Ccircle cx='64' cy='64' r='8' fill='%23e8cc88'/%3E%3C/svg%3E" />
-  <title>Sanctuary Frequency Lab v3.2 — Comprehensive Audio &amp; Resonance Studio</title>
+  <title>Sanctuary Frequency Lab v3.4 — Comprehensive Audio &amp; Resonance Studio</title>
   <style>
     :root {
+      --bg-outer: #030709;
       --bg-obsidian: #060d10;
       --bg-surface: #0c1a1e;
       --bg-surface-2: #12252b;
@@ -30,6 +31,64 @@
       --font-display: Georgia, "Times New Roman", serif;
       --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color-scheme: dark;
+    }
+
+    /* 4-THEME SUITE SYNC (Obsidian / Midnight / Sepia / Day) */
+    html[data-theme="midnight"] {
+      --bg-outer: #040714;
+      --bg-obsidian: #080f24;
+      --bg-surface: #111c3a;
+      --bg-surface-2: #192852;
+      --bg-input: #070d20;
+      --border-gold: rgba(147, 197, 253, 0.36);
+      --border-subtle: rgba(147, 197, 253, 0.2);
+      --gold: #60a5fa;
+      --gold-light: #bfdbfe;
+      --emerald: #38bdf8;
+      --emerald-light: #7dd3fc;
+      --text-main: #f8fafc;
+      --text-sub: #dbeafe;
+      --text-muted: #93c5fd;
+      color-scheme: dark;
+    }
+    html[data-theme="sepia"] {
+      --bg-outer: #dfd2b8;
+      --bg-obsidian: #f4ecdc;
+      --bg-surface: #fbf6eb;
+      --bg-surface-2: #ede2cc;
+      --bg-input: #ffffff;
+      --border-gold: rgba(138, 83, 0, 0.38);
+      --border-subtle: rgba(138, 83, 0, 0.24);
+      --gold: #9a5b00;
+      --gold-light: #7c4700;
+      --emerald: #0f766e;
+      --emerald-light: #0d665f;
+      --violet: #6d28d9;
+      --rose: #be123c;
+      --text-main: #1f160d;
+      --text-sub: #3b2d1e;
+      --text-muted: #5c4934;
+      color-scheme: light;
+    }
+    html[data-theme="day"] {
+      --bg-outer: #dbe4ee;
+      --bg-obsidian: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #e2e8f0;
+      --bg-input: #ffffff;
+      --border-gold: rgba(146, 64, 14, 0.3);
+      --border-subtle: rgba(15, 23, 42, 0.16);
+      --gold: #b45309;
+      --gold-light: #92400e;
+      --emerald: #047857;
+      --emerald-light: #059669;
+      --violet: #6d28d9;
+      --rose: #be123c;
+      --text-main: #0f172a;
+      --text-sub: #1e293b;
+      --text-muted: #475569;
+      color-scheme: light;
     }
 
     * { box-sizing: border-box; }
@@ -37,7 +96,7 @@
       margin: 0;
       padding: 0;
       min-height: 100%;
-      background: radial-gradient(circle at 50% -10%, #10262d 0%, var(--bg-obsidian) 66%);
+      background: radial-gradient(circle at 50% -10%, var(--bg-surface-2) 0%, var(--bg-outer) 68%);
       color: var(--text-main);
       font-family: var(--font-ui);
       -webkit-tap-highlight-color: transparent;
@@ -57,15 +116,15 @@
 
     .lab-frame {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       min-height: calc(100dvh - 24px);
-      background: linear-gradient(180deg, #0b181d 0%, var(--bg-obsidian) 100%);
+      background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-obsidian) 100%);
       border: 1px solid var(--border-gold);
       border-radius: 24px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
       transition: max-width 0.22s ease, border-radius 0.22s ease;
     }
     .app-shell.expanded .lab-frame {
@@ -77,21 +136,21 @@
     }
 
     .app-header {
-      padding: calc(11px + env(safe-area-inset-top)) 14px 11px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-      background: rgba(8, 18, 22, 0.96);
+      padding: calc(10px + env(safe-area-inset-top)) 13px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       position: sticky;
       top: 0;
-      z-index: 25;
+      z-index: 30;
     }
     .eyebrow {
-      font-size: 10px;
+      font-size: 9.5px;
       text-transform: uppercase;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.11em;
       color: var(--emerald-light);
       font-weight: 700;
     }
@@ -101,10 +160,38 @@
       margin: 0;
     }
     .app-title {
-      font-size: 17.5px;
+      font-size: 16.5px;
       color: var(--gold-light);
       font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
+
+    .suite-drawer {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-gold);
+      padding: 9px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 28;
+    }
+    .suite-nav-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--bg-surface-2);
+      color: var(--text-main);
+      border: 1px solid var(--border-gold);
+    }
+    .suite-nav-link:hover { filter: brightness(1.08); }
 
     .main-content {
       flex: 1;
@@ -117,7 +204,7 @@
 
     .stack { display: flex; flex-direction: column; gap: 12px; }
     .stack-sm { display: flex; flex-direction: column; gap: 8px; }
-    .row { display: flex; align-items: center; gap: 7px; }
+    .row { display: flex; align-items: center; gap: 6px; }
     .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -130,20 +217,20 @@
     }
 
     .panel-card {
-      background: rgba(12, 26, 30, 0.9);
+      background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: 16px;
       padding: 13px;
     }
     .panel-card-gold {
-      background: linear-gradient(145deg, rgba(18, 37, 43, 0.95), rgba(10, 21, 25, 0.97));
+      background: linear-gradient(145deg, var(--bg-surface-2), var(--bg-surface));
       border: 1px solid var(--border-gold);
       border-radius: 16px;
       padding: 14px;
     }
     .sub-box {
       background: var(--bg-input);
-      border: 1px solid rgba(148, 163, 184, 0.14);
+      border: 1px solid var(--border-subtle);
       border-radius: 12px;
       padding: 9px 10px;
     }
@@ -167,6 +254,8 @@
       font-size: 12.5px;
       min-height: 38px;
     }
+    html[data-theme="sepia"] .btn-gold,
+    html[data-theme="day"] .btn-gold { color: #ffffff; }
     .btn-gold:hover:not(:disabled) { filter: brightness(1.06); }
 
     .btn-emerald {
@@ -178,6 +267,8 @@
       font-size: 12.5px;
       min-height: 38px;
     }
+    html[data-theme="sepia"] .btn-emerald,
+    html[data-theme="day"] .btn-emerald { color: #ffffff; }
     .btn-emerald:hover:not(:disabled) { filter: brightness(1.06); }
 
     .btn-ghost {
@@ -190,14 +281,13 @@
       font-weight: 600;
     }
     .btn-ghost:hover:not(:disabled) {
-      background: #183139;
       border-color: var(--border-gold);
       color: var(--text-main);
     }
     .btn-ghost.active-pill {
       background: rgba(16, 185, 129, 0.22);
       border-color: var(--emerald);
-      color: #6ee7b7;
+      color: var(--emerald-light);
     }
     .btn-ghost.warn-pill {
       background: rgba(200, 164, 93, 0.22);
@@ -207,9 +297,10 @@
     .btn-ghost.solo-pill {
       background: rgba(167, 139, 250, 0.24);
       border-color: var(--violet);
-      color: #ddd6fe;
+      color: var(--violet);
     }
     .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 9px; min-height: 30px; }
+    .btn-xs { padding: 3px 7px; font-size: 10.5px; border-radius: 8px; min-height: 26px; }
     .btn-danger-link {
       background: transparent;
       color: var(--rose);
@@ -243,18 +334,18 @@
       padding: 3px 9px;
       border-radius: 999px;
       border: 1px solid rgba(16, 185, 129, 0.38);
-      background: rgba(6, 78, 59, 0.55);
-      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald-light);
     }
     .badge-gold {
-      border-color: rgba(200, 164, 93, 0.45);
-      background: rgba(200, 164, 93, 0.14);
+      border-color: var(--border-gold);
+      background: rgba(200, 164, 93, 0.15);
       color: var(--gold-light);
     }
     .badge-violet {
       border-color: rgba(167, 139, 250, 0.45);
-      background: rgba(91, 33, 182, 0.28);
-      color: #ddd6fe;
+      background: rgba(139, 92, 246, 0.18);
+      color: var(--violet);
     }
 
     .mono { font-family: var(--font-mono); }
@@ -267,10 +358,10 @@
 
     .viz-wrap {
       width: 100%;
-      height: 136px;
+      height: 146px;
       border-radius: 13px;
       overflow: hidden;
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      border: 1px solid var(--border-subtle);
       position: relative;
       background: #050c0f;
     }
@@ -282,23 +373,36 @@
       font-size: 9.5px;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--text-muted);
-      background: rgba(6, 13, 16, 0.78);
+      color: #94a3b8;
+      background: rgba(6, 13, 16, 0.8);
       padding: 2px 7px;
       border-radius: 6px;
     }
+    .viz-meter-readout {
+      position: absolute;
+      top: 7px;
+      right: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: #6ee7b7;
+      background: rgba(6, 13, 16, 0.84);
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
 
     .drop-zone {
-      border: 2px dashed rgba(200, 164, 93, 0.48);
+      border: 2px dashed var(--border-gold);
       border-radius: 16px;
-      padding: 16px 12px;
+      padding: 15px 12px;
       text-align: center;
-      background: rgba(7, 17, 21, 0.85);
+      background: var(--bg-input);
       cursor: pointer;
       transition: border-color 0.15s ease, background 0.15s ease;
     }
     .drop-zone:hover, .drop-zone.drag-over {
-      border-color: var(--emerald-light);
+      border-color: var(--emerald);
       background: rgba(16, 185, 129, 0.08);
     }
 
@@ -306,7 +410,7 @@
       width: 100%;
       height: 7px;
       border-radius: 999px;
-      background: rgba(148, 163, 184, 0.2);
+      background: rgba(148, 163, 184, 0.22);
       overflow: hidden;
     }
     .prog-fill {
@@ -321,14 +425,14 @@
       padding: 10px;
       border-radius: 12px;
       background: var(--bg-input);
-      border: 1px solid rgba(148, 163, 184, 0.16);
+      border: 1px solid var(--border-subtle);
       color: var(--text-main);
     }
     .preset-tile:hover { background: var(--bg-surface-2); border-color: var(--border-gold); }
 
     .bottom-nav {
-      border-top: 1px solid rgba(148, 163, 184, 0.18);
-      background: rgba(8, 18, 22, 0.97);
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
       padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -353,7 +457,7 @@
     .nav-item.active {
       color: var(--gold-light);
       background: rgba(200, 164, 93, 0.14);
-      border-color: rgba(200, 164, 93, 0.44);
+      border-color: var(--border-gold);
     }
 
     .toast-banner {
@@ -364,8 +468,8 @@
       z-index: 80;
       max-width: 92vw;
       background: #0f2a31;
-      color: var(--gold-light);
-      border: 1px solid var(--gold);
+      color: #e8cc88;
+      border: 1px solid #c8a45d;
       border-radius: 999px;
       padding: 8px 16px;
       font-size: 12px;
@@ -421,6 +525,7 @@
 <body>
   <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
 
+  <!-- OLED Blackout Night Mode -->
   <div id="oledOverlay" class="oled-overlay hidden" onclick="handleOledTap()">
     <div id="oledClock" class="oled-clock">00:00</div>
     <div id="oledStatus" class="oled-sub">Sanctuary Active</div>
@@ -431,19 +536,47 @@
 
   <div id="appShell" class="app-shell">
     <div class="lab-frame">
+      <!-- Header with Suite Switcher & Theme Toggle -->
       <header class="app-header">
         <div style="min-width:0;">
-          <div class="eyebrow">The Revelatorium Companion Suite · v3.2</div>
+          <div class="eyebrow">Revelatorium Suite · v3.4</div>
           <h1 class="display-title app-title">Sanctuary Frequency Lab</h1>
         </div>
         <div class="row" style="flex-shrink:0;">
+          <button id="suiteDrawerBtn" type="button" onclick="toggleSuiteDrawer()" class="btn-ghost btn-sm" title="Switch Suite App or Color Theme">Suite &#9662;</button>
           <button id="oledHeaderBtn" type="button" onclick="openOledBlackout()" class="btn-ghost btn-sm" title="OLED Blackout Sleep Screen">Night</button>
           <button id="installHeaderBtn" type="button" onclick="triggerPwaInstall()" class="btn-emerald btn-sm hidden">+ Install</button>
           <button id="expandViewBtn" type="button" onclick="toggleExpandView()" class="btn-ghost btn-sm" title="Toggle Wide / Compact Layout">Expand</button>
         </div>
       </header>
 
+      <!-- Native Suite Switcher & 4-Theme Sync Drawer -->
+      <div id="suiteDrawer" class="suite-drawer hidden">
+        <div class="row-between">
+          <span class="text-xs text-muted" style="font-weight:700; text-transform:uppercase;">Switch App</span>
+          <div class="row-wrap">
+            <a class="suite-nav-link" href="../index.html">&#8962; Launcher</a>
+            <a class="suite-nav-link" href="../01_The_Cubit_Theory_App/index.html">&#9672; The Cubit</a>
+            <a class="suite-nav-link" href="../02_The_Revelatorium_Reader_App/index.html">&#128214; Reader</a>
+          </div>
+        </div>
+        <div class="row-between">
+          <span class="text-xs text-muted" style="font-weight:700; text-transform:uppercase;">Suite Theme</span>
+          <div class="row-wrap">
+            <button type="button" class="btn-ghost btn-xs theme-opt-btn" data-theme-id="obsidian" onclick="applySuiteTheme('obsidian', true)">Obsidian</button>
+            <button type="button" class="btn-ghost btn-xs theme-opt-btn" data-theme-id="midnight" onclick="applySuiteTheme('midnight', true)">Midnight</button>
+            <button type="button" class="btn-ghost btn-xs theme-opt-btn" data-theme-id="sepia" onclick="applySuiteTheme('sepia', true)">Sepia</button>
+            <button type="button" class="btn-ghost btn-xs theme-opt-btn" data-theme-id="day" onclick="applySuiteTheme('day', true)">Day</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Workspace -->
       <main class="main-content">
+
+        <!-- =============================================================== -->
+        <!-- TAB 1: SYNTH, LIVING ENGINE, BINAURAL/ISO, RAMP & NOISE BED     -->
+        <!-- =============================================================== -->
         <section id="tab-synth" class="stack">
           <div class="panel-card-gold stack-sm">
             <div class="row-between">
@@ -480,14 +613,35 @@
               </div>
             </div>
 
+            <!-- Living Motion & Master Warmth Filter -->
+            <div class="sub-box stack-sm">
+              <div class="row-between">
+                <span class="text-xs text-gold" style="font-weight:700;">Living Sound &amp; Speaker Warmth</span>
+                <div class="row">
+                  <button id="livingBreathBtn" type="button" onclick="toggleLivingBreathing()" class="btn-ghost btn-xs" title="Gentle staggered breathing waves so tones bloom organically">Breathing: OFF</button>
+                  <button id="livingHarmBtn" type="button" onclick="toggleLivingHarmonics()" class="btn-ghost btn-xs" title="Adds soft sub-octave undertones and gentle fifth overtones">Over/Under: OFF</button>
+                </div>
+              </div>
+              <div>
+                <div class="row-between text-xs" style="margin-bottom:3px;">
+                  <span class="text-muted">Warmth Low-Pass Filter (Softens Phone Speakers)</span>
+                  <span id="warmthHzVal" class="mono text-emerald">12.0 kHz</span>
+                </div>
+                <input id="warmthSlider" type="range" min="400" max="12000" step="100" value="12000" class="emerald-range" oninput="updateWarmthFilter(this.value)" />
+              </div>
+            </div>
+
+            <!-- Dual Scope + Live dBFS Headroom Meter -->
             <div class="viz-wrap" id="synthVizContainer">
               <canvas id="synthCanvas" class="viz-canvas"></canvas>
-              <div class="viz-tag">Dual-Channel Scope &amp; FFT · Space = Play/Pause</div>
+              <div class="viz-tag">Scope · FFT · Headroom · Space = Play</div>
+              <div id="liveDbfsBadge" class="viz-meter-readout">-inf dBFS</div>
             </div>
 
             <div id="harmonicDetailsBox" class="sub-box text-xs text-sub hidden"></div>
           </div>
 
+          <!-- Signature Presets -->
           <div class="panel-card stack-sm">
             <div class="row-between">
               <h2 class="display-title text-sm text-gold">Signature Frequency Presets</h2>
@@ -496,6 +650,7 @@
             <div id="quickPresetsBar" class="grid-2 sm-stack"></div>
           </div>
 
+          <!-- Binaural, Isochronic, Ramp & Ambient Bed -->
           <div class="panel-card stack-sm">
             <div class="row-between">
               <h2 class="display-title text-sm text-emerald">Binaural, Isochronic &amp; Brainwave Ramp</h2>
@@ -517,10 +672,10 @@
                   </label>
                 </div>
                 <div class="row-wrap">
-                  <button type="button" onclick="setBinauralQuick(132, 2.5)" class="btn-ghost btn-sm">Delta 2.5</button>
-                  <button type="button" onclick="setBinauralQuick(432, 6.0)" class="btn-ghost btn-sm">Theta 6</button>
-                  <button type="button" onclick="setBinauralQuick(528, 10.0)" class="btn-ghost btn-sm">Alpha 10</button>
-                  <button type="button" onclick="setBinauralQuick(528, 40.0)" class="btn-ghost btn-sm">Gamma 40</button>
+                  <button type="button" onclick="setBinauralQuick(132, 2.5)" class="btn-ghost btn-xs">Delta 2.5</button>
+                  <button type="button" onclick="setBinauralQuick(432, 6.0)" class="btn-ghost btn-xs">Theta 6</button>
+                  <button type="button" onclick="setBinauralQuick(528, 10.0)" class="btn-ghost btn-xs">Alpha 10</button>
+                  <button type="button" onclick="setBinauralQuick(528, 40.0)" class="btn-ghost btn-xs">Gamma 40</button>
                 </div>
                 <div class="row-between text-xs">
                   <span class="text-muted">Level</span>
@@ -543,9 +698,9 @@
                   </label>
                 </div>
                 <div class="row-wrap">
-                  <button type="button" onclick="setIsoQuick(285, 3.0)" class="btn-ghost btn-sm">Sleep 3</button>
-                  <button type="button" onclick="setIsoQuick(396, 7.83)" class="btn-ghost btn-sm">Schumann 7.83</button>
-                  <button type="button" onclick="setIsoQuick(528, 10.0)" class="btn-ghost btn-sm">Focus 10</button>
+                  <button type="button" onclick="setIsoQuick(285, 3.0)" class="btn-ghost btn-xs">Sleep 3</button>
+                  <button type="button" onclick="setIsoQuick(396, 7.83)" class="btn-ghost btn-xs">Schumann 7.83</button>
+                  <button type="button" onclick="setIsoQuick(528, 10.0)" class="btn-ghost btn-xs">Focus 10</button>
                 </div>
                 <div class="row-between text-xs">
                   <span class="text-muted">Level</span>
@@ -595,6 +750,7 @@
             </div>
           </div>
 
+          <!-- Quick Solfeggio & Custom Tone Adder -->
           <div class="panel-card stack-sm">
             <h2 class="display-title text-sm text-gold">Quick-Add Solfeggio &amp; Custom Frequency (0.5–15,000 Hz)</h2>
             <div class="row-wrap" id="quickTonePills"></div>
@@ -605,6 +761,7 @@
             </form>
           </div>
 
+          <!-- Active Frequency Stack (With Solo + Harmonic Chord Builder) -->
           <div class="stack-sm">
             <div class="row-between" style="padding:0 2px;">
               <h2 class="display-title text-sm">Active Frequency Stack (<span id="stackCountLabel">0</span>)</h2>
@@ -616,6 +773,7 @@
             <div id="freqStackList" class="stack-sm"></div>
           </div>
 
+          <!-- Save Preset Drawer -->
           <div id="saveComboCard" class="panel-card-gold stack-sm hidden">
             <div class="row-between">
               <h3 class="display-title text-sm text-gold">Save Stack &amp; Entrainment to Notebook</h3>
@@ -638,14 +796,37 @@
           </div>
         </section>
 
+        <!-- =============================================================== -->
+        <!-- TAB 2: STREAMING LIBRARY, PERSISTENT QUEUE & WAV EMBEDDER       -->
+        <!-- =============================================================== -->
         <section id="tab-embedder" class="stack hidden">
+
+          <!-- Streamable Sanctuary Library Drawer (tracks_manifest.json / R2) -->
+          <div class="panel-card stack-sm">
+            <div class="row-between">
+              <div>
+                <div class="eyebrow">Cloudflare R2 &amp; Sample Streamer</div>
+                <h3 class="display-title text-sm text-gold" style="margin-top:2px;">Sanctuary Music Library</h3>
+              </div>
+              <button id="toggleLibBtn" type="button" onclick="toggleLibraryDrawer()" class="btn-ghost btn-sm">Show Library &#9662;</button>
+            </div>
+            <div id="libraryDrawerBody" class="stack-sm hidden">
+              <div class="row">
+                <input id="libraryBaseUrlInput" type="url" placeholder="Optional R2 / Audio Base URL (e.g. https://pub-xxx.r2.dev/)" class="field-input" style="font-size:11.5px;" />
+                <button type="button" onclick="saveLibraryBaseUrl()" class="btn-gold btn-sm" style="flex-shrink:0;">Save</button>
+              </div>
+              <div id="libraryTrackList" class="stack-sm"></div>
+            </div>
+          </div>
+
+          <!-- Upload & Persistent IndexedDB Song Queue -->
           <div class="panel-card-gold stack-sm">
-            <div>
-              <div class="eyebrow">Multi-Track Queue · A/B Live Mix · Stereo RMS Offline Master</div>
-              <h2 class="display-title text-sm text-gold" style="font-size:16px; margin-top:2px;">Song Upload &amp; Frequency Embedder</h2>
-              <p class="text-xs text-sub" style="margin:4px 0 0;">
-                Drop one or multiple songs, A/B compare live with your frequencies + Binaural/Isochronic layers, and export true stereo-ducked 16-bit <span class="mono text-emerald">.wav</span> masters.
-              </p>
+            <div class="row-between">
+              <div>
+                <div class="eyebrow">Persistent Queue · A/B Mix · Stereo RMS Master</div>
+                <h2 class="display-title text-sm text-gold" style="font-size:16px; margin-top:2px;">Song Upload &amp; Frequency Embedder</h2>
+              </div>
+              <span id="idbStorageBadge" class="badge">0 saved</span>
             </div>
 
             <div id="dropZone" class="drop-zone"
@@ -655,10 +836,15 @@
                  onclick="document.getElementById('songFileInput').click()">
               <input id="songFileInput" type="file" multiple accept=".mp3,.wav,.ogg,.m4a,.aac,.webm,.flac,audio/*" onchange="handleSongFileSelect(event)" class="hidden" />
               <div class="text-sm text-gold" style="font-weight:700;">Drop songs here or tap to add to Queue</div>
-              <div class="text-xs text-muted" style="margin-top:3px;">Supports MP3, WAV, OGG, M4A, FLAC · Multi-file queue &amp; batch export enabled</div>
+              <div class="text-xs text-muted" style="margin-top:3px;">MP3, WAV, OGG, M4A, FLAC · Saved locally in IndexedDB across refreshes</div>
             </div>
 
             <div id="songQueueList" class="stack-sm"></div>
+
+            <div id="clearIdbRow" class="row-between hidden">
+              <span class="text-xs text-muted">Songs remain loaded offline until cleared.</span>
+              <button type="button" onclick="clearAllSavedSongsIdb()" class="btn-danger-link">Clear Saved Songs</button>
+            </div>
 
             <div class="sub-box stack-sm">
               <div class="row-between">
@@ -666,7 +852,8 @@
                   <button id="embedPreviewBtn" type="button" onclick="toggleEmbedPreview()" disabled class="btn-emerald btn-sm">&#9654; Preview Mix</button>
                   <button type="button" onclick="stopEmbedPreview()" class="btn-ghost btn-sm">&#9632; Stop</button>
                   <button type="button" onclick="playNextQueuedSong()" class="btn-ghost btn-sm">Next &#9197;</button>
-                  <button id="abBypassBtn" type="button" onclick="toggleAbBypass()" class="btn-ghost btn-sm active-pill" title="Instantly mute/unmute the embedded frequency bed to A/B compare">A/B: Freq ON</button>
+                  <button id="loopModeBtn" type="button" onclick="cycleLoopMode()" class="btn-ghost btn-sm">Loop: All</button>
+                  <button id="abBypassBtn" type="button" onclick="toggleAbBypass()" class="btn-ghost btn-sm active-pill" title="Mute/unmute only the embedded frequency bed to A/B compare">A/B: Freq ON</button>
                 </div>
                 <span id="embedTimeReadout" class="mono text-xs text-sub">0:00 / 0:00</span>
               </div>
@@ -674,18 +861,19 @@
             </div>
           </div>
 
+          <!-- Frequency Embed Settings & WAV Export -->
           <div class="panel-card stack-sm">
             <div class="row-between">
-              <h3 class="display-title text-sm text-gold">Frequencies to Embed</h3>
+              <h3 class="display-title text-sm text-gold">Frequencies to Embed &amp; Export</h3>
               <div class="row-wrap">
-                <button type="button" onclick="applySubliminalPreset()" class="btn-ghost btn-sm" title="Sets Frequency Bed to ultra-subtle -30 dB subliminal level">Subliminal (-30 dB)</button>
+                <button type="button" onclick="applySubliminalPreset()" class="btn-ghost btn-sm" title="Sets Frequency Bed to the lowest non-silent floor (0.4%)">Ultra-Low Floor (0.4%)</button>
                 <select id="embedPresetSelect" onchange="applyPresetToEmbedSelection(this.value)" class="field-input" style="width:auto; padding:5px 8px; font-size:11px;">
                   <option value="">Load Preset...</option>
                 </select>
               </div>
             </div>
 
-            <div id="embedFreqChecklist" class="stack-sm" style="max-height:200px; overflow-y:auto;"></div>
+            <div id="embedFreqChecklist" class="stack-sm" style="max-height:190px; overflow-y:auto;"></div>
 
             <div class="grid-2 sm-stack">
               <div class="sub-box">
@@ -698,9 +886,9 @@
               <div class="sub-box">
                 <div class="row-between text-xs" style="margin-bottom:4px;">
                   <span class="text-sub">Frequency Bed Gain</span>
-                  <span id="freqBedGainVal" class="mono text-gold">10%</span>
+                  <span id="freqBedGainVal" class="mono text-gold">0.4%</span>
                 </div>
-                <input id="freqBedGainSlider" type="range" min="0" max="80" value="10" oninput="updateEmbedGains()" />
+                <input id="freqBedGainSlider" type="range" min="0" max="80" step="0.1" value="0.4" oninput="updateEmbedGains()" />
               </div>
             </div>
 
@@ -715,10 +903,10 @@
               </label>
             </div>
 
-            <div class="grid-2 sm-stack">
+            <div class="grid-3 sm-stack">
               <div class="sub-box">
                 <div class="row-between text-xs" style="margin-bottom:4px;">
-                  <span class="text-sub">Export Fade In / Out</span>
+                  <span class="text-sub">Export Fade</span>
                   <span id="exportFadeVal" class="mono text-gold">3s</span>
                 </div>
                 <input id="exportFadeSlider" type="range" min="0" max="15" step="1" value="3" oninput="saveEmbedSettings()" />
@@ -727,8 +915,15 @@
                 <label class="text-xs text-sub" style="display:block; margin-bottom:4px;">Export Window</label>
                 <select id="renderWindowSelect" onchange="saveEmbedSettings()" class="field-input" style="padding:5px 8px; font-size:11.5px;">
                   <option value="full">Full Track</option>
-                  <option value="30">First 30s (Quick Test)</option>
-                  <option value="60">First 60s (Clip Test)</option>
+                  <option value="30">First 30s</option>
+                  <option value="60">First 60s</option>
+                </select>
+              </div>
+              <div class="sub-box">
+                <label class="text-xs text-sub" style="display:block; margin-bottom:4px;">WAV Sample Rate</label>
+                <select id="exportRateSelect" onchange="saveEmbedSettings()" class="field-input" style="padding:5px 8px; font-size:11.5px;">
+                  <option value="44100">44.1 kHz (Studio)</option>
+                  <option value="22050">22 kHz (Compact Mobile)</option>
                 </select>
               </div>
             </div>
@@ -737,7 +932,24 @@
               <button id="renderWavBtn" type="button" onclick="renderAndDownloadEmbeddedWav()" disabled class="btn-gold">&#11015; Export Current Song (.wav)</button>
               <button id="renderBatchBtn" type="button" onclick="renderAllQueuedSongsWav()" disabled class="btn-ghost">&#11015; Batch Export Queue</button>
             </div>
-            <button id="renderPureLoopBtn" type="button" onclick="renderStandaloneFrequencyLoopWav()" class="btn-emerald">&#11015; Export Seamless 60s Pure Loop (.wav)</button>
+
+            <!-- Custom-Length Seamless Pure Loop Exporter -->
+            <div class="sub-box stack-sm">
+              <div class="row-between">
+                <strong class="text-xs text-emerald">Seamless Pure Frequency Loop Export</strong>
+                <select id="pureLoopDurSelect" onchange="saveEmbedSettings()" class="field-input" style="width:auto; padding:4px 8px; font-size:11px;">
+                  <option value="60">60 sec</option>
+                  <option value="180">3 min</option>
+                  <option value="300">5 min</option>
+                  <option value="600">10 min</option>
+                </select>
+              </div>
+              <label class="row text-xs text-sub" style="cursor:pointer;">
+                <input id="pureLoopIncludeNoise" type="checkbox" checked onchange="saveEmbedSettings()" />
+                <span>Include Active Ambient Texture Bed &amp; Living Over/Undertones</span>
+              </label>
+              <button id="renderPureLoopBtn" type="button" onclick="renderStandaloneFrequencyLoopWav()" class="btn-emerald">&#11015; Export Seamless Pure Loop (.wav)</button>
+            </div>
 
             <div id="renderProgressBox" class="stack-sm hidden">
               <div id="renderStatusLabel" class="text-xs text-emerald">Preparing render...</div>
@@ -747,12 +959,15 @@
           </div>
         </section>
 
+        <!-- =============================================================== -->
+        <!-- TAB 3: RICH FREQUENCY NOTEBOOK & REORDERABLE SESSION JOURNEY    -->
+        <!-- =============================================================== -->
         <section id="tab-notes" class="stack hidden">
           <div class="panel-card-gold stack-sm">
             <div class="row-between">
               <div>
                 <h2 class="display-title text-sm text-gold" style="font-size:16px;">Frequency Notebook &amp; Presets</h2>
-                <p class="text-xs text-sub" style="margin:3px 0 0;">Pin favorites, edit full presets, track sessions, and back up your entire library.</p>
+                <p class="text-xs text-sub" style="margin:3px 0 0;">Pin favorites, edit full presets, track sessions, and back up your library.</p>
               </div>
               <div class="row">
                 <button type="button" onclick="exportPresetsJson()" class="btn-ghost btn-sm">Export JSON</button>
@@ -780,7 +995,7 @@
             <div class="row-between">
               <div>
                 <h3 class="display-title text-sm text-emerald">Session Journey Sequencer</h3>
-                <div class="text-xs text-muted">Chain saved presets with smooth automatic 1.2s crossfades.</div>
+                <div class="text-xs text-muted">Chain &amp; reorder saved presets with smooth 1.2s crossfades.</div>
               </div>
               <div class="row">
                 <button id="journeyRunBtn" type="button" onclick="toggleJourney()" class="btn-emerald btn-sm">&#9654; Start Journey</button>
@@ -794,6 +1009,9 @@
           <div id="notesListContainer" class="stack-sm"></div>
         </section>
 
+        <!-- =============================================================== -->
+        <!-- TAB 4: SLEEP SANCTUARY, TIMER, WAKE LOCK & PWA FILES            -->
+        <!-- =============================================================== -->
         <section id="tab-session" class="stack hidden">
           <div class="panel-card-gold stack-sm">
             <h2 class="display-title text-sm text-gold" style="font-size:16px;">Sleep Sanctuary &amp; Session Controls</h2>
@@ -836,6 +1054,7 @@
         </section>
       </main>
 
+      <!-- Bottom Nav -->
       <nav class="bottom-nav" aria-label="Primary Navigation">
         <button type="button" data-tab="synth" onclick="switchTab('synth')" class="nav-item active">
           <span>&#9835;</span><span>Synth &amp; Beats</span>
@@ -855,10 +1074,47 @@
 
   <script>
     // =========================================================================
-    // STATE & PERSISTENCE (v3.2)
+    // 1. SUITE THEME SYNC (4 THEMES) & SUITE SWITCHER DRAWER
+    // =========================================================================
+    const SUITE_THEME_KEY = 'revelatorium_shared_theme_v1';
+    const VALID_THEMES = ['obsidian', 'midnight', 'sepia', 'day'];
+    const THEME_COLORS = { obsidian: '#060d10', midnight: '#080f24', sepia: '#f4ecdc', day: '#f1f5f9' };
+
+    function getSavedSuiteTheme() {
+      try {
+        const t = localStorage.getItem(SUITE_THEME_KEY);
+        if (VALID_THEMES.includes(t)) return t;
+      } catch (_e) {}
+      return 'obsidian';
+    }
+
+    function applySuiteTheme(themeId, persist) {
+      const valid = VALID_THEMES.includes(themeId) ? themeId : 'obsidian';
+      document.documentElement.setAttribute('data-theme', valid);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', THEME_COLORS[valid] || '#060d10');
+      if (persist) {
+        try { localStorage.setItem(SUITE_THEME_KEY, valid); } catch (_e) {}
+      }
+      document.querySelectorAll('.theme-opt-btn').forEach((b) => {
+        b.classList.toggle('active-pill', b.dataset.themeId === valid);
+      });
+    }
+
+    function toggleSuiteDrawer() {
+      document.getElementById('suiteDrawer').classList.toggle('hidden');
+    }
+
+    applySuiteTheme(getSavedSuiteTheme(), false);
+    window.addEventListener('storage', (e) => { if (e.key === SUITE_THEME_KEY) applySuiteTheme(getSavedSuiteTheme(), false); });
+    window.addEventListener('pageshow', () => applySuiteTheme(getSavedSuiteTheme(), false));
+
+    // =========================================================================
+    // 2. STATE & PERSISTENCE (v3.3 — Backward-compatible with v1 & v3)
     // =========================================================================
     const STORAGE_KEY_V3 = 'sanctuary_frequency_lab_v3';
     const STORAGE_KEY_V1 = 'sanctuary_frequency_lab_v1';
+    const LIB_CACHE_NAME = 'sanctuary-music-v1';
 
     const QUICK_TONE_PILLS = [
       { hz: 174, lbl: '174' }, { hz: 285, lbl: '285' }, { hz: 396, lbl: '396' },
@@ -867,9 +1123,7 @@
       { hz: 963, lbl: '963' }, { hz: 7.83, lbl: '7.83 Iso', isIso: true }
     ];
 
-    function makeUid() {
-      return 't_' + Math.random().toString(36).slice(2, 9);
-    }
+    function makeUid() { return 't_' + Math.random().toString(36).slice(2, 9); }
 
     const DEFAULT_PRESETS = [
       {
@@ -880,7 +1134,7 @@
         pinned: true,
         sessions: 0,
         lastUsed: null,
-        notes: 'All 9 classic Solfeggio frequencies (174-963 Hz) balanced with upper-frequency roll-off so it blooms warmly on its own or sits subtly under songs.',
+        notes: 'Pure, as-is 9 Solfeggio sine frequencies (174-963 Hz) only -- no extra undertones, overtones, or shimmer notes.',
         binaural: { enabled: false, carrier: 432, beat: 2.5, gain: 0.25 },
         isochronic: { enabled: false, carrier: 528, rate: 7.83, gain: 0.2 },
         tones: [174, 285, 396, 417, 528, 639, 741, 852, 963].map((hz, i) => ({
@@ -994,6 +1248,8 @@
         fadeSec: 1.5,
         sleepMinutes: 0,
         wakeLockEnabled: false,
+        libraryBaseUrl: '',
+        living: { breathing: false, harmonics: false, warmthHz: 12000 },
         activeTones: normalizeTones(def.tones),
         binaural: { enabled: false, carrier: 432, beat: 2.5, gain: 0.28 },
         isochronic: { enabled: false, carrier: 528, rate: 7.83, gain: 0.22 },
@@ -1003,11 +1259,15 @@
         journey: [],
         embed: {
           songGain: 0.90,
-          freqBedGain: 0.10,
+          freqBedGain: 0.004,
           autoDuck: true,
           includeEntrain: true,
           exportFadeSec: 3,
           renderWindow: 'full',
+          exportSampleRate: 44100,
+          pureLoopDur: 60,
+          pureLoopIncludeNoise: true,
+          loopMode: 'all', // 'all' | 'one' | 'off'
           selectedUids: def.tones.map((t) => t.uid)
         }
       };
@@ -1022,6 +1282,7 @@
           const merged = {
             ...base,
             ...p,
+            living: { ...base.living, ...(p.living || {}) },
             activeTones: normalizeTones(p.activeTones && p.activeTones.length ? p.activeTones : base.activeTones),
             binaural: { ...base.binaural, ...(p.binaural || {}) },
             isochronic: { ...base.isochronic, ...(p.isochronic || {}) },
@@ -1100,6 +1361,20 @@
       return m + ':' + String(s % 60).padStart(2, '0');
     }
 
+    // iOS Safari dual Promise + Callback decodeAudioData guard
+    function decodeAudioSafe(ctx, arrayBuffer) {
+      return new Promise((resolve, reject) => {
+        try {
+          const ret = ctx.decodeAudioData(arrayBuffer.slice(0), resolve, reject);
+          if (ret && typeof ret.then === 'function') {
+            ret.then(resolve).catch(reject);
+          }
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
     function switchTab(tabName) {
       appState.activeTab = tabName;
       persistState();
@@ -1135,17 +1410,18 @@
     }
 
     // =========================================================================
-    // PERSISTENT SINGLE AUDIOCONTEXT + MOBILE SILENT-SWITCH BYPASS
+    // 3. PERSISTENT SINGLE AUDIOCONTEXT + LIVING ENGINE + WARMTH LPF + HEADROOM
     // =========================================================================
     let sharedCtx = null;
     let synthBusGain = null;
+    let warmthFilter = null;
     let masterLimiter = null;
     let analyserL = null;
     let analyserR = null;
     let silentKeepAliveEl = null;
     let silentWavBlobUrl = null;
 
-    let liveVoices = new Map();
+    let liveVoices = new Map(); // uid -> { osc, gain, pan, extras: [] }
     let liveBinRef = null;
     let liveIsoRef = null;
     let liveNoiseRef = null;
@@ -1199,6 +1475,11 @@
         synthBusGain = sharedCtx.createGain();
         synthBusGain.gain.value = 0.0001;
 
+        warmthFilter = sharedCtx.createBiquadFilter();
+        warmthFilter.type = 'lowpass';
+        warmthFilter.frequency.value = Math.max(400, Math.min(12000, Number(appState.living.warmthHz) || 12000));
+        warmthFilter.Q.value = 0.65;
+
         masterLimiter = sharedCtx.createDynamicsCompressor();
         masterLimiter.threshold.value = -4.0;
         masterLimiter.knee.value = 8;
@@ -1212,7 +1493,8 @@
         analyserL.fftSize = 1024;
         analyserR.fftSize = 1024;
 
-        synthBusGain.connect(masterLimiter);
+        synthBusGain.connect(warmthFilter);
+        warmthFilter.connect(masterLimiter);
         masterLimiter.connect(splitter);
         splitter.connect(analyserL, 0);
         splitter.connect(analyserR, 1);
@@ -1268,7 +1550,7 @@
     }
 
     function stopAllLiveSynthImmediate() {
-      liveVoices.forEach((v) => stopNodesList([v.osc, v.gain, v.pan]));
+      liveVoices.forEach((v) => stopNodesList([v.osc, v.gain, v.pan, ...(v.extras || [])]));
       liveVoices.clear();
       if (liveBinRef) { stopNodesList(liveBinRef.nodes); liveBinRef = null; }
       if (liveIsoRef) { stopNodesList(liveIsoRef.nodes); liveIsoRef = null; }
@@ -1276,8 +1558,7 @@
     }
 
     function createNoiseBuffer(ctx, kind) {
-      const sr = ctx.sampleRate;
-      const len = sr * 3;
+      const sr = ctx.sampleRate, len = sr * 3;
       const buf = ctx.createBuffer(2, len, sr);
       for (let ch = 0; ch < 2; ch++) {
         const out = buf.getChannelData(ch);
@@ -1286,7 +1567,7 @@
           for (let i = 0; i < len; i++) {
             const w = Math.random() * 2 - 1;
             last = (last + 0.02 * w) / 1.02;
-            out[i] = last * 3.1;
+            out[i] = last * 3.0;
           }
         } else {
           let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
@@ -1298,7 +1579,7 @@
             b3 = 0.86650 * b3 + w * 0.3104856;
             b4 = 0.55000 * b4 + w * 0.5329522;
             b5 = -0.7616 * b5 - w * 0.0168980;
-            out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.045;
+            out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.044;
             b6 = w * 0.115926;
           }
         }
@@ -1306,7 +1587,7 @@
       return buf;
     }
 
-    function addNoiseToGraph(ctx, targetNode, cfg, startTime) {
+    function addNoiseToGraph(ctx, targetNode, cfg, startTime, stopTime) {
       if (!cfg || !cfg.mode || cfg.mode === 'none') return null;
       const src = ctx.createBufferSource();
       src.buffer = createNoiseBuffer(ctx, cfg.mode === 'brown' ? 'brown' : 'pink');
@@ -1318,9 +1599,10 @@
       hp.type = 'highpass';
       hp.frequency.setValueAtTime(cfg.mode === 'rain' ? 160 : 40, startTime);
       const g = ctx.createGain();
-      g.gain.setValueAtTime((Number(cfg.gain) || 0.24) * 0.55, startTime);
+      g.gain.setValueAtTime((Number(cfg.gain) || 0.24) * 0.52, startTime);
       src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(targetNode);
       src.start(startTime);
+      if (typeof stopTime === 'number') src.stop(stopTime);
       return { gain: g, nodes: [src, hp, lp, g] };
     }
 
@@ -1330,10 +1612,8 @@
       const beat = Math.max(0.5, Number(cfg.beat) || 2.5);
       const gainVal = Math.max(0.01, (Number(cfg.gain) || 0.25) * 0.52);
 
-      const oscL = ctx.createOscillator();
-      const oscR = ctx.createOscillator();
-      const gL = ctx.createGain();
-      const gR = ctx.createGain();
+      const oscL = ctx.createOscillator(), oscR = ctx.createOscillator();
+      const gL = ctx.createGain(), gR = ctx.createGain();
       oscL.type = 'sine'; oscR.type = 'sine';
       oscL.frequency.setValueAtTime(carrier, startTime);
       oscR.frequency.setValueAtTime(carrier + beat, startTime);
@@ -1341,7 +1621,7 @@
       gR.gain.setValueAtTime(gainVal, startTime);
 
       if (ctx.createStereoPanner) {
-        const pL = ctx.createStereoPanner(); const pR = ctx.createStereoPanner();
+        const pL = ctx.createStereoPanner(), pR = ctx.createStereoPanner();
         pL.pan.setValueAtTime(-1, startTime); pR.pan.setValueAtTime(1, startTime);
         oscL.connect(gL); gL.connect(pL); pL.connect(targetNode);
         oscR.connect(gR); gR.connect(pR); pR.connect(targetNode);
@@ -1393,12 +1673,111 @@
       return 1 / Math.sqrt(Math.max(1, enabled.length + extra));
     }
 
+    function syncLivingUI() {
+      const lv = appState.living || { breathing: false, harmonics: false, warmthHz: 12000 };
+      const bBtn = document.getElementById('livingBreathBtn');
+      const hBtn = document.getElementById('livingHarmBtn');
+      if (bBtn) { bBtn.textContent = lv.breathing ? 'Breathing: ON' : 'Breathing: OFF'; bBtn.classList.toggle('active-pill', !!lv.breathing); }
+      if (hBtn) { hBtn.textContent = lv.harmonics ? 'Over/Under: ON' : 'Over/Under: OFF'; hBtn.classList.toggle('active-pill', !!lv.harmonics); }
+      const hz = Number(lv.warmthHz) || 12000;
+      const sl = document.getElementById('warmthSlider'), lbl = document.getElementById('warmthHzVal');
+      if (sl) sl.value = String(hz);
+      if (lbl) lbl.textContent = hz >= 1000 ? (hz / 1000).toFixed(1) + ' kHz' : hz + ' Hz';
+    }
+
+    function toggleLivingBreathing() {
+      appState.living.breathing = !appState.living.breathing;
+      persistState(); syncLivingUI(); rebuildLiveVoices();
+    }
+
+    function toggleLivingHarmonics() {
+      appState.living.harmonics = !appState.living.harmonics;
+      persistState(); syncLivingUI(); rebuildLiveVoices();
+    }
+
+    function updateWarmthFilter(val) {
+      const hz = Math.max(400, Math.min(12000, Number(val) || 12000));
+      appState.living.warmthHz = hz;
+      persistState(); syncLivingUI();
+      if (warmthFilter && sharedCtx) {
+        warmthFilter.frequency.setTargetAtTime(hz, sharedCtx.currentTime, 0.05);
+      }
+    }
+
     function refreshActiveEmbedIfPlaying() {
       if (!isEmbedPlaying) return;
       const pos = getCurrentEmbedPosition();
       stopEmbedPreview(true);
       embedOffsetSec = pos;
       startEmbedPreview();
+    }
+
+    function buildToneVoiceNodes(ctx, dest, tone, idx, polyScale, startTime, stopTime, snapFn) {
+      const extras = [];
+      const hz = snapFn ? snapFn(Number(tone.hz) || 432) : (Number(tone.hz) || 432);
+      const osc = ctx.createOscillator();
+      const vg = ctx.createGain();
+      const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      osc.type = tone.wave || 'sine';
+      osc.frequency.setValueAtTime(hz, startTime);
+
+      const baseTarget = Math.max(0.0001, (Number(tone.gain) || 0) * polyScale * 0.70);
+      if (typeof stopTime === 'number') {
+        vg.gain.setValueAtTime(baseTarget, startTime);
+      } else {
+        vg.gain.setValueAtTime(0.0001, startTime);
+        vg.gain.linearRampToValueAtTime(baseTarget, startTime + 0.14);
+      }
+
+      // Optional Living Breathing LFO modulation (staggered gentle wave)
+      if (appState.living && appState.living.breathing) {
+        const bLfo = ctx.createOscillator();
+        const bDepth = ctx.createGain();
+        const rawRate = 0.032 + (idx % 7) * 0.013;
+        bLfo.type = 'sine';
+        bLfo.frequency.setValueAtTime(snapFn ? snapFn(rawRate) : rawRate, startTime);
+        bDepth.gain.setValueAtTime(baseTarget * 0.34, startTime);
+        bLfo.connect(bDepth);
+        bDepth.connect(vg.gain);
+        bLfo.start(startTime);
+        if (typeof stopTime === 'number') bLfo.stop(stopTime);
+        extras.push(bLfo, bDepth);
+      }
+
+      const routeNode = pan || dest;
+      if (pan) {
+        pan.pan.setValueAtTime(Number(tone.pan) || 0, startTime);
+        vg.connect(pan);
+        pan.connect(dest);
+      } else {
+        vg.connect(dest);
+      }
+      osc.connect(vg);
+      osc.start(startTime);
+      if (typeof stopTime === 'number') osc.stop(stopTime);
+
+      // Optional Harmonic Undertone (sub-octave) + Overtone (pure fifth) warmth
+      if (appState.living && appState.living.harmonics) {
+        if (hz >= 110) {
+          const uOsc = ctx.createOscillator(), uG = ctx.createGain();
+          uOsc.type = 'sine';
+          uOsc.frequency.setValueAtTime(snapFn ? snapFn(hz * 0.5) : hz * 0.5, startTime);
+          uG.gain.setValueAtTime(baseTarget * 0.24, startTime);
+          uOsc.connect(uG); uG.connect(routeNode);
+          uOsc.start(startTime); if (typeof stopTime === 'number') uOsc.stop(stopTime);
+          extras.push(uOsc, uG);
+        }
+        if (hz * 1.5 <= 4500) {
+          const oOsc = ctx.createOscillator(), oG = ctx.createGain();
+          oOsc.type = 'triangle';
+          oOsc.frequency.setValueAtTime(snapFn ? snapFn(hz * 1.5) : hz * 1.5, startTime);
+          oG.gain.setValueAtTime(baseTarget * 0.11, startTime);
+          oOsc.connect(oG); oG.connect(routeNode);
+          oOsc.start(startTime); if (typeof stopTime === 'number') oOsc.stop(stopTime);
+          extras.push(oOsc, oG);
+        }
+      }
+      return { osc, gain: vg, pan, extras };
     }
 
     function rebuildLiveVoices() {
@@ -1410,25 +1789,10 @@
       const enabled = getEffectiveEnabledTones();
       const polyScale = getPolyScale();
 
-      enabled.forEach((tone) => {
-        const osc = sharedCtx.createOscillator();
-        const vg = sharedCtx.createGain();
-        const pan = sharedCtx.createStereoPanner ? sharedCtx.createStereoPanner() : null;
-        osc.type = tone.wave || 'sine';
-        osc.frequency.setValueAtTime(Number(tone.hz) || 432, now);
-        const target = Math.max(0.0001, (Number(tone.gain) || 0) * polyScale * 0.72);
-        vg.gain.setValueAtTime(0.0001, now);
-        vg.gain.linearRampToValueAtTime(target, now + 0.12);
-        if (pan) {
-          pan.pan.setValueAtTime(Number(tone.pan) || 0, now);
-          osc.connect(vg); vg.connect(pan); pan.connect(synthBusGain);
-        } else {
-          osc.connect(vg); vg.connect(synthBusGain);
-        }
-        osc.start(now);
-        liveVoices.set(tone.uid, { osc, gain: vg, pan });
+      enabled.forEach((tone, idx) => {
+        const built = buildToneVoiceNodes(sharedCtx, synthBusGain, tone, idx, polyScale, now, null, null);
+        liveVoices.set(tone.uid, built);
       });
-
       if (appState.binaural.enabled) liveBinRef = addBinauralToGraph(sharedCtx, synthBusGain, appState.binaural, now);
       if (appState.isochronic.enabled) liveIsoRef = addIsochronicToGraph(sharedCtx, synthBusGain, appState.isochronic, now);
       if (appState.noise && appState.noise.mode && appState.noise.mode !== 'none') {
@@ -1446,8 +1810,7 @@
       const hasNoise = appState.noise && appState.noise.mode && appState.noise.mode !== 'none';
       const hasAny = getEffectiveEnabledTones().length > 0 || appState.binaural.enabled || appState.isochronic.enabled || hasNoise;
       if (!hasAny) { showToast('Enable a frequency, beat, or ambient texture first.'); return; }
-      const ctx = ensureSharedAudio();
-      if (!ctx) return;
+      const ctx = ensureSharedAudio(); if (!ctx) return;
       stopEmbedPreview();
 
       synthStopToken++;
@@ -1505,14 +1868,12 @@
     }
 
     function updateFadeSec(val) {
-      appState.fadeSec = Number(val);
-      persistState();
+      appState.fadeSec = Number(val); persistState();
       document.getElementById('fadeSecVal').textContent = Number(val).toFixed(1) + 's';
     }
 
     function updateSynthTransportUI() {
-      const btn = document.getElementById('playAllBtn');
-      btn.innerHTML = isSynthPlaying ? '&#10074;&#10074; Playing' : '&#9654; Play All';
+      document.getElementById('playAllBtn').innerHTML = isSynthPlaying ? '&#10074;&#10074; Playing' : '&#9654; Play All';
       updateSynthStatusLabel();
     }
 
@@ -1520,6 +1881,7 @@
       const cnt = getEffectiveEnabledTones().length;
       const extras = [];
       if (soloUid) extras.push('SOLO');
+      if (appState.living && appState.living.breathing) extras.push('Living');
       if (appState.binaural.enabled) extras.push('Bin ' + appState.binaural.beat + 'Hz');
       if (appState.isochronic.enabled) extras.push('Iso ' + appState.isochronic.rate + 'Hz');
       if (appState.noise && appState.noise.mode && appState.noise.mode !== 'none') extras.push(appState.noise.mode);
@@ -1528,6 +1890,9 @@
         (isSynthPlaying ? 'Streaming' : 'Standby') + ' · ' + cnt + ' tone' + (cnt === 1 ? '' : 's') + tail;
     }
 
+    // =========================================================================
+    // 4. HARMONIC RATIO DETECTOR & ONE-TAP HARMONIC CHORD BUILDER
+    // =========================================================================
     function analyzeHarmonicRatios() {
       const badge = document.getElementById('harmonicBadge');
       const box = document.getElementById('harmonicDetailsBox');
@@ -1563,8 +1928,30 @@
       }
     }
 
+    function addHarmonicCompanion(uid, ratio, labelTag) {
+      const base = findToneByUid(uid);
+      if (!base) return;
+      const newHz = Math.min(15000, Math.max(0.5, Math.round(Number(base.hz) * ratio * 1000) / 1000));
+      const panOffset = Number(base.pan) === 0 ? 0.25 : -Number(base.pan);
+      const tone = {
+        uid: makeUid(),
+        hz: newHz,
+        label: labelTag + ' of ' + base.hz + ' Hz',
+        wave: base.wave || 'sine',
+        gain: Math.max(0.08, Number((base.gain * 0.78).toFixed(2))),
+        pan: Math.max(-1, Math.min(1, Number(panOffset.toFixed(2)))),
+        enabled: true
+      };
+      appState.activeTones.push(tone);
+      appState.embed.selectedUids.push(tone.uid);
+      persistState();
+      renderActiveStack();
+      rebuildLiveVoices();
+      showToast('Added ' + newHz + ' Hz (' + labelTag + ')');
+    }
+
     // =========================================================================
-    // CLICK-FREE BINAURAL, ISOCHRONIC, NOISE BED & BRAINWAVE RAMP
+    // 5. CLICK-FREE BINAURAL, ISOCHRONIC, NOISE BED & BRAINWAVE RAMP
     // =========================================================================
     function syncEntrainUI() {
       const b = appState.binaural;
@@ -1586,9 +1973,7 @@
       document.getElementById('isoGainLbl').textContent = Math.round(iso.gain * 100) + '%';
 
       const nm = (appState.noise && appState.noise.mode) || 'none';
-      document.querySelectorAll('.noise-btn').forEach((btn) => {
-        btn.classList.toggle('active-pill', btn.dataset.noise === nm);
-      });
+      document.querySelectorAll('.noise-btn').forEach((btn) => btn.classList.toggle('active-pill', btn.dataset.noise === nm));
       const nv = Math.round(((appState.noise && appState.noise.gain) || 0.24) * 100);
       document.getElementById('noiseVolSlider').value = String(nv);
       document.getElementById('noiseVolLbl').textContent = nv + '%';
@@ -1601,10 +1986,7 @@
       updateSynthStatusLabel();
     }
 
-    function toggleBinaural() {
-      appState.binaural.enabled = !appState.binaural.enabled;
-      persistState(); syncEntrainUI(); rebuildLiveVoices();
-    }
+    function toggleBinaural() { appState.binaural.enabled = !appState.binaural.enabled; persistState(); syncEntrainUI(); rebuildLiveVoices(); }
 
     function updateBinauralParams() {
       appState.binaural.carrier = Math.min(1200, Math.max(40, parseFloat(document.getElementById('binCarrierInput').value) || 432));
@@ -1618,23 +2000,17 @@
         const gv = Math.max(0.01, appState.binaural.gain * 0.52);
         liveBinRef.gL.gain.setTargetAtTime(gv, now, 0.04);
         liveBinRef.gR.gain.setTargetAtTime(gv, now, 0.04);
-      } else if (isEmbedPlaying && appState.binaural.enabled) {
-        refreshActiveEmbedIfPlaying();
-      }
+      } else if (isEmbedPlaying && appState.binaural.enabled) refreshActiveEmbedIfPlaying();
     }
 
     function setBinauralQuick(carrier, beat) {
       appState.binaural = { ...appState.binaural, enabled: true, carrier, beat };
       persistState(); syncEntrainUI();
-      if (isSynthPlaying && liveBinRef && sharedCtx) updateBinauralParams();
-      else rebuildLiveVoices();
+      if (isSynthPlaying && liveBinRef && sharedCtx) updateBinauralParams(); else rebuildLiveVoices();
       showToast('Binaural: ' + carrier + ' Hz + ' + beat + ' Hz beat');
     }
 
-    function toggleIsochronic() {
-      appState.isochronic.enabled = !appState.isochronic.enabled;
-      persistState(); syncEntrainUI(); rebuildLiveVoices();
-    }
+    function toggleIsochronic() { appState.isochronic.enabled = !appState.isochronic.enabled; persistState(); syncEntrainUI(); rebuildLiveVoices(); }
 
     function updateIsoParams() {
       appState.isochronic.carrier = Math.min(1600, Math.max(60, parseFloat(document.getElementById('isoCarrierInput').value) || 528));
@@ -1642,38 +2018,26 @@
       appState.isochronic.gain = Number(document.getElementById('isoGainSlider').value) / 100;
       persistState(); syncEntrainUI();
       if (isSynthPlaying && appState.isochronic.enabled && liveIsoRef && sharedCtx) {
-        const now = sharedCtx.currentTime;
-        const pk = Math.max(0.01, appState.isochronic.gain * 0.52);
+        const now = sharedCtx.currentTime, pk = Math.max(0.01, appState.isochronic.gain * 0.52);
         liveIsoRef.osc.frequency.setTargetAtTime(appState.isochronic.carrier, now, 0.04);
         liveIsoRef.lfo.frequency.setTargetAtTime(appState.isochronic.rate, now, 0.04);
         liveIsoRef.pulseGate.gain.setTargetAtTime(pk * 0.5, now, 0.04);
         liveIsoRef.lfoDepth.gain.setTargetAtTime(pk * 0.48, now, 0.04);
-      } else if (isEmbedPlaying && appState.isochronic.enabled) {
-        refreshActiveEmbedIfPlaying();
-      }
+      } else if (isEmbedPlaying && appState.isochronic.enabled) refreshActiveEmbedIfPlaying();
     }
 
     function setIsoQuick(carrier, rate) {
       appState.isochronic = { ...appState.isochronic, enabled: true, carrier, rate };
       persistState(); syncEntrainUI();
-      if (isSynthPlaying && liveIsoRef && sharedCtx) updateIsoParams();
-      else rebuildLiveVoices();
+      if (isSynthPlaying && liveIsoRef && sharedCtx) updateIsoParams(); else rebuildLiveVoices();
       showToast('Isochronic: ' + carrier + ' Hz @ ' + rate + ' Hz pulse');
     }
 
-    function setNoiseMode(mode) {
-      appState.noise = { ...(appState.noise || { gain: 0.24 }), mode };
-      persistState(); syncEntrainUI();
-      if (isSynthPlaying) rebuildLiveVoices();
-    }
-
+    function setNoiseMode(mode) { appState.noise = { ...(appState.noise || { gain: 0.24 }), mode }; persistState(); syncEntrainUI(); if (isSynthPlaying) rebuildLiveVoices(); }
     function updateNoiseVolume(val) {
       appState.noise = { ...(appState.noise || { mode: 'none' }), gain: Number(val) / 100 };
-      persistState();
-      document.getElementById('noiseVolLbl').textContent = val + '%';
-      if (isSynthPlaying && liveNoiseRef && sharedCtx) {
-        liveNoiseRef.gain.gain.setTargetAtTime(appState.noise.gain * 0.55, sharedCtx.currentTime, 0.05);
-      }
+      persistState(); document.getElementById('noiseVolLbl').textContent = val + '%';
+      if (isSynthPlaying && liveNoiseRef && sharedCtx) liveNoiseRef.gain.gain.setTargetAtTime(appState.noise.gain * 0.52, sharedCtx.currentTime, 0.05);
     }
 
     let rampIntervalId = null, rampRunning = false;
@@ -1686,16 +2050,12 @@
       };
       persistState();
     }
-
     function stopBrainwaveRampOnly() {
-      rampRunning = false;
-      if (rampIntervalId) { clearInterval(rampIntervalId); rampIntervalId = null; }
-      const btn = document.getElementById('rampToggleBtn');
-      const st = document.getElementById('rampStatusLine');
+      rampRunning = false; if (rampIntervalId) { clearInterval(rampIntervalId); rampIntervalId = null; }
+      const btn = document.getElementById('rampToggleBtn'), st = document.getElementById('rampStatusLine');
       if (btn) { btn.textContent = 'Start Ramp'; btn.classList.remove('active-pill'); }
       if (st) st.classList.add('hidden');
     }
-
     function toggleBrainwaveRamp() {
       if (rampRunning) { stopBrainwaveRampOnly(); showToast('Brainwave ramp stopped.'); return; }
       saveRampSettings();
@@ -1704,53 +2064,44 @@
       else { appState.isochronic.enabled = true; appState.isochronic.rate = rp.startHz; }
       syncEntrainUI();
       if (!isSynthPlaying) startMasterSynth(); else rebuildLiveVoices();
-
       rampRunning = true;
       const startMs = Date.now(), totalMs = rp.minutes * 60 * 1000;
       const btn = document.getElementById('rampToggleBtn'), st = document.getElementById('rampStatusLine');
       btn.textContent = 'Stop Ramp'; btn.classList.add('active-pill'); st.classList.remove('hidden');
-
       const tick = () => {
         if (!rampRunning) return;
         const frac = Math.min(1, (Date.now() - startMs) / totalMs);
         const curHz = Number((rp.startHz + (rp.endHz - rp.startHz) * frac).toFixed(2));
         if (rp.target === 'binaural') {
-          appState.binaural.beat = curHz;
-          document.getElementById('binBeatInput').value = String(curHz);
+          appState.binaural.beat = curHz; document.getElementById('binBeatInput').value = String(curHz);
           if (liveBinRef && sharedCtx) liveBinRef.oscR.frequency.setTargetAtTime(appState.binaural.carrier + curHz, sharedCtx.currentTime, 0.25);
         } else {
-          appState.isochronic.rate = curHz;
-          document.getElementById('isoRateInput').value = String(curHz);
+          appState.isochronic.rate = curHz; document.getElementById('isoRateInput').value = String(curHz);
           if (liveIsoRef && sharedCtx) liveIsoRef.lfo.frequency.setTargetAtTime(curHz, sharedCtx.currentTime, 0.25);
         }
         st.textContent = 'Gliding ' + rp.target + ': ' + curHz + ' Hz (' + Math.round(frac * 100) + '% of ' + rp.minutes + 'm)';
         updateSynthStatusLabel();
         if (frac >= 1) { stopBrainwaveRampOnly(); showToast('Brainwave ramp reached ' + rp.endHz + ' Hz!'); }
       };
-      tick();
-      rampIntervalId = setInterval(tick, 1000);
+      tick(); rampIntervalId = setInterval(tick, 1000);
     }
 
     // =========================================================================
-    // FREQUENCY STACK + SOLO + SHAREABLE URL HASH
+    // 6. FREQUENCY STACK + SOLO + HARMONIC BUTTONS + SHAREABLE URL HASH
     // =========================================================================
     function renderQuickTonePills() {
-      const box = document.getElementById('quickTonePills');
-      if (!box) return;
+      const box = document.getElementById('quickTonePills'); if (!box) return;
       box.innerHTML = QUICK_TONE_PILLS.map((p) =>
         p.isIso
           ? '<button type="button" onclick="setIsoQuick(396, 7.83)" class="btn-ghost btn-sm mono" title="Routes 7.83 Hz cleanly to Isochronic pulse">+7.83 Hz Iso</button>'
           : '<button type="button" onclick="quickAddTone(' + p.hz + ')" class="btn-ghost btn-sm mono">+' + p.lbl + ' Hz</button>'
       ).join('');
     }
-
     function quickAddTone(hz) {
       const tone = { uid: makeUid(), hz, label: hz + ' Hz', wave: 'sine', gain: 0.28, pan: 0, enabled: true };
       appState.activeTones.push(tone); appState.embed.selectedUids.push(tone.uid);
-      persistState(); renderActiveStack(); rebuildLiveVoices();
-      showToast('Added ' + hz + ' Hz');
+      persistState(); renderActiveStack(); rebuildLiveVoices(); showToast('Added ' + hz + ' Hz');
     }
-
     function handleAddCustomFreq(event) {
       event.preventDefault();
       const hz = parseFloat(document.getElementById('customHzInput').value);
@@ -1772,33 +2123,30 @@
       const t = findToneByUid(uid); if (!t) return;
       t.hz = Math.min(15000, Math.max(0.5, Math.round((t.hz + delta) * 1000) / 1000));
       persistState(); renderActiveStack();
-      if (isSynthPlaying && liveVoices.has(uid) && sharedCtx) liveVoices.get(uid).osc.frequency.setTargetAtTime(t.hz, sharedCtx.currentTime, 0.03);
-      else if (isEmbedPlaying) refreshActiveEmbedIfPlaying();
+      if (isSynthPlaying && liveVoices.has(uid) && sharedCtx) {
+        if (appState.living && appState.living.harmonics) rebuildLiveVoices();
+        else liveVoices.get(uid).osc.frequency.setTargetAtTime(t.hz, sharedCtx.currentTime, 0.03);
+      } else if (isEmbedPlaying) refreshActiveEmbedIfPlaying();
     }
-
     function toggleToneEnabled(uid) {
       const t = findToneByUid(uid); if (!t) return;
-      t.enabled = !t.enabled;
-      if (soloUid === uid && !t.enabled) soloUid = null;
+      t.enabled = !t.enabled; if (soloUid === uid && !t.enabled) soloUid = null;
       persistState(); renderActiveStack(); rebuildLiveVoices();
     }
-
     function changeToneWave(uid, wave) {
       const t = findToneByUid(uid); if (!t) return;
       t.wave = wave; persistState();
       if (isSynthPlaying && liveVoices.has(uid)) liveVoices.get(uid).osc.type = wave;
       else if (isEmbedPlaying) refreshActiveEmbedIfPlaying();
     }
-
     function changeToneGain(uid, pctVal) {
       const t = findToneByUid(uid); if (!t) return;
       t.gain = Number(pctVal) / 100; persistState();
       const el = document.getElementById('toneGainLbl_' + uid); if (el) el.textContent = pctVal + '%';
       if (isSynthPlaying && liveVoices.has(uid) && sharedCtx) {
-        liveVoices.get(uid).gain.gain.setTargetAtTime(Math.max(0.0001, t.gain * getPolyScale() * 0.72), sharedCtx.currentTime, 0.03);
+        liveVoices.get(uid).gain.gain.setTargetAtTime(Math.max(0.0001, t.gain * getPolyScale() * 0.70), sharedCtx.currentTime, 0.03);
       }
     }
-
     function changeTonePan(uid, panVal) {
       const t = findToneByUid(uid); if (!t) return;
       t.pan = Number(panVal); persistState();
@@ -1807,19 +2155,16 @@
         liveVoices.get(uid).pan.pan.setTargetAtTime(t.pan, sharedCtx.currentTime, 0.03);
       }
     }
-
     function removeTone(uid) {
       if (soloUid === uid) soloUid = null;
       appState.activeTones = appState.activeTones.filter((t) => t.uid !== uid);
       appState.embed.selectedUids = (appState.embed.selectedUids || []).filter((id) => id !== uid);
       persistState(); renderActiveStack(); rebuildLiveVoices();
     }
-
     function clearAllFrequencies() {
       soloUid = null; appState.activeTones = []; appState.embed.selectedUids = [];
       persistState(); stopMasterSynth(0.4); renderActiveStack(); showToast('Cleared active stack.');
     }
-
     function formatPanLabel(pan) {
       if (Math.abs(pan) < 0.04) return 'C';
       return pan < 0 ? 'L ' + Math.round(Math.abs(pan) * 100) + '%' : 'R ' + Math.round(pan * 100) + '%';
@@ -1865,18 +2210,13 @@
           '</button>';
       }).join('');
     }
-
-    function recordPresetSession(preset) {
-      if (!preset) return;
-      preset.sessions = (Number(preset.sessions) || 0) + 1;
-      preset.lastUsed = new Date().toISOString();
-    }
-
+    function recordPresetSession(preset) { if (!preset) return; preset.sessions = (Number(preset.sessions) || 0) + 1; preset.lastUsed = new Date().toISOString(); }
     function loadPresetIntoStack(presetId, silent) {
       const p = appState.presets.find((x) => x.id === presetId); if (!p) return;
       soloUid = null;
       appState.activeTones = normalizeTones(JSON.parse(JSON.stringify(p.tones || [])));
       appState.embed.selectedUids = appState.activeTones.map((t) => t.uid);
+      if (p.id === 'preset_solfeggio_9') { appState.living = { ...(appState.living || {}), breathing: false, harmonics: false }; syncLivingUI(); }
       if (p.binaural) appState.binaural = { ...appState.binaural, ...p.binaural };
       if (p.isochronic) appState.isochronic = { ...appState.isochronic, ...p.isochronic };
       recordPresetSession(p); persistState(); syncEntrainUI(); renderActiveStack(); rebuildLiveVoices(); renderEmbedFreqChecklist();
@@ -1903,15 +2243,20 @@
             '<span class="text-xs text-sub">' + escapeHtml(t.label) + '</span></div>' +
             '<button type="button" onclick="removeTone(\'' + u + '\')" class="btn-danger-link" aria-label="Remove">&#10005;</button></div>' +
           '<div class="row-between"><div class="row" style="gap:4px;">' +
-            '<button type="button" onclick="adjustToneHz(\'' + u + '\', -1)" class="btn-ghost btn-sm mono">-1</button>' +
-            '<button type="button" onclick="adjustToneHz(\'' + u + '\', -0.5)" class="btn-ghost btn-sm mono">-0.5</button>' +
-            '<button type="button" onclick="adjustToneHz(\'' + u + '\', 0.5)" class="btn-ghost btn-sm mono">+0.5</button>' +
-            '<button type="button" onclick="adjustToneHz(\'' + u + '\', 1)" class="btn-ghost btn-sm mono">+1</button></div>' +
+            '<button type="button" onclick="adjustToneHz(\'' + u + '\', -1)" class="btn-ghost btn-xs mono">-1</button>' +
+            '<button type="button" onclick="adjustToneHz(\'' + u + '\', -0.5)" class="btn-ghost btn-xs mono">-0.5</button>' +
+            '<button type="button" onclick="adjustToneHz(\'' + u + '\', 0.5)" class="btn-ghost btn-xs mono">+0.5</button>' +
+            '<button type="button" onclick="adjustToneHz(\'' + u + '\', 1)" class="btn-ghost btn-xs mono">+1</button></div>' +
             '<select onchange="changeToneWave(\'' + u + '\', this.value)" class="field-input" style="width:auto; padding:4px 8px; font-size:11.5px;">' +
               '<option value="sine"' + (t.wave === 'sine' ? ' selected' : '') + '>Sine</option>' +
               '<option value="triangle"' + (t.wave === 'triangle' ? ' selected' : '') + '>Triangle</option>' +
               '<option value="sawtooth"' + (t.wave === 'sawtooth' ? ' selected' : '') + '>Sawtooth</option>' +
               '<option value="square"' + (t.wave === 'square' ? ' selected' : '') + '>Square</option></select></div>' +
+          '<div class="row-wrap"><span class="text-xs text-muted">+ Harmonic:</span>' +
+            '<button type="button" onclick="addHarmonicCompanion(\'' + u + '\', 2.0, \'Octave\')" class="btn-ghost btn-xs mono">Oct 2:1</button>' +
+            '<button type="button" onclick="addHarmonicCompanion(\'' + u + '\', 1.5, \'Fifth\')" class="btn-ghost btn-xs mono">5th 3:2</button>' +
+            '<button type="button" onclick="addHarmonicCompanion(\'' + u + '\', 1.333333, \'Fourth\')" class="btn-ghost btn-xs mono">4th 4:3</button>' +
+            '<button type="button" onclick="addHarmonicCompanion(\'' + u + '\', 1.618034, \'Phi\')" class="btn-ghost btn-xs mono">Phi</button></div>' +
           '<div class="grid-2">' +
             '<div class="sub-box" style="padding:6px 8px;"><div class="row-between text-xs"><span class="text-muted">Gain</span><span id="toneGainLbl_' + u + '" class="mono text-emerald">' + gPct + '%</span></div>' +
             '<input type="range" min="0" max="100" value="' + gPct + '" class="emerald-range" oninput="changeToneGain(\'' + u + '\', this.value)" /></div>' +
@@ -1922,7 +2267,7 @@
     }
 
     // =========================================================================
-    // VISUALIZER, EMBEDDER, STEREO RMS DUCKING & SEAMLESS LOOP RENDERER
+    // 7. VISUALIZER + LIVE OUTPUT HEADROOM METER (dBFS)
     // =========================================================================
     function resizeVizCanvas() {
       const wrap = document.getElementById('synthVizContainer'), canvas = document.getElementById('synthCanvas');
@@ -1936,36 +2281,66 @@
     function drawVisualizerFrame() {
       const canvas = document.getElementById('synthCanvas'); if (!canvas) return;
       const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+      const badge = document.getElementById('liveDbfsBadge');
       ctx.fillStyle = '#050c0f'; ctx.fillRect(0, 0, w, h);
       ctx.strokeStyle = 'rgba(148,163,184,0.14)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+
       if ((!isSynthPlaying && !isEmbedPlaying) || !analyserL || !analyserR) {
         ctx.strokeStyle = 'rgba(200,164,93,0.3)'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(0, h * 0.3); ctx.lineTo(w, h * 0.3); ctx.stroke();
         ctx.strokeStyle = 'rgba(16,185,129,0.3)';
         ctx.beginPath(); ctx.moveTo(0, h * 0.72); ctx.lineTo(w, h * 0.72); ctx.stroke();
+        if (badge) { badge.textContent = '-inf dBFS'; badge.style.color = '#94a3b8'; }
         return;
       }
-      const len = analyserL.fftSize, tL = new Uint8Array(len), tR = new Uint8Array(len), fL = new Uint8Array(analyserL.frequencyBinCount);
+
+      const len = analyserL.fftSize;
+      const tL = new Uint8Array(len), tR = new Uint8Array(len);
+      const fL = new Uint8Array(analyserL.frequencyBinCount);
+      const flL = new Float32Array(len), flR = new Float32Array(len);
       analyserL.getByteTimeDomainData(tL); analyserR.getByteTimeDomainData(tR); analyserL.getByteFrequencyData(fL);
+      analyserL.getFloatTimeDomainData(flL); analyserR.getFloatTimeDomainData(flR);
+
+      let peak = 0;
+      for (let i = 0; i < len; i += 2) {
+        const a = Math.max(Math.abs(flL[i]), Math.abs(flR[i]));
+        if (a > peak) peak = a;
+      }
+      const dbfs = peak > 0.00001 ? 20 * Math.log10(peak) : -96;
+      const meterPct = Math.max(0, Math.min(1, (dbfs + 48) / 48));
+      const meterColor = dbfs >= -1.5 ? '#fb7185' : (dbfs >= -6 ? '#e8cc88' : '#34d399');
+      if (badge) {
+        badge.textContent = (dbfs <= -60 ? '<-60' : dbfs.toFixed(1)) + ' dBFS';
+        badge.style.color = meterColor;
+      }
+
       const bars = 48, bw = w / bars;
       for (let i = 0; i < bars; i++) {
-        const mag = fL[i] / 255, bh = mag * h * 0.38;
-        ctx.fillStyle = 'rgba(16,185,129,' + (0.16 + mag * 0.48) + ')';
-        ctx.fillRect(i * bw + 1, h - bh, Math.max(1, bw - 2), bh);
+        const mag = fL[i] / 255, bh = mag * h * 0.35;
+        ctx.fillStyle = 'rgba(16,185,129,' + (0.16 + mag * 0.45) + ')';
+        ctx.fillRect(i * bw + 1, h - bh - 10, Math.max(1, bw - 2), bh);
       }
+
       ctx.strokeStyle = '#e8cc88'; ctx.lineWidth = 1.8; ctx.beginPath();
       for (let i = 0; i < len; i += 2) {
-        const x = (i / len) * w, y = ((tL[i] - 128) / 128) * (h * 0.22) + h * 0.28;
+        const x = (i / len) * w, y = ((tL[i] - 128) / 128) * (h * 0.21) + h * 0.27;
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.stroke();
+
       ctx.strokeStyle = '#34d399'; ctx.lineWidth = 1.8; ctx.beginPath();
       for (let i = 0; i < len; i += 2) {
-        const x = (i / len) * w, y = ((tR[i] - 128) / 128) * (h * 0.22) + h * 0.70;
+        const x = (i / len) * w, y = ((tR[i] - 128) / 128) * (h * 0.21) + h * 0.65;
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.stroke();
+
+      // Bottom Headroom Meter Bar
+      ctx.fillStyle = 'rgba(148,163,184,0.18)';
+      ctx.fillRect(8, h - 8, w - 16, 4);
+      ctx.fillStyle = meterColor;
+      ctx.fillRect(8, h - 8, Math.max(2, (w - 16) * meterPct), 4);
     }
 
     function startVisualizerLoop() {
@@ -1978,11 +2353,253 @@
       vizRafId = requestAnimationFrame(tick);
     }
 
+    // =========================================================================
+    // 8. PERSISTENT INDEXEDDB SONG STORAGE + STREAMABLE SANCTUARY LIBRARY
+    // =========================================================================
+    const IDB_NAME = 'SanctuaryFreqLabDB';
+    const IDB_STORE = 'songs';
+    let idbHandle = null;
+
+    function openSongDb() {
+      if (idbHandle) return Promise.resolve(idbHandle);
+      if (!('indexedDB' in window)) return Promise.resolve(null);
+      return new Promise((resolve) => {
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+          };
+          req.onsuccess = (e) => { idbHandle = e.target.result; resolve(idbHandle); };
+          req.onerror = () => resolve(null);
+        } catch (_e) { resolve(null); }
+      });
+    }
+
+    async function saveSongToIdb(rec) {
+      if (!rec || !rec.rawBytes || rec.rawBytes.byteLength > 60 * 1024 * 1024) return;
+      const db = await openSongDb(); if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put({ id: rec.id, name: rec.name, baseName: rec.baseName, size: rec.rawBytes.byteLength, order: rec.order || 0, rawBytes: rec.rawBytes });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_e) { resolve(false); }
+      });
+    }
+
+    async function deleteSongFromIdb(id) {
+      const db = await openSongDb(); if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_e) { resolve(false); }
+      });
+    }
+
+    async function clearAllSavedSongsIdb() {
+      stopEmbedPreview();
+      songQueue.forEach((s) => { s.buffer = null; s.rawBytes = null; });
+      songQueue = []; activeSongIdx = -1;
+      const db = await openSongDb();
+      if (db) {
+        await new Promise((resolve) => {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (_e) { resolve(); }
+        });
+      }
+      renderSongQueue(); syncEmbedControlsEnabled(); updateEmbedTimeDisplay(0); updateIdbStorageBadge();
+      showToast('Cleared all saved offline songs.');
+    }
+
+    async function persistQueueOrderToIdb() {
+      const db = await openSongDb(); if (!db) return;
+      songQueue.forEach((s, idx) => { s.order = idx; });
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        const store = tx.objectStore(IDB_STORE);
+        songQueue.forEach((s, idx) => {
+          if (s.rawBytes) store.put({ id: s.id, name: s.name, baseName: s.baseName, size: s.rawBytes.byteLength, order: idx, rawBytes: s.rawBytes });
+        });
+      } catch (_e) {}
+    }
+
+    async function restoreSongsFromIdb() {
+      const db = await openSongDb(); if (!db) return;
+      const rows = await new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        } catch (_e) { resolve([]); }
+      });
+      if (!rows.length) { updateIdbStorageBadge(); return; }
+      rows.sort((a, b) => (a.order || 0) - (b.order || 0));
+      rows.forEach((r) => {
+        songQueue.push({ id: r.id, name: r.name, baseName: r.baseName || r.name, buffer: null, rawBytes: r.rawBytes, duration: 0, saved: true, size: r.size || (r.rawBytes ? r.rawBytes.byteLength : 0) });
+      });
+      if (activeSongIdx < 0 && songQueue.length) activeSongIdx = 0;
+      renderSongQueue(); syncEmbedControlsEnabled(); updateIdbStorageBadge();
+    }
+
+    function updateIdbStorageBadge() {
+      const saved = songQueue.filter((s) => s.saved);
+      const totalMb = (saved.reduce((a, s) => a + (s.size || 0), 0) / (1024 * 1024)).toFixed(1);
+      const badge = document.getElementById('idbStorageBadge');
+      const clearRow = document.getElementById('clearIdbRow');
+      if (badge) badge.textContent = saved.length ? (saved.length + ' saved · ' + totalMb + ' MB') : '0 saved';
+      if (clearRow) clearRow.classList.toggle('hidden', saved.length === 0);
+    }
+
+    // --- Streamable Sanctuary Library (tracks_manifest.json) ---
+    let libraryManifest = { baseUrl: '', tracks: [] };
+
+    function toggleLibraryDrawer() {
+      const body = document.getElementById('libraryDrawerBody');
+      const btn = document.getElementById('toggleLibBtn');
+      const hidden = body.classList.toggle('hidden');
+      btn.innerHTML = hidden ? 'Show Library &#9662;' : 'Hide Library &#9652;';
+      if (!hidden) fetchLibraryManifest();
+    }
+
+    function saveLibraryBaseUrl() {
+      appState.libraryBaseUrl = (document.getElementById('libraryBaseUrlInput').value || '').trim();
+      persistState();
+      renderLibraryTracks();
+      showToast('Saved Library Base URL.');
+    }
+
+    async function fetchLibraryManifest() {
+      try {
+        const resp = await fetch('./tracks_manifest.json', { cache: 'no-cache' });
+        if (resp && resp.ok) {
+          const data = await resp.json();
+          if (data && typeof data === 'object') libraryManifest = data;
+        }
+      } catch (_e) {}
+      renderLibraryTracks();
+    }
+
+    function resolveLibraryTrackUrl(tr) {
+      const raw = (tr && tr.url) || '';
+      if (!raw) return '';
+      if (/^https?:\/\//i.test(raw) || raw.startsWith('./') || raw.startsWith('/')) return raw;
+      const base = (appState.libraryBaseUrl || libraryManifest.baseUrl || './').replace(/\/?$/, '/');
+      return base + raw;
+    }
+
+    async function renderLibraryTracks() {
+      const box = document.getElementById('libraryTrackList'); if (!box) return;
+      const list = Array.isArray(libraryManifest.tracks) ? libraryManifest.tracks : [];
+      if (!list.length) {
+        box.innerHTML = '<div class="sub-box text-xs text-muted">No hosted tracks listed in <span class="mono">tracks_manifest.json</span> yet. Add your Cloudflare R2 <span class="mono">baseUrl</span> and MP3 tracks to <span class="mono">tracks_manifest.json</span>, or upload songs directly below.</div>';
+        return;
+      }
+      let cachedSet = new Set();
+      try {
+        if ('caches' in window) {
+          const c = await caches.open(LIB_CACHE_NAME);
+          const keys = await c.keys();
+          cachedSet = new Set(keys.map((k) => k.url));
+        }
+      } catch (_e) {}
+
+      box.innerHTML = list.map((tr, idx) => {
+        const u = resolveLibraryTrackUrl(tr);
+        const absUrl = u ? new URL(u, window.location.href).href : '';
+        const isOff = cachedSet.has(absUrl);
+        return '<div class="sub-box row-between">' +
+          '<div><div class="text-xs text-gold" style="font-weight:700;">' + escapeHtml(tr.title || tr.url) + '</div>' +
+          '<div class="text-xs text-muted">' + escapeHtml(tr.mood || tr.artist || 'Sanctuary Track') + (tr.duration ? (' · ' + escapeHtml(tr.duration)) : '') + '</div></div>' +
+          '<div class="row">' +
+            '<button type="button" onclick="cacheLibraryTrackOffline(' + idx + ')" class="btn-ghost btn-xs ' + (isOff ? 'active-pill' : '') + '">' + (isOff ? '&#10003; Offline' : '&#11015; Cache') + '</button>' +
+            '<button type="button" onclick="loadLibraryTrackIntoQueue(' + idx + ')" class="btn-emerald btn-xs">&#9654; Load</button>' +
+          '</div></div>';
+      }).join('');
+    }
+
+    async function cacheLibraryTrackOffline(idx) {
+      const tr = (libraryManifest.tracks || [])[idx]; if (!tr || !('caches' in window)) return;
+      const url = resolveLibraryTrackUrl(tr); if (!url) return;
+      try {
+        showToast('Caching "' + (tr.title || tr.url) + '" offline...');
+        const cache = await caches.open(LIB_CACHE_NAME);
+        await cache.add(url);
+        renderLibraryTracks();
+        showToast('Saved offline for Airplane Mode!');
+      } catch (_e) { showToast('Could not cache track (check CORS or URL).'); }
+    }
+
+    async function loadLibraryTrackIntoQueue(idx) {
+      const tr = (libraryManifest.tracks || [])[idx]; if (!tr) return;
+      const url = resolveLibraryTrackUrl(tr); if (!url) return;
+      const ctx = ensureSharedAudio(); if (!ctx) return;
+      try {
+        showToast('Loading "' + (tr.title || tr.url) + '"...');
+        let resp = null;
+        if ('caches' in window) {
+          const cache = await caches.open(LIB_CACHE_NAME);
+          resp = await cache.match(url);
+        }
+        if (!resp) resp = await fetch(url);
+        if (!resp || !resp.ok) throw new Error('HTTP ' + (resp ? resp.status : 'fail'));
+        const ab = await resp.arrayBuffer();
+        const decoded = await decodeAudioSafe(ctx, ab);
+        const item = { id: makeUid(), name: tr.title || tr.url, baseName: (tr.title || 'sanctuary_track').replace(/[^a-zA-Z0-9_-]+/g, '_'), buffer: decoded, rawBytes: null, duration: decoded.duration, saved: false, size: ab.byteLength };
+        songQueue.push(item);
+        activeSongIdx = songQueue.length - 1;
+        embedOffsetSec = 0;
+        renderSongQueue(); syncEmbedControlsEnabled(); updateEmbedTimeDisplay(0);
+        startEmbedPreview();
+      } catch (_e) { showToast('Could not load library track. Check URL / CORS.'); }
+    }
+
+    // =========================================================================
+    // 9. MULTI-TRACK QUEUE (REORDER + LOOP MODES) + EMBEDDER + WAV RENDERER
+    // =========================================================================
     let songQueue = [], activeSongIdx = -1, abBypassFreq = false;
     let embedSongSource = null, embedSongGainNode = null, embedFreqGainNode = null, embedSongAnalyser = null;
     let embedActiveNodes = [], isEmbedPlaying = false, embedPlayStartCtxTime = 0, embedOffsetSec = 0, embedRafId = null;
 
     function getActiveSong() { return (activeSongIdx >= 0 && activeSongIdx < songQueue.length) ? songQueue[activeSongIdx] : null; }
+
+    async function ensureSongDecoded(song) {
+      if (!song) return null;
+      if (song.buffer) return song.buffer;
+      if (!song.rawBytes) return null;
+      const ctx = ensureSharedAudio(); if (!ctx) return null;
+      showToast('Preparing "' + song.name + '"...');
+      const decoded = await decodeAudioSafe(ctx, song.rawBytes);
+      song.buffer = decoded;
+      song.duration = decoded.duration;
+      renderSongQueue();
+      return decoded;
+    }
+
+    function cycleLoopMode() {
+      const order = ['all', 'one', 'off'];
+      const cur = appState.embed.loopMode || 'all';
+      appState.embed.loopMode = order[(order.indexOf(cur) + 1) % order.length];
+      persistState(); syncLoopButton();
+    }
+
+    function syncLoopButton() {
+      const m = appState.embed.loopMode || 'all';
+      const btn = document.getElementById('loopModeBtn');
+      if (!btn) return;
+      btn.textContent = m === 'one' ? 'Loop: 1' : (m === 'all' ? 'Loop: All' : 'Loop: Off');
+      btn.classList.toggle('active-pill', m !== 'off');
+    }
+
     function toggleAbBypass() {
       abBypassFreq = !abBypassFreq;
       const btn = document.getElementById('abBypassBtn');
@@ -2005,16 +2622,38 @@
         try {
           showToast('Decoding ' + file.name + '...');
           const ab = await file.arrayBuffer();
-          const decoded = await ctx.decodeAudioData(ab.slice(0));
-          songQueue.push({ id: makeUid(), name: file.name, baseName: file.name.replace(/\.[^/.]+$/, '') || 'sanctuary_track', buffer: decoded, duration: decoded.duration });
+          const decoded = await decodeAudioSafe(ctx, ab);
+          const item = {
+            id: makeUid(),
+            name: file.name,
+            baseName: file.name.replace(/\.[^/.]+$/, '') || 'sanctuary_track',
+            buffer: decoded,
+            rawBytes: ab,
+            duration: decoded.duration,
+            order: songQueue.length,
+            saved: ab.byteLength <= 60 * 1024 * 1024,
+            size: ab.byteLength
+          };
+          songQueue.push(item);
+          if (item.saved) await saveSongToIdb(item);
           added++;
         } catch (_e) { showToast('Could not decode ' + file.name); }
       }
       if (added > 0) {
         if (activeSongIdx < 0) activeSongIdx = 0;
-        renderSongQueue(); syncEmbedControlsEnabled(); updateEmbedTimeDisplay(0);
-        showToast('Added ' + added + ' track' + (added === 1 ? '' : 's') + ' to queue');
+        renderSongQueue(); syncEmbedControlsEnabled(); updateEmbedTimeDisplay(0); updateIdbStorageBadge();
+        showToast('Added ' + added + ' track' + (added === 1 ? '' : 's') + ' (saved offline)');
       }
+    }
+
+    function moveQueuedSong(idx, delta) {
+      const nxt = idx + delta;
+      if (nxt < 0 || nxt >= songQueue.length) return;
+      const tmp = songQueue[idx]; songQueue[idx] = songQueue[nxt]; songQueue[nxt] = tmp;
+      if (activeSongIdx === idx) activeSongIdx = nxt;
+      else if (activeSongIdx === nxt) activeSongIdx = idx;
+      renderSongQueue();
+      persistQueueOrderToIdb();
     }
 
     function selectQueuedSong(idx, autoPlay) {
@@ -2025,11 +2664,15 @@
     }
 
     function removeQueuedSong(idx) {
+      const s = songQueue[idx];
       if (idx === activeSongIdx) stopEmbedPreview();
-      if (songQueue[idx]) songQueue[idx].buffer = null;
+      if (s) {
+        if (s.saved) deleteSongFromIdb(s.id);
+        s.buffer = null; s.rawBytes = null;
+      }
       songQueue.splice(idx, 1);
       if (activeSongIdx >= songQueue.length) activeSongIdx = songQueue.length - 1;
-      renderSongQueue(); syncEmbedControlsEnabled(); updateEmbedTimeDisplay(0);
+      renderSongQueue(); syncEmbedControlsEnabled(); updateEmbedTimeDisplay(0); updateIdbStorageBadge();
     }
 
     function playNextQueuedSong() { if (!songQueue.length) return; selectQueuedSong((activeSongIdx + 1) % songQueue.length, true); }
@@ -2048,11 +2691,16 @@
       if (!songQueue.length) { box.innerHTML = ''; return; }
       box.innerHTML = songQueue.map((s, idx) => {
         const isAct = idx === activeSongIdx;
-        return '<div class="sub-box row-between" style="border-color:' + (isAct ? 'var(--emerald)' : 'rgba(148,163,184,0.16)') + ';">' +
-          '<button type="button" onclick="selectQueuedSong(' + idx + ', false)" style="background:transparent; color:inherit; text-align:left; flex:1; padding:0;">' +
-          '<div class="text-xs ' + (isAct ? 'text-emerald' : 'text-main') + '" style="font-weight:700;">' + (isAct ? '&#9654; ' : '') + escapeHtml(s.name) + '</div>' +
-          '<div class="text-xs text-muted mono">' + formatClock(s.duration) + '</div></button>' +
-          '<button type="button" onclick="removeQueuedSong(' + idx + ')" class="btn-danger-link">&#10005;</button></div>';
+        const durLbl = s.duration > 0 ? formatClock(s.duration) : 'Saved · Ready';
+        return '<div class="sub-box row-between" style="border-color:' + (isAct ? 'var(--emerald)' : 'var(--border-subtle)') + ';">' +
+          '<button type="button" onclick="selectQueuedSong(' + idx + ', false)" style="background:transparent; color:inherit; text-align:left; flex:1; padding:0; min-width:0;">' +
+          '<div class="text-xs ' + (isAct ? 'text-emerald' : '') + '" style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + (isAct ? '&#9654; ' : '') + escapeHtml(s.name) + '</div>' +
+          '<div class="text-xs text-muted mono">' + durLbl + (s.saved ? ' · Offline' : '') + '</div></button>' +
+          '<div class="row" style="gap:3px;">' +
+            '<button type="button" onclick="moveQueuedSong(' + idx + ', -1)" class="btn-ghost btn-xs" ' + (idx === 0 ? 'disabled' : '') + ' aria-label="Move up">&#8593;</button>' +
+            '<button type="button" onclick="moveQueuedSong(' + idx + ', 1)" class="btn-ghost btn-xs" ' + (idx === songQueue.length - 1 ? 'disabled' : '') + ' aria-label="Move down">&#8595;</button>' +
+            '<button type="button" onclick="removeQueuedSong(' + idx + ')" class="btn-danger-link">&#10005;</button>' +
+          '</div></div>';
       }).join('');
     }
 
@@ -2063,9 +2711,9 @@
     }
     function applyPresetToEmbedSelection(presetId) { if (!presetId) return; loadPresetIntoStack(presetId, true); showToast('Loaded preset into Embedder'); }
     function applySubliminalPreset() {
-      document.getElementById('freqBedGainSlider').value = '5'; document.getElementById('songGainSlider').value = '95';
+      document.getElementById('freqBedGainSlider').value = '0.4'; document.getElementById('songGainSlider').value = '95';
       document.getElementById('autoDuckCheckbox').checked = true; updateEmbedGains(); saveEmbedSettings();
-      showToast('Set Subliminal Bed (~-30 dB underneath song)');
+      showToast('Set Ultra-Low Non-Silent Floor (0.4% underneath song)');
     }
 
     function renderEmbedFreqChecklist() {
@@ -2090,7 +2738,7 @@
     function updateEmbedGains() {
       const sVal = Number(document.getElementById('songGainSlider').value), fVal = Number(document.getElementById('freqBedGainSlider').value);
       appState.embed.songGain = sVal / 100; appState.embed.freqBedGain = fVal / 100; persistState();
-      document.getElementById('songGainVal').textContent = sVal + '%'; document.getElementById('freqBedGainVal').textContent = fVal + '%';
+      document.getElementById('songGainVal').textContent = sVal + '%'; document.getElementById('freqBedGainVal').textContent = (fVal > 0 && fVal < 1 ? fVal.toFixed(1) : String(Math.round(fVal * 10) / 10)) + '%';
       if (isEmbedPlaying && sharedCtx && !sleepFadeStarted) {
         if (embedSongGainNode) embedSongGainNode.gain.setTargetAtTime(appState.embed.songGain, sharedCtx.currentTime, 0.04);
         if (embedFreqGainNode && !abBypassFreq) embedFreqGainNode.gain.setTargetAtTime(appState.embed.freqBedGain, sharedCtx.currentTime, 0.04);
@@ -2102,13 +2750,16 @@
       appState.embed.includeEntrain = !!document.getElementById('embedEntrainCheckbox').checked;
       appState.embed.exportFadeSec = Number(document.getElementById('exportFadeSlider').value) || 0;
       appState.embed.renderWindow = document.getElementById('renderWindowSelect').value;
+      appState.embed.exportSampleRate = Number(document.getElementById('exportRateSelect').value) || 44100;
+      appState.embed.pureLoopDur = Number(document.getElementById('pureLoopDurSelect').value) || 60;
+      appState.embed.pureLoopIncludeNoise = !!document.getElementById('pureLoopIncludeNoise').checked;
       document.getElementById('exportFadeVal').textContent = appState.embed.exportFadeSec + 's';
       persistState(); refreshActiveEmbedIfPlaying();
     }
 
     function getCurrentEmbedPosition() {
       const song = getActiveSong();
-      if (!isEmbedPlaying || !sharedCtx || !song) return embedOffsetSec;
+      if (!isEmbedPlaying || !sharedCtx || !song || !song.duration) return embedOffsetSec;
       return Math.min(song.duration, embedOffsetSec + (sharedCtx.currentTime - embedPlayStartCtxTime));
     }
 
@@ -2118,21 +2769,26 @@
       else startEmbedPreview();
     }
 
-    function startEmbedPreview() {
+    async function startEmbedPreview() {
       const song = getActiveSong(); if (!song) return;
       const ctx = ensureSharedAudio(); if (!ctx) return;
+      const buf = await ensureSongDecoded(song);
+      if (!buf) { showToast('Could not decode track.'); return; }
       stopMasterSynth(0.2);
-      const now = ctx.currentTime;
-      const startPos = embedOffsetSec >= Math.max(0, song.duration - 0.15) ? 0 : embedOffsetSec;
 
-      embedSongSource = ctx.createBufferSource(); embedSongSource.buffer = song.buffer;
+      const now = ctx.currentTime;
+      const startPos = embedOffsetSec >= Math.max(0, buf.duration - 0.15) ? 0 : embedOffsetSec;
+
+      embedSongSource = ctx.createBufferSource(); embedSongSource.buffer = buf;
       embedSongGainNode = ctx.createGain();
       embedSongGainNode.gain.setValueAtTime(0.0001, now);
       embedSongGainNode.gain.linearRampToValueAtTime(appState.embed.songGain, now + 0.06);
       embedSongAnalyser = ctx.createAnalyser(); embedSongAnalyser.fftSize = 256;
+
       embedFreqGainNode = ctx.createGain();
       embedFreqGainNode.gain.setValueAtTime(0.0001, now);
       embedFreqGainNode.gain.linearRampToValueAtTime(abBypassFreq ? 0.0001 : appState.embed.freqBedGain, now + 0.08);
+
       const vocalCarve = ctx.createBiquadFilter();
       vocalCarve.type = 'peaking'; vocalCarve.frequency.setValueAtTime(1350, now); vocalCarve.Q.setValueAtTime(1.0, now);
       vocalCarve.gain.setValueAtTime(appState.embed.autoDuck ? -4.5 : 0, now);
@@ -2143,25 +2799,23 @@
       const selSet = new Set(appState.embed.selectedUids || []);
       const tones = appState.activeTones.filter((t) => selSet.has(t.uid));
       const norm = 1 / Math.sqrt(Math.max(1, tones.length));
-      tones.forEach((t) => {
-        const osc = ctx.createOscillator(), tg = ctx.createGain(), pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-        osc.type = t.wave || 'sine'; osc.frequency.setValueAtTime(Number(t.hz) || 432, now);
-        tg.gain.setValueAtTime((Number(t.gain) || 0.25) * norm, now);
-        if (pan) { pan.pan.setValueAtTime(Number(t.pan) || 0, now); osc.connect(tg); tg.connect(pan); pan.connect(embedFreqGainNode); embedActiveNodes.push(osc, tg, pan); }
-        else { osc.connect(tg); tg.connect(embedFreqGainNode); embedActiveNodes.push(osc, tg); }
-        osc.start(now);
+      tones.forEach((t, idx) => {
+        const built = buildToneVoiceNodes(ctx, embedFreqGainNode, t, idx, norm, now, null, null);
+        embedActiveNodes.push(built.osc, built.gain, built.pan, ...(built.extras || []));
       });
       if (appState.embed.includeEntrain && appState.binaural.enabled) embedActiveNodes.push(...addBinauralToGraph(ctx, embedFreqGainNode, appState.binaural, now).nodes);
       if (appState.embed.includeEntrain && appState.isochronic.enabled) embedActiveNodes.push(...addIsochronicToGraph(ctx, embedFreqGainNode, appState.isochronic, now).nodes);
 
-      embedFreqGainNode.connect(vocalCarve); vocalCarve.connect(masterLimiter);
+      embedFreqGainNode.connect(vocalCarve); vocalCarve.connect(warmthFilter);
       embedSongSource.onended = () => {
-        if (isEmbedPlaying) {
-          embedOffsetSec = 0;
-          if (songQueue.length > 1) playNextQueuedSong();
-          else { stopEmbedPreview(); updateEmbedTimeDisplay(0); }
-        }
+        if (!isEmbedPlaying) return;
+        embedOffsetSec = 0;
+        const lm = appState.embed.loopMode || 'all';
+        if (lm === 'one') { stopEmbedPreview(true); startEmbedPreview(); }
+        else if (lm === 'all' && songQueue.length > 0) { playNextQueuedSong(); }
+        else { stopEmbedPreview(); updateEmbedTimeDisplay(0); }
       };
+
       embedSongSource.start(now, startPos);
       embedPlayStartCtxTime = now; isEmbedPlaying = true;
       document.getElementById('embedPreviewBtn').innerHTML = '&#10074;&#10074; Pause Mix';
@@ -2184,7 +2838,7 @@
     }
 
     function seekEmbedPreview(sliderVal) {
-      const song = getActiveSong(); if (!song) return;
+      const song = getActiveSong(); if (!song || !song.duration) return;
       embedOffsetSec = (Number(sliderVal) / 1000) * song.duration; updateEmbedTimeDisplay(embedOffsetSec);
       if (isEmbedPlaying) { stopEmbedPreview(true); startEmbedPreview(); }
     }
@@ -2207,20 +2861,21 @@
     }
 
     function updateEmbedTimeDisplay(sec) {
-      const song = getActiveSong(), total = song ? song.duration : 0;
+      const song = getActiveSong(), total = song ? (song.duration || 0) : 0;
       document.getElementById('embedTimeReadout').textContent = formatClock(sec) + ' / ' + formatClock(total);
       if (total > 0) document.getElementById('embedSeekSlider').value = String(Math.round((sec / total) * 1000));
     }
 
     async function renderSongObjectToWav(song, statusCb) {
+      const buf = await ensureSongDecoded(song);
+      if (!buf) throw new Error('Audio buffer unavailable');
       const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
       const winMode = appState.embed.renderWindow || 'full';
-      const dur = winMode === 'full' ? song.duration : Math.min(song.duration, Number(winMode));
-      if (dur > 480 && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
-        showToast('Long track (>8 min) on mobile: use First 60s if RAM is tight.');
-      }
-      const sr = song.buffer.sampleRate || 44100, frames = Math.max(1, Math.ceil(dur * sr));
+      const dur = winMode === 'full' ? buf.duration : Math.min(buf.duration, Number(winMode));
+      const sr = Number(appState.embed.exportSampleRate) === 22050 ? 22050 : (buf.sampleRate || 44100);
+      const frames = Math.max(1, Math.ceil(dur * sr));
       const fadeSec = Math.min(dur * 0.25, Number(appState.embed.exportFadeSec) || 0);
+
       const offCtx = new OfflineCtx(2, frames, sr);
       const masterOut = offCtx.createGain();
       masterOut.gain.setValueAtTime(fadeSec > 0 ? 0.0001 : 1.0, 0);
@@ -2233,41 +2888,39 @@
       limiter.threshold.value = -3.0; limiter.knee.value = 6; limiter.ratio.value = 8; limiter.attack.value = 0.005; limiter.release.value = 0.12;
       limiter.connect(masterOut); masterOut.connect(offCtx.destination);
 
-      const songSrc = offCtx.createBufferSource(); songSrc.buffer = song.buffer;
+      const songSrc = offCtx.createBufferSource(); songSrc.buffer = buf;
       const songG = offCtx.createGain(); songG.gain.value = appState.embed.songGain;
       songSrc.connect(songG); songG.connect(limiter);
 
       const freqG = offCtx.createGain(); freqG.gain.setValueAtTime(appState.embed.freqBedGain, 0);
       if (appState.embed.autoDuck && appState.embed.freqBedGain > 0) {
-        const ch0 = song.buffer.getChannelData(0);
-        const ch1 = song.buffer.numberOfChannels > 1 ? song.buffer.getChannelData(1) : ch0;
-        const stepSamples = Math.max(256, Math.floor(sr * 0.25)), maxSample = Math.min(ch0.length, frames);
+        const ch0 = buf.getChannelData(0), ch1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : ch0;
+        const srcSr = buf.sampleRate || 44100, stepSamples = Math.max(256, Math.floor(srcSr * 0.25));
+        const maxSample = Math.min(ch0.length, Math.ceil(dur * srcSr));
         for (let idx = 0; idx < maxSample; idx += stepSamples) {
           let sumSq = 0, n = 0;
           const end = Math.min(maxSample, idx + stepSamples), stride = Math.max(1, Math.floor((end - idx) / 256));
           for (let j = idx; j < end; j += stride) { const m = 0.5 * (ch0[j] + ch1[j]); sumSq += m * m; n++; }
           const rms = n > 0 ? Math.sqrt(sumSq / n) : 0;
-          freqG.gain.linearRampToValueAtTime(appState.embed.freqBedGain * Math.max(0.45, 1.0 - Math.min(0.55, rms * 1.6)), Math.min(dur, idx / sr + 0.12));
+          freqG.gain.linearRampToValueAtTime(appState.embed.freqBedGain * Math.max(0.45, 1.0 - Math.min(0.55, rms * 1.6)), Math.min(dur, idx / srcSr + 0.12));
         }
       }
+
+      const warmth = offCtx.createBiquadFilter();
+      warmth.type = 'lowpass'; warmth.frequency.value = Math.min(sr * 0.45, Number(appState.living.warmthHz) || 12000);
       const carve = offCtx.createBiquadFilter();
       carve.type = 'peaking'; carve.frequency.value = 1350; carve.Q.value = 1.0; carve.gain.value = appState.embed.autoDuck ? -4.5 : 0;
 
       const selSet = new Set(appState.embed.selectedUids || []);
       const tones = appState.activeTones.filter((t) => selSet.has(t.uid));
       const norm = 1 / Math.sqrt(Math.max(1, tones.length));
-      tones.forEach((t) => {
-        const osc = offCtx.createOscillator(), tg = offCtx.createGain(), pan = offCtx.createStereoPanner ? offCtx.createStereoPanner() : null;
-        osc.type = t.wave || 'sine'; osc.frequency.value = Number(t.hz) || 432; tg.gain.value = (Number(t.gain) || 0.25) * norm;
-        if (pan) { pan.pan.value = Number(t.pan) || 0; osc.connect(tg); tg.connect(pan); pan.connect(freqG); }
-        else { osc.connect(tg); tg.connect(freqG); }
-        osc.start(0); osc.stop(dur);
-      });
+      tones.forEach((t, idx) => buildToneVoiceNodes(offCtx, freqG, t, idx, norm, 0, dur, null));
       if (appState.embed.includeEntrain && appState.binaural.enabled) addBinauralToGraph(offCtx, freqG, appState.binaural, 0, dur);
       if (appState.embed.includeEntrain && appState.isochronic.enabled) addIsochronicToGraph(offCtx, freqG, appState.isochronic, 0, dur);
 
-      freqG.connect(carve); carve.connect(limiter); songSrc.start(0, 0, dur);
-      if (statusCb) statusCb('Rendering ' + song.baseName + ' (' + dur.toFixed(1) + 's)...');
+      freqG.connect(carve); carve.connect(warmth); warmth.connect(limiter);
+      songSrc.start(0, 0, dur);
+      if (statusCb) statusCb('Rendering ' + song.baseName + ' (' + dur.toFixed(1) + 's @ ' + (sr / 1000).toFixed(1) + 'kHz)...');
       const rendered = await offCtx.startRendering();
       const stats = measureBufferPeak(rendered);
       const blob = audioBufferToWavBlob(rendered);
@@ -2291,9 +2944,9 @@
       try {
         const res = await renderSongObjectToWav(song, (msg) => { lbl.textContent = msg; bar.style.width = '64%'; });
         triggerBlobDownload(res.blob, res.fname); bar.style.width = '100%'; lbl.textContent = 'Exported ' + res.fname;
-        pk.textContent = 'Master Check: Peak ' + res.stats.dbfs + ' dBFS · Clipped: ' + res.stats.clipped;
+        pk.textContent = 'Master Check: Peak ' + res.stats.dbfs + ' dBFS · Clipped: ' + res.stats.clipped + ' · Size: ' + (res.blob.size / 1048576).toFixed(1) + ' MB';
         showToast('Downloaded ' + res.fname);
-      } catch (_err) { lbl.textContent = 'Render failed. Try a 30s window first.'; showToast('WAV render error.'); }
+      } catch (_err) { lbl.textContent = 'Render failed. Try 22 kHz or a 30s test window.'; showToast('WAV render error.'); }
       finally { btn.disabled = false; }
     }
 
@@ -2320,33 +2973,40 @@
 
     async function renderStandaloneFrequencyLoopWav() {
       const enabled = getEffectiveEnabledTones();
-      if (!enabled.length && !appState.binaural.enabled && !appState.isochronic.enabled) { showToast('Enable a frequency or beat first.'); return; }
+      const incNoise = appState.embed.pureLoopIncludeNoise !== false && appState.noise && appState.noise.mode && appState.noise.mode !== 'none';
+      if (!enabled.length && !appState.binaural.enabled && !appState.isochronic.enabled && !incNoise) {
+        showToast('Enable a frequency, beat, or ambient texture first.'); return;
+      }
       const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
       if (!OfflineCtx) { showToast('OfflineAudioContext not supported.'); return; }
+      const dur = Number(appState.embed.pureLoopDur) || 60;
+      const sr = Number(appState.embed.exportSampleRate) === 22050 ? 22050 : 44100;
       const btn = document.getElementById('renderPureLoopBtn'), box = document.getElementById('renderProgressBox'),
             lbl = document.getElementById('renderStatusLabel'), bar = document.getElementById('renderProgressBar'), pk = document.getElementById('renderPeakReadout');
-      btn.disabled = true; box.classList.remove('hidden'); bar.style.width = '30%'; lbl.textContent = 'Synthesizing seamless 60s cycle-snapped loop...'; pk.textContent = '';
+      btn.disabled = true; box.classList.remove('hidden'); bar.style.width = '30%';
+      lbl.textContent = 'Synthesizing seamless ' + dur + 's loop @ ' + (sr / 1000).toFixed(1) + 'kHz...'; pk.textContent = '';
+
       try {
-        const dur = 60.0, sr = 44100, offCtx = new OfflineCtx(2, Math.round(dur * sr), sr);
+        const offCtx = new OfflineCtx(2, Math.round(dur * sr), sr);
         const bus = offCtx.createGain(); bus.gain.setValueAtTime(Math.max(0.15, appState.masterVol), 0);
+        const warmth = offCtx.createBiquadFilter(); warmth.type = 'lowpass'; warmth.frequency.value = Math.min(sr * 0.45, Number(appState.living.warmthHz) || 12000);
         const limiter = offCtx.createDynamicsCompressor(); limiter.threshold.value = -3.0; limiter.ratio.value = 8;
-        bus.connect(limiter); limiter.connect(offCtx.destination);
+        bus.connect(warmth); warmth.connect(limiter); limiter.connect(offCtx.destination);
+
         const norm = getPolyScale(), snapHz = (hz) => Math.max(1, Math.round(hz * dur)) / dur;
-        enabled.forEach((t) => {
-          const osc = offCtx.createOscillator(), vg = offCtx.createGain(), pan = offCtx.createStereoPanner ? offCtx.createStereoPanner() : null;
-          osc.type = t.wave || 'sine'; osc.frequency.value = snapHz(Number(t.hz) || 432); vg.gain.value = (Number(t.gain) || 0.3) * norm * 0.72;
-          if (pan) { pan.pan.value = Number(t.pan) || 0; osc.connect(vg); vg.connect(pan); pan.connect(bus); } else { osc.connect(vg); vg.connect(bus); }
-          osc.start(0); osc.stop(dur);
-        });
+        enabled.forEach((t, idx) => buildToneVoiceNodes(offCtx, bus, t, idx, norm, 0, dur, snapHz));
         if (appState.binaural.enabled) addBinauralToGraph(offCtx, bus, { ...appState.binaural, carrier: snapHz(appState.binaural.carrier), beat: snapHz(appState.binaural.beat) }, 0, dur);
         if (appState.isochronic.enabled) addIsochronicToGraph(offCtx, bus, { ...appState.isochronic, carrier: snapHz(appState.isochronic.carrier), rate: snapHz(appState.isochronic.rate) }, 0, dur);
+        if (incNoise) addNoiseToGraph(offCtx, bus, appState.noise, 0, dur);
+
         bar.style.width = '75%';
         const rendered = await offCtx.startRendering(), stats = measureBufferPeak(rendered), blob = audioBufferToWavBlob(rendered);
-        const fname = 'Sanctuary_Seamless_Loop_60s.wav';
+        const durLbl = dur >= 60 ? (Math.round(dur / 60) + 'm') : (dur + 's');
+        const fname = 'Sanctuary_Seamless_Loop_' + durLbl + '.wav';
         triggerBlobDownload(blob, fname); bar.style.width = '100%'; lbl.textContent = 'Exported ' + fname;
-        pk.textContent = 'Seamless Check: Peak ' + stats.dbfs + ' dBFS · Clipped: ' + stats.clipped;
-        showToast('Downloaded Seamless 60s Loop!');
-      } catch (_e) { lbl.textContent = 'Pure loop render failed.'; }
+        pk.textContent = 'Seamless Check: Peak ' + stats.dbfs + ' dBFS · Clipped: ' + stats.clipped + ' · Size: ' + (blob.size / 1048576).toFixed(1) + ' MB';
+        showToast('Downloaded ' + fname);
+      } catch (_e) { lbl.textContent = 'Loop render failed — try 22 kHz or shorter duration.'; }
       finally { btn.disabled = false; }
     }
 
@@ -2376,7 +3036,7 @@
     }
 
     // =========================================================================
-    // FULL PRESET EDITING, NOTEBOOK, JOURNEY, SLEEP TIMER, OLED & PWA
+    // 10. NOTEBOOK, FULL PRESET EDITOR, REORDERABLE JOURNEY, SLEEP & PWA
     // =========================================================================
     let editingNoteId = null, journeyRunning = false, journeyStepIdx = 0, journeyTimerId = null;
 
@@ -2435,6 +3095,11 @@
 
     function addToJourney(presetId) { appState.journey.push({ presetId, minutes: 10 }); persistState(); renderJourneyList(); showToast('Added step to Session Journey.'); }
     function updateJourneyMins(idx, mins) { if (!appState.journey[idx]) return; appState.journey[idx].minutes = Math.max(1, Math.min(120, Number(mins) || 10)); persistState(); }
+    function moveJourneyStep(idx, delta) {
+      const nxt = idx + delta; if (nxt < 0 || nxt >= appState.journey.length) return;
+      const tmp = appState.journey[idx]; appState.journey[idx] = appState.journey[nxt]; appState.journey[nxt] = tmp;
+      persistState(); renderJourneyList();
+    }
     function removeJourneyStep(idx) { appState.journey.splice(idx, 1); persistState(); renderJourneyList(); }
     function clearJourney() { stopJourneyTimerOnly(); appState.journey = []; persistState(); renderJourneyList(); }
     function stopJourneyTimerOnly() {
@@ -2486,8 +3151,13 @@
       box.innerHTML = appState.journey.map((step, idx) => {
         const p = appState.presets.find((x) => x.id === step.presetId);
         return '<div class="sub-box row-between text-xs"><span><strong class="text-gold">' + (idx + 1) + '.</strong> ' + escapeHtml(p ? p.name : 'Preset') + '</span>' +
-          '<div class="row"><input type="number" min="1" max="120" value="' + step.minutes + '" onchange="updateJourneyMins(' + idx + ', this.value)" class="field-input" style="width:58px; padding:4px 6px;" />' +
-          '<span class="text-muted">min</span><button type="button" onclick="removeJourneyStep(' + idx + ')" class="btn-danger-link">&#10005;</button></div></div>';
+          '<div class="row" style="gap:4px;">' +
+            '<input type="number" min="1" max="120" value="' + step.minutes + '" onchange="updateJourneyMins(' + idx + ', this.value)" class="field-input" style="width:54px; padding:4px 6px;" />' +
+            '<span class="text-muted">m</span>' +
+            '<button type="button" onclick="moveJourneyStep(' + idx + ', -1)" class="btn-ghost btn-xs" ' + (idx === 0 ? 'disabled' : '') + ' aria-label="Move up">&#8593;</button>' +
+            '<button type="button" onclick="moveJourneyStep(' + idx + ', 1)" class="btn-ghost btn-xs" ' + (idx === appState.journey.length - 1 ? 'disabled' : '') + ' aria-label="Move down">&#8595;</button>' +
+            '<button type="button" onclick="removeJourneyStep(' + idx + ')" class="btn-danger-link">&#10005;</button>' +
+          '</div></div>';
       }).join('');
     }
 
@@ -2543,8 +3213,8 @@
     }
 
     function exportPresetsJson() {
-      const payload = { app: 'Sanctuary Frequency Lab', version: 3.2, exportedAt: new Date().toISOString(), presets: appState.presets, journey: appState.journey };
-      triggerBlobDownload(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), 'sanctuary_frequency_notebook_v3_2.json');
+      const payload = { app: 'Sanctuary Frequency Lab', version: 3.3, exportedAt: new Date().toISOString(), presets: appState.presets, journey: appState.journey };
+      triggerBlobDownload(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), 'sanctuary_frequency_notebook_v3_3.json');
       showToast('Exported JSON notebook backup.');
     }
 
@@ -2660,8 +3330,8 @@
     }
 
     function getServiceWorkerContent() {
-      return "const CACHE_NAME = 'sanctuary-frequency-lab-v3-2';\n" +
-        "const ASSETS = ['./', './index.html', './sanctuary_frequency_lab.html', './manifest.json'];\n" +
+      return "const CACHE_NAME = 'sanctuary-frequency-lab-v3-4';\n" +
+        "const ASSETS = ['./', './index.html', './manifest.json', './tracks_manifest.json'];\n" +
         "self.addEventListener('install', (e) => {\n" +
         "  e.waitUntil(caches.open(CACHE_NAME).then((c) => Promise.allSettled(ASSETS.map((u) => c.add(u)))).then(() => self.skipWaiting()));\n" +
         "});\n" +
@@ -2682,25 +3352,38 @@
       showToast('Downloaded ' + filename);
     }
 
+    // =========================================================================
+    // 11. INIT
+    // =========================================================================
     window.addEventListener('resize', resizeVizCanvas);
     window.addEventListener('DOMContentLoaded', () => {
-      loadPresetFromHashIfPresent(); applyExpandState();
+      applySuiteTheme(getSavedSuiteTheme(), false);
+      loadPresetFromHashIfPresent();
+      applyExpandState();
       const mv = Math.round((Number(appState.masterVol) || 0.35) * 100);
       document.getElementById('masterVolSlider').value = String(mv); document.getElementById('masterVolVal').textContent = mv + '%';
       document.getElementById('fadeSecSlider').value = String(appState.fadeSec || 1.5); document.getElementById('fadeSecVal').textContent = Number(appState.fadeSec || 1.5).toFixed(1) + 's';
-      const sg = Math.round((Number(appState.embed.songGain) || 0.90) * 100), fg = Math.round((Number(appState.embed.freqBedGain) || 0.10) * 100);
+      const sg = Math.round((Number(appState.embed.songGain) || 0.90) * 100), fg = Math.round(((appState.embed.freqBedGain ?? 0.004) * 100) * 10) / 10;
       document.getElementById('songGainSlider').value = String(sg); document.getElementById('songGainVal').textContent = sg + '%';
-      document.getElementById('freqBedGainSlider').value = String(fg); document.getElementById('freqBedGainVal').textContent = fg + '%';
+      document.getElementById('freqBedGainSlider').value = String(fg); document.getElementById('freqBedGainVal').textContent = (fg > 0 && fg < 1 ? fg.toFixed(1) : String(fg)) + '%';
       document.getElementById('autoDuckCheckbox').checked = appState.embed.autoDuck !== false;
       document.getElementById('embedEntrainCheckbox').checked = appState.embed.includeEntrain !== false;
       document.getElementById('exportFadeSlider').value = String(appState.embed.exportFadeSec ?? 3);
       document.getElementById('exportFadeVal').textContent = String(appState.embed.exportFadeSec ?? 3) + 's';
       document.getElementById('renderWindowSelect').value = appState.embed.renderWindow || 'full';
+      document.getElementById('exportRateSelect').value = String(appState.embed.exportSampleRate || 44100);
+      document.getElementById('pureLoopDurSelect').value = String(appState.embed.pureLoopDur || 60);
+      document.getElementById('pureLoopIncludeNoise').checked = appState.embed.pureLoopIncludeNoise !== false;
+      document.getElementById('libraryBaseUrlInput').value = appState.libraryBaseUrl || '';
       const wlBtn = document.getElementById('wakeLockBtn'); wlBtn.textContent = appState.wakeLockEnabled ? 'ON' : 'OFF'; wlBtn.classList.toggle('active-pill', !!appState.wakeLockEnabled);
 
-      renderQuickTonePills(); syncTimerButtons(); syncEntrainUI(); renderQuickPresetsBar(); renderActiveStack();
-      populateEmbedPresetDropdown(); renderEmbedFreqChecklist(); renderNotesList(); renderJourneyList();
-      switchTab(appState.activeTab || 'synth'); resizeVizCanvas();
+      syncLivingUI(); syncLoopButton(); renderQuickTonePills(); syncTimerButtons(); syncEntrainUI();
+      renderQuickPresetsBar(); renderActiveStack(); populateEmbedPresetDropdown();
+      renderEmbedFreqChecklist(); renderNotesList(); renderJourneyList();
+      restoreSongsFromIdb();
+      switchTab(appState.activeTab || 'synth');
+      resizeVizCanvas();
+
       if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }

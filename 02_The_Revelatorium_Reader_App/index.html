@@ -6715,10 +6715,10 @@ if (!window.__readerSyncListenersAdded) {
 </script>
 <!-- SUITE_V28_JS_END -->
 <!-- SUITE_V29_JS_START -->
-<script id="suiteMobileAudioV31">
+<script id="suiteMobileAudioV33">
 (function() {
-  if (window.__suiteMobileAudioV31Installed) return;
-  window.__suiteMobileAudioV31Installed = true;
+  if (window.__suiteMobileAudioV33Installed) return;
+  window.__suiteMobileAudioV33Installed = true;
 
   const IS_READER = !!document.getElementById('readerOverlay');
   const IS_THEORY = !!document.getElementById('playerOverlay');
@@ -6727,11 +6727,14 @@ if (!window.__readerSyncListenersAdded) {
   const AUDIO_PREF_KEY = 'revelatorium_suite_audio_v26';
   const SOLF_9 = [174, 285, 396, 417, 528, 639, 741, 852, 963];
   const SOLF_TAPER = [0.052, 0.045, 0.039, 0.033, 0.030, 0.023, 0.018, 0.014, 0.011];
+  // Lowest practical non-silent underlay scale: stays above 16-bit DAC quantization
+  // floor (~5 LSB combined after master gain) while remaining imperceptibly quiet.
+  const UNDERLAY_MIN_AUDIBLE_SCALE = 0.0035;
 
-  let ctx31 = null;
-  let master31 = null;
-  let duck31 = null;
-  let limiter31 = null;
+  let ctx33 = null;
+  let master33 = null;
+  let duck33 = null;
+  let limiter33 = null;
   let silentKeepAliveEl = null;
   let silentWavUrl = null;
   let remoteAudioEl = null;
@@ -6740,7 +6743,7 @@ if (!window.__readerSyncListenersAdded) {
   let activeTrackId = 'none';
   let duckIv = null;
 
-  function buildSilentWavUrl31() {
+  function buildSilentWavUrl33() {
     if (silentWavUrl) return silentWavUrl;
     const sr = 8000, frames = 4000;
     const ab = new ArrayBuffer(44 + frames * 2);
@@ -6754,7 +6757,7 @@ if (!window.__readerSyncListenersAdded) {
     return silentWavUrl;
   }
 
-  function getPrefs31() {
+  function getPrefs33() {
     try {
       return {
         sfxEnabled: false,
@@ -6769,17 +6772,17 @@ if (!window.__readerSyncListenersAdded) {
       return { sfxEnabled: false, readerTrack: 'none', theoryTrack: 'none', ambientVol: 0.30, droneHz: 432, solfUnderlay: true };
     }
   }
-  function savePrefs31(patch) {
-    const p = { ...getPrefs31(), ...patch };
+  function savePrefs33(patch) {
+    const p = { ...getPrefs33(), ...patch };
     try { localStorage.setItem(AUDIO_PREF_KEY, JSON.stringify(p)); } catch (_e) {}
     return p;
   }
-  function setSavedTrack31(id) {
-    if (IS_READER) savePrefs31({ readerTrack: id });
-    else savePrefs31({ theoryTrack: id });
+  function setSavedTrack33(id) {
+    if (IS_READER) savePrefs33({ readerTrack: id });
+    else savePrefs33({ theoryTrack: id });
   }
 
-  function isVoicePlaying31() {
+  function isVoicePlaying33() {
     try {
       if (typeof window.speechSynthesis !== 'undefined' && window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
         return true;
@@ -6791,14 +6794,14 @@ if (!window.__readerSyncListenersAdded) {
     return false;
   }
 
-  function getTargetVol31() {
-    const raw = Math.max(0.05, Math.min(0.95, Number(getPrefs31().ambientVol) || 0.30));
+  function getTargetVol33() {
+    const raw = Math.max(0.05, Math.min(0.95, Number(getPrefs33().ambientVol) || 0.30));
     const trackTrim = (activeTrackId === 'solfeggio_9') ? 1.0 : 0.68;
     const base = raw * trackTrim;
-    return isVoicePlaying31() ? base * 0.28 : base;
+    return isVoicePlaying33() ? base * 0.28 : base;
   }
 
-  function activateMediaPlaybackSession31() {
+  function activateMediaPlaybackSession33() {
     try {
       if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
         navigator.audioSession.type = 'playback';
@@ -6807,7 +6810,7 @@ if (!window.__readerSyncListenersAdded) {
     try {
       if (!silentKeepAliveEl) {
         silentKeepAliveEl = document.createElement('audio');
-        silentKeepAliveEl.src = buildSilentWavUrl31();
+        silentKeepAliveEl.src = buildSilentWavUrl33();
         silentKeepAliveEl.loop = true;
         silentKeepAliveEl.playsInline = true;
         silentKeepAliveEl.setAttribute('playsinline', '');
@@ -6821,47 +6824,47 @@ if (!window.__readerSyncListenersAdded) {
     } catch (_e) {}
   }
 
-  function ensureUnifiedCtx31() {
-    activateMediaPlaybackSession31();
+  function ensureUnifiedCtx33() {
+    activateMediaPlaybackSession33();
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
-    if (!ctx31) {
-      ctx31 = new AC();
-      master31 = ctx31.createGain();
-      duck31 = ctx31.createGain();
-      limiter31 = ctx31.createDynamicsCompressor();
-      limiter31.threshold.value = -8.0;
-      limiter31.knee.value = 12;
-      limiter31.ratio.value = 6;
-      limiter31.attack.value = 0.005;
-      limiter31.release.value = 0.16;
+    if (!ctx33) {
+      ctx33 = new AC();
+      master33 = ctx33.createGain();
+      duck33 = ctx33.createGain();
+      limiter33 = ctx33.createDynamicsCompressor();
+      limiter33.threshold.value = -8.0;
+      limiter33.knee.value = 12;
+      limiter33.ratio.value = 6;
+      limiter33.attack.value = 0.005;
+      limiter33.release.value = 0.16;
 
-      master31.gain.value = 0.0001;
-      duck31.gain.value = 1.0;
-      master31.connect(duck31);
-      duck31.connect(limiter31);
-      limiter31.connect(ctx31.destination);
+      master33.gain.value = 0.0001;
+      duck33.gain.value = 1.0;
+      master33.connect(duck33);
+      duck33.connect(limiter33);
+      limiter33.connect(ctx33.destination);
     }
-    if (ctx31.state === 'suspended' || ctx31.state === 'interrupted') {
-      try { ctx31.resume(); } catch (_e) {}
+    if (ctx33.state === 'suspended' || ctx33.state === 'interrupted') {
+      try { ctx33.resume(); } catch (_e) {}
     }
     try {
-      const b = ctx31.createBuffer(1, 1, 22050);
-      const s = ctx31.createBufferSource();
-      s.buffer = b; s.connect(master31); s.start(0);
+      const b = ctx33.createBuffer(1, 1, 22050);
+      const s = ctx33.createBufferSource();
+      s.buffer = b; s.connect(master33); s.start(0);
     } catch (_e) {}
-    return ctx31;
+    return ctx33;
   }
 
   ['touchstart', 'pointerdown', 'click'].forEach((evt) => {
     window.addEventListener(evt, () => {
-      if (ctx31 && (ctx31.state === 'suspended' || ctx31.state === 'interrupted') && activeTrackId !== 'none') {
-        ctx31.resume().catch(() => {});
+      if (ctx33 && (ctx33.state === 'suspended' || ctx33.state === 'interrupted') && activeTrackId !== 'none') {
+        ctx33.resume().catch(() => {});
       }
     }, { passive: true, capture: true });
   });
 
-  async function preResolveSanctuaryUrl31() {
+  async function preResolveSanctuaryUrl33() {
     const candidates = [];
     const mUrl = IS_READER ? './audiobook_manifest.json' : '../02_The_Revelatorium_Reader_App/audiobook_manifest.json';
     try {
@@ -6895,7 +6898,7 @@ if (!window.__readerSyncListenersAdded) {
     }
   }
 
-  function makeNoiseBuf31(ctx, kind) {
+  function makeNoiseBuf33(ctx, kind) {
     const sr = ctx.sampleRate, len = sr * 3;
     const buf = ctx.createBuffer(1, len, sr);
     const out = buf.getChannelData(0);
@@ -6923,100 +6926,41 @@ if (!window.__readerSyncListenersAdded) {
     return buf;
   }
 
-  function addSubtleSolf9Underlay31(ctx, dest, nodes, scaleMult, cutoffHz) {
+  // Ultra-low, strictly non-silent pure 9-Solfeggio underlay behind ambient tracks
+  function addUltraLowSolf9Underlay33(ctx, dest, nodes, scaleMult) {
     const bus = ctx.createGain();
-    bus.gain.value = scaleMult;
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = cutoffHz || 980;
-    bus.connect(lp); lp.connect(dest);
-    nodes.push(bus, lp);
+    bus.gain.value = (typeof scaleMult === 'number') ? scaleMult : UNDERLAY_MIN_AUDIBLE_SCALE;
+    bus.connect(dest);
+    nodes.push(bus);
 
     SOLF_9.forEach((hz, idx) => {
       const o = ctx.createOscillator(), g = ctx.createGain();
-      const baseG = (SOLF_TAPER[idx] || 0.015) * 0.85;
-      o.type = 'sine'; o.frequency.value = hz; g.gain.value = baseG;
-      const lfo = ctx.createOscillator(), lfoG = ctx.createGain();
-      lfo.type = 'sine'; lfo.frequency.value = 0.03 + idx * 0.009; lfoG.gain.value = baseG * 0.25;
-      lfo.connect(lfoG); lfoG.connect(g.gain);
-      o.connect(g); g.connect(bus);
-      o.start(); lfo.start();
-      nodes.push(o, g, lfo, lfoG);
+      o.type = 'sine';
+      o.frequency.value = hz;
+      g.gain.value = (SOLF_TAPER[idx] || 0.015) * 0.85;
+      o.connect(g);
+      g.connect(bus);
+      o.start();
+      nodes.push(o, g);
     });
   }
 
-  function buildLivingSolfeggio9Track31(ctx, dest, nodes, timers) {
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 1450;
-    lp.Q.value = 0.7;
-    lp.connect(dest);
-    nodes.push(lp);
-
-    const fLfo = ctx.createOscillator(), fLfoG = ctx.createGain();
-    fLfo.type = 'sine'; fLfo.frequency.value = 0.045; fLfoG.gain.value = 480;
-    fLfo.connect(fLfoG); fLfoG.connect(lp.frequency);
-    fLfo.start();
-    nodes.push(fLfo, fLfoG);
-
-    const addBreathingVoice = (freq, wave, baseGain, lfoRate, depthFrac, panVal) => {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = wave; o.frequency.value = freq; g.gain.value = baseGain;
-      const lfo = ctx.createOscillator(), lfoG = ctx.createGain();
-      lfo.type = 'sine'; lfo.frequency.value = lfoRate; lfoG.gain.value = baseGain * depthFrac;
-      lfo.connect(lfoG); lfoG.connect(g.gain);
-      if (ctx.createStereoPanner) {
-        const pan = ctx.createStereoPanner(); pan.pan.value = panVal;
-        o.connect(g); g.connect(pan); pan.connect(lp); nodes.push(pan);
-      } else {
-        o.connect(g); g.connect(lp);
-      }
-      o.start(); lfo.start();
-      nodes.push(o, g, lfo, lfoG);
-    };
-
-    // 1. All 9 Solfeggio Fundamentals with staggered breathing modulation
+  // Pure standalone 9-Solfeggio track: ONLY the 9 exact Solfeggio sine frequencies as-is
+  function buildPureSolfeggio9Track33(ctx, dest, nodes) {
     SOLF_9.forEach((hz, idx) => {
-      const baseG = (SOLF_TAPER[idx] || 0.015) * 0.92;
-      const pan = ((idx % 3) - 1) * 0.38;
-      addBreathingVoice(hz, 'sine', baseG, 0.028 + idx * 0.011, 0.42, pan);
-    });
-
-    // 2. Warm Harmonic Undertones (sub-octaves hz/2 on 174, 285, 396 & 528 Hz)
-    [
-      { hz: 87.0,  g: 0.042, r: 0.021, pan: -0.18 },
-      { hz: 142.5, g: 0.032, r: 0.029, pan:  0.18 },
-      { hz: 198.0, g: 0.034, r: 0.037, pan: -0.25 },
-      { hz: 264.0, g: 0.032, r: 0.043, pan:  0.25 }
-    ].forEach((u) => addBreathingVoice(u.hz, 'sine', u.g, u.r, 0.55, u.pan));
-
-    // 3. Soft Harmonic Overtones (pure fifths & octaves drifting in stereo)
-    [
-      { hz: 396 * 1.5, g: 0.014, r: 0.052, pan: -0.45 },
-      { hz: 528 * 1.5, g: 0.013, r: 0.061, pan:  0.45 },
-      { hz: 528 * 2.0, g: 0.009, r: 0.073, pan: -0.35 },
-      { hz: 639 * 2.0, g: 0.007, r: 0.081, pan:  0.35 }
-    ].forEach((ov) => addBreathingVoice(ov.hz, 'triangle', ov.g, ov.r, 0.65, ov.pan));
-
-    // 4. Slow crystalline harmonic shimmer swells
-    const shimmerPool = [528, 792, 1056, 639, 958.5, 852, 963, 1278];
-    const triggerShimmer = () => {
-      if (ctx.state !== 'running') return;
-      const now = ctx.currentTime;
-      const hz = shimmerPool[Math.floor(Math.random() * shimmerPool.length)];
       const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(hz, now);
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.018, now + 1.4);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 5.2);
-      o.connect(g); g.connect(lp); o.start(now); o.stop(now + 5.3);
-    };
-    triggerShimmer();
-    timers.push(setInterval(triggerShimmer, 4200));
+      o.type = 'sine';
+      o.frequency.value = hz;
+      g.gain.value = (SOLF_TAPER[idx] || 0.015) * 1.15;
+      o.connect(g);
+      g.connect(dest);
+      o.start();
+      nodes.push(o, g);
+    });
   }
 
-  function buildUnifiedTrack31(ctx, trackId, dest) {
-    const nodes = [], timers = [], p = getPrefs31();
+  function buildUnifiedTrack33(ctx, trackId, dest) {
+    const nodes = [], timers = [], p = getPrefs33();
     const tGain = ctx.createGain(); tGain.gain.value = 1.0; tGain.connect(dest); nodes.push(tGain);
 
     const regOsc = (freq, type, gainVal, target) => {
@@ -7035,12 +6979,12 @@ if (!window.__readerSyncListenersAdded) {
     };
 
     if (trackId === 'solfeggio_9') {
-      buildLivingSolfeggio9Track31(ctx, tGain, nodes, timers);
+      buildPureSolfeggio9Track33(ctx, tGain, nodes);
     } else if (trackId === 'emerald_sanctuary') {
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1150;
       lp.connect(tGain); nodes.push(lp);
       [132, 198, 264, 330, 396, 528].forEach((f, i) => regOsc(f, i < 3 ? 'sine' : 'triangle', i < 2 ? 0.075 : 0.032, lp));
-      addSubtleSolf9Underlay31(ctx, lp, nodes, 0.035, 1050);
+      addUltraLowSolf9Underlay33(ctx, tGain, nodes, UNDERLAY_MIN_AUDIBLE_SCALE);
       const harp = [528, 396, 660, 495, 440, 792];
       regChime(528, 2.8, 0.048, lp);
       timers.push(setInterval(() => { if (ctx.state === 'running') regChime(harp[Math.floor(Math.random() * harp.length)], 3.0, 0.048, lp); }, 2400));
@@ -7065,11 +7009,11 @@ if (!window.__readerSyncListenersAdded) {
       regChime(392.0, 2.5, 0.055, lp);
       timers.push(setInterval(() => { if (ctx.state === 'running') regChime(scale[Math.floor(Math.random() * scale.length)], 2.6, 0.058, lp); }, 1900));
     } else if (trackId === 'fireplace') {
-      const src = ctx.createBufferSource(); src.buffer = makeNoiseBuf31(ctx, 'brown'); src.loop = true;
+      const src = ctx.createBufferSource(); src.buffer = makeNoiseBuf33(ctx, 'brown'); src.loop = true;
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 210;
       const rg = ctx.createGain(); rg.gain.value = 0.48;
       src.connect(lp); lp.connect(rg); rg.connect(tGain); src.start(); nodes.push(src, lp, rg);
-      const popBuf = makeNoiseBuf31(ctx, 'pink');
+      const popBuf = makeNoiseBuf33(ctx, 'pink');
       timers.push(setInterval(() => {
         if (ctx.state !== 'running' || Math.random() > 0.55) return;
         const now = ctx.currentTime, ps = ctx.createBufferSource(); ps.buffer = popBuf;
@@ -7080,13 +7024,13 @@ if (!window.__readerSyncListenersAdded) {
         ps.connect(bp); bp.connect(pg); pg.connect(tGain); ps.start(now, Math.random() * 2.0, 0.07);
       }, 270));
     } else if (trackId === 'gentle_rain') {
-      const src = ctx.createBufferSource(); src.buffer = makeNoiseBuf31(ctx, 'pink'); src.loop = true;
+      const src = ctx.createBufferSource(); src.buffer = makeNoiseBuf33(ctx, 'pink'); src.loop = true;
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1250;
       const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 140;
       const g = ctx.createGain(); g.gain.value = 0.45;
       src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(tGain); src.start(); nodes.push(src, hp, lp, g);
     } else if (trackId === 'night_wind') {
-      const src = ctx.createBufferSource(); src.buffer = makeNoiseBuf31(ctx, 'pink'); src.loop = true;
+      const src = ctx.createBufferSource(); src.buffer = makeNoiseBuf33(ctx, 'pink'); src.loop = true;
       const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 380; bp.Q.value = 2.4;
       const wg = ctx.createGain(); wg.gain.value = 0.44;
       src.connect(bp); bp.connect(wg); wg.connect(tGain); src.start(); nodes.push(src, bp, wg);
@@ -7108,7 +7052,7 @@ if (!window.__readerSyncListenersAdded) {
     }
 
     if (p.solfUnderlay !== false && trackId !== 'harmonic_drone' && trackId !== 'solfeggio_9' && trackId !== 'emerald_sanctuary' && trackId !== 'none') {
-      addSubtleSolf9Underlay31(ctx, tGain, nodes, 0.016, 950);
+      addUltraLowSolf9Underlay33(ctx, tGain, nodes, UNDERLAY_MIN_AUDIBLE_SCALE);
     }
 
     return {
@@ -7122,41 +7066,41 @@ if (!window.__readerSyncListenersAdded) {
     };
   }
 
-  function stopUnifiedAudio31() {
+  function stopUnifiedAudio33() {
     if (duckIv) { clearInterval(duckIv); duckIv = null; }
     if (activeGraph) { try { activeGraph.stop(); } catch (_e) {} activeGraph = null; }
     if (remoteAudioEl) { try { remoteAudioEl.pause(); } catch (_e) {} }
     if (silentKeepAliveEl && activeTrackId === 'none') { try { silentKeepAliveEl.pause(); } catch (_e) {} }
   }
 
-  const origSetAmb31 = window.V26_setAmbientTrack;
+  const origSetAmb33 = window.V26_setAmbientTrack;
   window.V26_setAmbientTrack = function(trackId) {
-    if (typeof origSetAmb31 === 'function' && activeTrackId === 'none') {
-      try { origSetAmb31('none'); } catch (_e) {}
+    if (typeof origSetAmb33 === 'function' && activeTrackId === 'none') {
+      try { origSetAmb33('none'); } catch (_e) {}
     }
     activeTrackId = trackId || 'none';
-    setSavedTrack31(activeTrackId);
+    setSavedTrack33(activeTrackId);
 
     if (activeTrackId === 'none') {
-      if (ctx31 && master31 && activeGraph) {
+      if (ctx33 && master33 && activeGraph) {
         const old = activeGraph; activeGraph = null;
-        const now = ctx31.currentTime;
+        const now = ctx33.currentTime;
         try {
-          master31.gain.cancelScheduledValues(now);
-          master31.gain.setValueAtTime(Math.max(0.0001, master31.gain.value), now);
-          master31.gain.linearRampToValueAtTime(0.0001, now + 0.65);
+          master33.gain.cancelScheduledValues(now);
+          master33.gain.setValueAtTime(Math.max(0.0001, master33.gain.value), now);
+          master33.gain.linearRampToValueAtTime(0.0001, now + 0.65);
         } catch (_e) {}
         setTimeout(() => { try { old.stop(); } catch (_e) {} }, 700);
       }
       if (remoteAudioEl) { try { remoteAudioEl.pause(); } catch (_e) {} }
       if (duckIv) { clearInterval(duckIv); duckIv = null; }
       if (silentKeepAliveEl) { try { silentKeepAliveEl.pause(); } catch (_e) {} }
-      syncMobileAudioUI31();
+      syncMobileAudioUI33();
       return;
     }
 
-    stopUnifiedAudio31();
-    const ctx = ensureUnifiedCtx31();
+    stopUnifiedAudio33();
+    const ctx = ensureUnifiedCtx33();
     if (!ctx) return;
 
     if (activeTrackId === 'emerald_sanctuary' && resolvedSanctuaryUrl) {
@@ -7166,70 +7110,70 @@ if (!window.__readerSyncListenersAdded) {
         remoteAudioEl.setAttribute('playsinline', ''); remoteAudioEl.setAttribute('webkit-playsinline', '');
       }
       if (remoteAudioEl.src !== resolvedSanctuaryUrl) remoteAudioEl.src = resolvedSanctuaryUrl;
-      remoteAudioEl.volume = getTargetVol31();
+      remoteAudioEl.volume = getTargetVol33();
       const pr = remoteAudioEl.play();
       if (pr && typeof pr.catch === 'function') {
         pr.catch(() => {
           if (activeTrackId === 'emerald_sanctuary' && !activeGraph) {
-            activeGraph = buildUnifiedTrack31(ctx, 'emerald_sanctuary', master31);
+            activeGraph = buildUnifiedTrack33(ctx, 'emerald_sanctuary', master33);
             const now = ctx.currentTime;
-            master31.gain.cancelScheduledValues(now);
-            master31.gain.setValueAtTime(0.0001, now);
-            master31.gain.linearRampToValueAtTime(getTargetVol31(), now + 0.9);
+            master33.gain.cancelScheduledValues(now);
+            master33.gain.setValueAtTime(0.0001, now);
+            master33.gain.linearRampToValueAtTime(getTargetVol33(), now + 0.9);
           }
         });
       }
       duckIv = setInterval(() => {
         if (!remoteAudioEl || remoteAudioEl.paused) return;
-        const t = getTargetVol31();
+        const t = getTargetVol33();
         remoteAudioEl.volume = Math.max(0, Math.min(1, remoteAudioEl.volume + (t - remoteAudioEl.volume) * 0.25));
       }, 150);
     } else {
-      activeGraph = buildUnifiedTrack31(ctx, activeTrackId, master31);
+      activeGraph = buildUnifiedTrack33(ctx, activeTrackId, master33);
       const now = ctx.currentTime;
-      const vol = getTargetVol31();
+      const vol = getTargetVol33();
       try {
-        master31.gain.cancelScheduledValues(now);
-        master31.gain.setValueAtTime(0.0001, now);
-        master31.gain.linearRampToValueAtTime(vol, now + 0.85);
+        master33.gain.cancelScheduledValues(now);
+        master33.gain.setValueAtTime(0.0001, now);
+        master33.gain.linearRampToValueAtTime(vol, now + 0.85);
       } catch (_e) {}
       duckIv = setInterval(() => {
-        if (!ctx31 || !master31 || !activeGraph) return;
-        try { master31.gain.setTargetAtTime(getTargetVol31(), ctx31.currentTime, 0.22); } catch (_e) {}
+        if (!ctx33 || !master33 || !activeGraph) return;
+        try { master33.gain.setTargetAtTime(getTargetVol33(), ctx33.currentTime, 0.22); } catch (_e) {}
       }, 280);
     }
 
-    syncMobileAudioUI31();
-    setTimeout(syncMobileAudioUI31, 260);
+    syncMobileAudioUI33();
+    setTimeout(syncMobileAudioUI33, 260);
   };
 
   window.V26_setAmbientVol = function(val) {
     const v = Math.max(0.05, Math.min(0.95, Number(val) / 100));
-    savePrefs31({ ambientVol: v });
-    if (ctx31 && master31 && activeGraph) {
-      try { master31.gain.setTargetAtTime(getTargetVol31(), ctx31.currentTime, 0.08); } catch (_e) {}
+    savePrefs33({ ambientVol: v });
+    if (ctx33 && master33 && activeGraph) {
+      try { master33.gain.setTargetAtTime(getTargetVol33(), ctx33.currentTime, 0.08); } catch (_e) {}
     }
-    if (remoteAudioEl && !remoteAudioEl.paused) remoteAudioEl.volume = getTargetVol31();
+    if (remoteAudioEl && !remoteAudioEl.paused) remoteAudioEl.volume = getTargetVol33();
   };
 
   window.V26_setDroneHz = function(hz) {
-    savePrefs31({ droneHz: hz });
+    savePrefs33({ droneHz: hz });
     if (activeTrackId === 'harmonic_drone') window.V26_setAmbientTrack('harmonic_drone');
-    else syncMobileAudioUI31();
+    else syncMobileAudioUI33();
   };
 
   window.V27_toggleSolfUnderlay = function() {
-    const cur = getPrefs31().solfUnderlay !== false;
-    savePrefs31({ solfUnderlay: !cur });
+    const cur = getPrefs33().solfUnderlay !== false;
+    savePrefs33({ solfUnderlay: !cur });
     if (activeTrackId !== 'none' && activeTrackId !== 'harmonic_drone' && activeTrackId !== 'solfeggio_9' && activeTrackId !== 'emerald_sanctuary') {
       window.V26_setAmbientTrack(activeTrackId);
     } else {
-      syncMobileAudioUI31();
+      syncMobileAudioUI33();
     }
   };
 
   window.V30_testChime = function() {
-    const ctx = ensureUnifiedCtx31();
+    const ctx = ensureUnifiedCtx33();
     if (!ctx) return;
     const now = ctx.currentTime;
     [528, 792].forEach((hz, i) => {
@@ -7238,70 +7182,70 @@ if (!window.__readerSyncListenersAdded) {
       g.gain.setValueAtTime(0.0001, now + i * 0.12);
       g.gain.linearRampToValueAtTime(0.20, now + i * 0.12 + 0.02);
       g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 0.7);
-      o.connect(g); g.connect(limiter31 || ctx.destination);
+      o.connect(g); g.connect(limiter33 || ctx.destination);
       o.start(now + i * 0.12); o.stop(now + i * 0.12 + 0.75);
     });
-    setTimeout(syncMobileAudioUI31, 120);
+    setTimeout(syncMobileAudioUI33, 120);
   };
 
   const QUICK_PILLS_READER = [
-    { id: 'none',              label: '\u23F9 Off' },
+    { id: 'none', label: '\u23F9 Off' },
     { id: 'emerald_sanctuary', label: '\u2726 Sanctuary' },
-    { id: 'solfeggio_9',       label: '\u25CE 9-Solfeggio' },
-    { id: 'heavenly_pad',      label: '\u2728 Heavenly' },
-    { id: 'fireplace',         label: '\uD83D\uDD25 Fireplace' },
-    { id: 'gentle_rain',       label: '\uD83C\uDF27 Rain' },
-    { id: 'harmonic_drone',    label: '\u25CE Grounding' }
+    { id: 'solfeggio_9', label: '\u25CE 9-Solfeggio' },
+    { id: 'heavenly_pad', label: '\u2728 Heavenly' },
+    { id: 'fireplace', label: '\uD83D\uDD25 Fireplace' },
+    { id: 'gentle_rain', label: '\uD83C\uDF27 Rain' },
+    { id: 'harmonic_drone', label: '\u25CE Grounding' }
   ];
   const QUICK_PILLS_THEORY = [
-    { id: 'none',               label: '\u23F9 Off' },
-    { id: 'emerald_sanctuary',  label: '\u2726 Sanctuary' },
-    { id: 'cosmic_pulse',       label: '\u25C8 Pulse' },
+    { id: 'none', label: '\u23F9 Off' },
+    { id: 'emerald_sanctuary', label: '\u2726 Sanctuary' },
+    { id: 'cosmic_pulse', label: '\u25C8 Pulse' },
     { id: 'crystalline_matrix', label: '\u2B21 Matrix' },
-    { id: 'solfeggio_9',        label: '\u25CE 9-Solfeggio' },
-    { id: 'gentle_rain',        label: '\uD83C\uDF27 Rain' }
+    { id: 'solfeggio_9', label: '\u25CE 9-Solfeggio' },
+    { id: 'gentle_rain', label: '\uD83C\uDF27 Rain' }
   ];
 
-  function getAudioStatusText31() {
+  function getAudioStatusText33() {
     if (activeTrackId === 'none') return 'Standby \u00B7 Tap a soundscape above';
-    const st = ctx31 ? ctx31.state : 'ready';
+    const st = ctx33 ? ctx33.state : 'ready';
     if (remoteAudioEl && !remoteAudioEl.paused) return '\u25CF Playing (Media Audio)';
-    if (st === 'running') return activeTrackId === 'solfeggio_9' ? '\u25CF Playing (Living 9-Solfeggio)' : '\u25CF Playing (Soft-Limited)';
+    if (st === 'running') return activeTrackId === 'solfeggio_9' ? '\u25CF Playing (Pure 9-Solfeggio)' : '\u25CF Playing (Soft-Limited)';
     return '\u26A0 Audio paused \u2014 tap pill again';
   }
 
-  function syncMobileAudioUI31() {
+  function syncMobileAudioUI33() {
     const isPlaying = activeTrackId && activeTrackId !== 'none';
     const sel = document.getElementById('v26TrackSelect'); if (sel) sel.value = activeTrackId;
     const hdr = document.getElementById('headerSoundToggle');
     if (hdr) {
-      hdr.classList.toggle('sound-active', isPlaying || !!getPrefs31().sfxEnabled);
+      hdr.classList.toggle('sound-active', isPlaying || !!getPrefs33().sfxEnabled);
       hdr.textContent = isPlaying ? '\uD83C\uDFB5 On' : '\uD83C\uDFB5';
     }
     const bedBtn = document.getElementById('v27SolfBedBtn');
     if (bedBtn) {
-      const on = getPrefs31().solfUnderlay !== false;
+      const on = getPrefs33().solfUnderlay !== false;
       bedBtn.classList.toggle('on', on);
       bedBtn.textContent = on ? '\u25CE 9-Solf Bed: On' : '9-Solf Bed: Off';
     }
     const hzRow = document.getElementById('v26DroneHzRow');
     if (hzRow) {
       hzRow.classList.toggle('hidden', activeTrackId !== 'harmonic_drone');
-      hzRow.querySelectorAll('[data-hz]').forEach((b) => b.classList.toggle('on', Number(b.dataset.hz) === Number(getPrefs31().droneHz)));
+      hzRow.querySelectorAll('[data-hz]').forEach((b) => b.classList.toggle('on', Number(b.dataset.hz) === Number(getPrefs33().droneHz)));
     }
     document.querySelectorAll('.v29-track-pill').forEach((btn) => btn.classList.toggle('active', btn.dataset.track === activeTrackId));
     document.querySelectorAll('.v29-overlay-music-btn').forEach((btn) => {
       btn.classList.toggle('sound-active', isPlaying);
       btn.textContent = isPlaying ? '\uD83C\uDFB5 On' : '\uD83C\uDFB5';
     });
-    const statusTxt = getAudioStatusText31();
+    const statusTxt = getAudioStatusText33();
     document.querySelectorAll('.v30-status-txt').forEach((el) => {
       el.textContent = statusTxt;
-      el.style.color = isPlaying && ctx31 && ctx31.state === 'running' ? '#6ee7b7' : 'var(--text-muted)';
+      el.style.color = isPlaying && ctx33 && ctx33.state === 'running' ? '#6ee7b7' : 'var(--text-muted)';
     });
   }
 
-  function buildPillsMarkup31() {
+  function buildPillsMarkup33() {
     const list = IS_READER ? QUICK_PILLS_READER : QUICK_PILLS_THEORY;
     return list.map((it) =>
       `<button type="button" class="v29-track-pill" data-track="${it.id}" onclick="V26_setAmbientTrack('${it.id}')">${it.label}</button>`
@@ -7309,21 +7253,21 @@ if (!window.__readerSyncListenersAdded) {
   }
 
   window.V29_openSoundSheet = function() {
-    ensureUnifiedCtx31();
+    ensureUnifiedCtx33();
     let bd = document.getElementById('v29SoundSheetBackdrop');
     if (!bd) {
       bd = document.createElement('div');
       bd.id = 'v29SoundSheetBackdrop';
       bd.className = 'v29-mobile-sheet-backdrop hidden';
       bd.onclick = (e) => { if (e.target === bd) bd.classList.add('hidden'); };
-      const volPct = Math.round((Number(getPrefs31().ambientVol) || 0.30) * 100);
+      const volPct = Math.round((Number(getPrefs33().ambientVol) || 0.30) * 100);
       bd.innerHTML = `
         <div class="v29-mobile-sheet">
           <div class="row-between">
             <strong style="font-family:var(--font-display); font-size:14px; color:var(--gold-light);">\uD83C\uDFB5 Soundscapes &amp; 9-Solfeggio</strong>
             <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('v29SoundSheetBackdrop').classList.add('hidden')">Done</button>
           </div>
-          <div class="v29-pill-grid">${buildPillsMarkup31()}</div>
+          <div class="v29-pill-grid">${buildPillsMarkup33()}</div>
           <div class="row-between" style="gap:8px; padding-top:4px;">
             <span style="font-size:11px; color:var(--text-muted); font-weight:700;">Volume</span>
             <input type="range" style="flex:1; accent-color:var(--gold);" min="5" max="95" value="${volPct}" oninput="V26_setAmbientVol(this.value)" />
@@ -7336,14 +7280,14 @@ if (!window.__readerSyncListenersAdded) {
       document.body.appendChild(bd);
     }
     bd.classList.remove('hidden');
-    syncMobileAudioUI31();
+    syncMobileAudioUI33();
   };
 
-  function mountMobileAudioUpgrades31() {
+  function mountMobileAudioUpgrades33() {
     const drawer = document.getElementById('v26SoundDrawer');
     if (drawer && !document.getElementById('v29DrawerPills')) {
       const grid = document.createElement('div');
-      grid.id = 'v29DrawerPills'; grid.className = 'v29-pill-grid'; grid.innerHTML = buildPillsMarkup31();
+      grid.id = 'v29DrawerPills'; grid.className = 'v29-pill-grid'; grid.innerHTML = buildPillsMarkup33();
       drawer.insertBefore(grid, drawer.children[1] || null);
     }
     if (drawer && !document.getElementById('v30DrawerStatusRow')) {
@@ -7371,12 +7315,12 @@ if (!window.__readerSyncListenersAdded) {
       }
     }
     activeTrackId = 'none';
-    syncMobileAudioUI31();
+    syncMobileAudioUI33();
   }
 
-  function bootV31() { preResolveSanctuaryUrl31(); mountMobileAudioUpgrades31(); }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV31, 260));
-  else setTimeout(bootV31, 260);
+  function bootV33() { preResolveSanctuaryUrl33(); mountMobileAudioUpgrades33(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootV33, 260));
+  else setTimeout(bootV33, 260);
 })();
 </script>
 <!-- SUITE_V29_JS_END -->

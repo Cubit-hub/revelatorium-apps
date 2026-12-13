@@ -3,15 +3,15 @@
   "baseUrl": "./audio/",
   "format": "mp3",
   "voice": "en-US-AndrewMultilingualNeural",
-  "updated": "2026-12-12 18:27",
+  "updated": "2026-12-13 04:32",
   "book_totals": {
     "book_1": {
-      "seconds": 23953.2,
-      "label": "6h 39m"
+      "seconds": 38842.4,
+      "label": "10h 47m"
     },
     "book_2": {
-      "seconds": 0,
-      "label": "1m"
+      "seconds": 21048.7,
+      "label": "5h 50m"
     }
   },
   "tracks": {
@@ -102,6 +102,190 @@
       "size_mb": 7.9,
       "duration_sec": 1381.3,
       "duration_label": "23m"
+    },
+    "book_1_starrgram_11": {
+      "url": "book_1_starrgram_11.mp3",
+      "title": "Starrgram 11: Local Universe Trinitization",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 14.94,
+      "duration_sec": 2611.1,
+      "duration_label": "44m"
+    },
+    "book_1_starrgram_12": {
+      "url": "book_1_starrgram_12.mp3",
+      "title": "Starrgram 12: The Seven Great New Anti-Matter Universes",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 25.13,
+      "duration_sec": 4391.1,
+      "duration_label": "1h 13m"
+    },
+    "book_1_starrgram_13": {
+      "url": "book_1_starrgram_13.mp3",
+      "title": "Starrgram 13: Physics of the Third Dimension",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 11.73,
+      "duration_sec": 2050.8,
+      "duration_label": "34m"
+    },
+    "book_1_starrgram_14": {
+      "url": "book_1_starrgram_14.mp3",
+      "title": "Starrgram 14: The Microcosm",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 12.43,
+      "duration_sec": 2173.1,
+      "duration_label": "36m"
+    },
+    "book_1_starrgram_15": {
+      "url": "book_1_starrgram_15.mp3",
+      "title": "Starrgram 15: Proof of the Design",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 5.44,
+      "duration_sec": 951.2,
+      "duration_label": "16m"
+    },
+    "book_1_starrgram_16": {
+      "url": "book_1_starrgram_16.mp3",
+      "title": "Starrgram 16: Alpha And Omega",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 3.6,
+      "duration_sec": 628.8,
+      "duration_label": "10m"
+    },
+    "book_1_starrgram_17": {
+      "url": "book_1_starrgram_17.mp3",
+      "title": "Starrgram 17: A Brief Introduction to the Revelatorium of Alpha and Omega",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 2.79,
+      "duration_sec": 487.9,
+      "duration_label": "8m"
+    },
+    "book_1_starrgram_18": {
+      "url": "book_1_starrgram_18.mp3",
+      "title": "Starrgram 18: A Brief Introduction to the Radionnic Ships of the Heavenly Host",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 3.18,
+      "duration_sec": 556.2,
+      "duration_label": "9m"
+    },
+    "book_1_starrgram_19": {
+      "url": "book_1_starrgram_19.mp3",
+      "title": "Starrgram 19: Cosmic Thumbnails",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 3.64,
+      "duration_sec": 636.0,
+      "duration_label": "11m"
+    },
+    "book_1_starrgram_20": {
+      "url": "book_1_starrgram_20.mp3",
+      "title": "Starrgram 20: Cosmic Quotations",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 1.89,
+      "duration_sec": 330.0,
+      "duration_label": "6m"
+    },
+    "book_1_starrgram_21": {
+      "url": "book_1_starrgram_21.mp3",
+      "title": "Starrgram 21: Structure of the Electron",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 0.42,
+      "duration_sec": 73.0,
+      "duration_label": "1m"
+    },
+    "book_2_00_contents": {
+      "url": "book_2_00_contents.mp3",
+      "title": "CONTENTS",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 2.79,
+      "duration_sec": 486.8,
+      "duration_label": "8m"
+    },
+    "book_2_00_introduction": {
+      "url": "book_2_00_introduction.mp3",
+      "title": "Brief Introduction to the Design",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 2.96,
+      "duration_sec": 516.9,
+      "duration_label": "9m"
+    },
+    "book_2_00_preface": {
+      "url": "book_2_00_preface.mp3",
+      "title": "Preface",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 5.05,
+      "duration_sec": 882.6,
+      "duration_label": "15m"
+    },
+    "book_2_00_summary": {
+      "url": "book_2_00_summary.mp3",
+      "title": "Brief Summary of the Intelligent Design of Creation",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 5.44,
+      "duration_sec": 951.4,
+      "duration_label": "16m"
+    },
+    "book_2_starrgram_01": {
+      "url": "book_2_starrgram_01.mp3",
+      "title": "Starrgram 1: TENETS OF REALITY",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 15.22,
+      "duration_sec": 2659.9,
+      "duration_label": "44m"
+    },
+    "book_2_starrgram_02": {
+      "url": "book_2_starrgram_02.mp3",
+      "title": "Starrgram 2: Soul Atoms",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 16.12,
+      "duration_sec": 2816.5,
+      "duration_label": "47m"
+    },
+    "book_2_starrgram_03": {
+      "url": "book_2_starrgram_03.mp3",
+      "title": "Starrgram 3: Soul Mate Pairs",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 6.51,
+      "duration_sec": 1137.5,
+      "duration_label": "19m"
+    },
+    "book_2_starrgram_04": {
+      "url": "book_2_starrgram_04.mp3",
+      "title": "Starrgram 4: Incarnation",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 13.47,
+      "duration_sec": 2353.8,
+      "duration_label": "39m"
+    },
+    "book_2_starrgram_05": {
+      "url": "book_2_starrgram_05.mp3",
+      "title": "Starrgram 5: Re-Incarnation",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 12.05,
+      "duration_sec": 2106.0,
+      "duration_label": "35m"
+    },
+    "book_2_starrgram_06": {
+      "url": "book_2_starrgram_06.mp3",
+      "title": "Starrgram 6: Principles of the Cubit",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 11.49,
+      "duration_sec": 2008.6,
+      "duration_label": "33m"
+    },
+    "book_2_starrgram_07": {
+      "url": "book_2_starrgram_07.mp3",
+      "title": "Starrgram 7: ROOT RACES",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 13.28,
+      "duration_sec": 2320.8,
+      "duration_label": "39m"
+    },
+    "book_2_starrgram_08": {
+      "url": "book_2_starrgram_08.mp3",
+      "title": "Starrgram 8: The Tree Of Life",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 16.07,
+      "duration_sec": 2807.9,
+      "duration_label": "47m"
     }
   }
 }
