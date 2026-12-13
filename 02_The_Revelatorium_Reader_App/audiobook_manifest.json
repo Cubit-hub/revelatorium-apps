@@ -3,11 +3,11 @@
   "baseUrl": "./audio/",
   "format": "mp3",
   "voice": "en-US-AndrewMultilingualNeural",
-  "updated": "2026-12-12 18:04",
+  "updated": "2026-12-12 18:27",
   "book_totals": {
     "book_1": {
-      "seconds": 22571.9,
-      "label": "6h 16m"
+      "seconds": 23953.2,
+      "label": "6h 39m"
     },
     "book_2": {
       "seconds": 0,
@@ -94,6 +94,14 @@
       "size_mb": 20.61,
       "duration_sec": 3602.1,
       "duration_label": "1h 0m"
+    },
+    "book_1_starrgram_10": {
+      "url": "book_1_starrgram_10.mp3",
+      "title": "Starrgram 10: Time Lines",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 7.9,
+      "duration_sec": 1381.3,
+      "duration_label": "23m"
     }
   }
 }
