@@ -25,3 +25,9 @@ upgrade_track2_full_v12.py
 upgrade_track4_5_full_v14.py
 polish_release_v15.py
 *.py
+
+# Frequency Lab local media & archives
+03_Sanctuary_Frequency_Lab/Raw Tracks/
+03_Sanctuary_Frequency_Lab/_archive/
+*.wav
+*.mp4

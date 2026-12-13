@@ -702,6 +702,35 @@
   }
 </style>
 <!-- SUITE_V27_CSS_END -->
+<!-- SUITE_LAUNCHER_V32_CSS_START -->
+<style id="suiteLauncherV32Styles">
+  .wrap { max-width: 1080px !important; }
+  .cards { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important; }
+  .app-card { height: 100%; }
+  .app-card .btn { margin-top: auto; }
+  .app-card.lab-card { border-color: rgba(167, 139, 250, 0.48) !important; }
+  .app-card.lab-card:hover { border-color: #c4b5fd !important; }
+  .btn-violet {
+    background: linear-gradient(90deg, #8b5cf6, #c4b5fd);
+    color: #0b0618 !important;
+  }
+  .btn-violet:hover { filter: brightness(1.06); }
+  html[data-theme="sepia"] .app-card.lab-card {
+    border-color: rgba(109, 40, 217, 0.42) !important;
+  }
+  html[data-theme="sepia"] .lab-tag,
+  html[data-theme="sepia"] #labProgress {
+    color: #5b21b6 !important;
+  }
+  html[data-theme="day"] .app-card.lab-card {
+    border-color: rgba(109, 40, 217, 0.38) !important;
+  }
+  html[data-theme="day"] .lab-tag,
+  html[data-theme="day"] #labProgress {
+    color: #6d28d9 !important;
+  }
+</style>
+<!-- SUITE_LAUNCHER_V32_CSS_END -->
 </head>
 <body>
   <main class="wrap">
@@ -709,7 +738,7 @@
       <div class="kicker">✦ Companion Web Apps · Offline-Ready PWA</div>
       <h1>The Revelatorium Companion Suite</h1>
       <p>
-        Two linked apps sharing one corpus, one 89-term glossary, and synchronized bookmarks—switch seamlessly between tactile geometry labs and front-to-back Daily Read study with Read Aloud audio.
+        Three companion offline-ready apps—switch seamlessly between tactile Cubit geometry labs, front-to-back Daily Read &amp; Audiobook study, and the Sanctuary Frequency Lab audio studio.
       </p>
     </header>
 
@@ -769,11 +798,46 @@
           Launch The Revelatorium Reader →
         </a>
       </article>
+    
+<!-- SUITE_LAUNCHER_V32_LAB_CARD_START -->
+      <article id="labAppCard" class="app-card lab-card">
+        <div class="card-top">
+          <div class="app-icon" style="border-color: rgba(167,139,250,0.48); display:flex; align-items:center; justify-content:center;">
+            <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+              <rect width="64" height="64" rx="14" fill="#060d10" />
+              <circle cx="32" cy="32" r="22" fill="none" stroke="#c8a45d" stroke-width="2.6" />
+              <circle cx="32" cy="32" r="13.5" fill="none" stroke="#10b981" stroke-width="2.2" />
+              <circle cx="32" cy="32" r="5" fill="#a78bfa" />
+            </svg>
+          </div>
+          <div>
+            <div class="app-tag lab-tag" style="color: #c4b5fd;">App 03 · Audio &amp; Frequency Studio</div>
+            <h2 class="app-name">Sanctuary Frequency Lab</h2>
+          </div>
+        </div>
+        <p class="app-desc">
+          Build custom frequency stacks (All-9 Solfeggio, Binaural Beats, Isochronic Pulses &amp; Brainwave Ramps), keep a searchable preset notebook, and embed frequencies directly into your own songs with offline WAV export.
+        </p>
+        <div class="chips">
+          <span class="chip">All-9 Solfeggio</span>
+          <span class="chip">Binaural &amp; Isochronic</span>
+          <span class="chip">Song WAV Embedder</span>
+          <span class="chip">OLED Sleep Mode</span>
+        </div>
+        <div class="stat-bar">
+          <span>Your Studio</span>
+          <strong id="labProgress" style="color: #c4b5fd;">6 Presets · Ready</strong>
+        </div>
+        <a id="labLaunchBtn" class="btn btn-violet" href="./03_Sanctuary_Frequency_Lab/index.html">
+          Launch Frequency Lab &rarr;
+        </a>
+      </article>
+<!-- SUITE_LAUNCHER_V32_LAB_CARD_END -->
     </section>
 
     <section class="install-card">
-      <strong>Install Either App on Your Phone or PC:</strong>
-      Open either app above, then on <strong>iPhone/iPad (Safari)</strong> tap <em>Share → Add to Home Screen</em>, or on <strong>Android / Windows (Chrome/Edge)</strong> tap <em>Install App</em> in the browser menu. Both apps cache locally for offline reading and deep-link directly into each other’s chapters and labs.
+      <strong>Install Any App on Your Phone or PC:</strong>
+      Open any app above, then on <strong>iPhone/iPad (Safari)</strong> tap <em>Share → Add to Home Screen</em>, or on <strong>Android / Windows (Chrome/Edge)</strong> tap <em>Install App</em> in the browser menu. All three apps cache locally for offline reading and deep-link directly into each other’s chapters and labs.
     </section>
   </main>
 
@@ -1701,7 +1765,8 @@
     'revelatorium_shared_bookmarks_v1',
     'revelatorium_shared_theme_v1',
     AUDIO_PREF_KEY,
-    'revelatorium_v27_wide_spacing'
+    'revelatorium_v27_wide_spacing',
+    'sanctuary_frequency_lab_v3'
   ];
 
   window.V26_exportSuiteBackup = function() {
@@ -1825,6 +1890,39 @@
 })();
 </script>
 <!-- SUITE_V26_SHARED_JS_END -->
+<!-- SUITE_LAUNCHER_V32_JS_START -->
+<script id="suiteLauncherV32Stats">
+(function() {
+  if (window.__suiteLauncherV32Installed) return;
+  window.__suiteLauncherV32Installed = true;
+
+  function renderLabCardStats() {
+    try {
+      const el = document.getElementById('labProgress');
+      if (!el) return;
+      const raw = localStorage.getItem('sanctuary_frequency_lab_v3');
+      if (!raw) {
+        el.textContent = '6 Presets \u00B7 Ready';
+        return;
+      }
+      const st = JSON.parse(raw);
+      const presets = Array.isArray(st.presets) ? st.presets : [];
+      const tones = Array.isArray(st.activeTones) ? st.activeTones.filter(t => t && t.enabled !== false) : [];
+      const sessions = presets.reduce((acc, p) => acc + (Number(p && p.sessions) || 0), 0);
+      if (sessions > 0) {
+        el.textContent = `${presets.length} Presets \u00B7 ${sessions} Session${sessions === 1 ? '' : 's'}`;
+      } else {
+        el.textContent = `${presets.length} Presets \u00B7 ${tones.length} Active Tone${tones.length === 1 ? '' : 's'}`;
+      }
+    } catch (_e) {}
+  }
+
+  window.addEventListener('DOMContentLoaded', renderLabCardStats);
+  window.addEventListener('pageshow', renderLabCardStats);
+  window.addEventListener('storage', renderLabCardStats);
+})();
+</script>
+<!-- SUITE_LAUNCHER_V32_JS_END -->
 <!-- SUITE_THEME_JS_START -->
 <script id="suiteThemeController">
 (function() {
