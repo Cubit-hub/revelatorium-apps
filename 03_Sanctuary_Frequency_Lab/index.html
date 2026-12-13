@@ -2217,6 +2217,7 @@
       appState.activeTones = normalizeTones(JSON.parse(JSON.stringify(p.tones || [])));
       appState.embed.selectedUids = appState.activeTones.map((t) => t.uid);
       if (p.id === 'preset_solfeggio_9') { appState.living = { ...(appState.living || {}), breathing: false, harmonics: false }; syncLivingUI(); }
+      if (p.id === 'preset_solfeggio_9') { appState.living = { ...(appState.living || {}), breathing: false, harmonics: false }; syncLivingUI(); }
       if (p.binaural) appState.binaural = { ...appState.binaural, ...p.binaural };
       if (p.isochronic) appState.isochronic = { ...appState.isochronic, ...p.isochronic };
       recordPresetSession(p); persistState(); syncEntrainUI(); renderActiveStack(); rebuildLiveVoices(); renderEmbedFreqChecklist();
