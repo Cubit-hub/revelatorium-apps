@@ -3,15 +3,15 @@
   "baseUrl": "./audio/",
   "format": "mp3",
   "voice": "en-US-AndrewMultilingualNeural",
-  "updated": "2026-12-13 04:32",
+  "updated": "2026-12-13 19:01",
   "book_totals": {
     "book_1": {
       "seconds": 38842.4,
       "label": "10h 47m"
     },
     "book_2": {
-      "seconds": 21048.7,
-      "label": "5h 50m"
+      "seconds": 60248.4,
+      "label": "16h 44m"
     }
   },
   "tracks": {
@@ -286,6 +286,134 @@
       "size_mb": 16.07,
       "duration_sec": 2807.9,
       "duration_label": "47m"
+    },
+    "book_2_starrgram_09": {
+      "url": "book_2_starrgram_09.mp3",
+      "title": "Starrgram 9: The Fountain Of Youth",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 13.91,
+      "duration_sec": 2430.3,
+      "duration_label": "41m"
+    },
+    "book_2_starrgram_10": {
+      "url": "book_2_starrgram_10.mp3",
+      "title": "Starrgram 10: The Number of the Beast",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 11.1,
+      "duration_sec": 1939.1,
+      "duration_label": "32m"
+    },
+    "book_2_starrgram_11": {
+      "url": "book_2_starrgram_11.mp3",
+      "title": "Starrgram 11: The Garden of Eden",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 6.13,
+      "duration_sec": 1071.9,
+      "duration_label": "18m"
+    },
+    "book_2_starrgram_12": {
+      "url": "book_2_starrgram_12.mp3",
+      "title": "Starrgram 12: The Great Cosmic Plan of the Creators",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 17.85,
+      "duration_sec": 3120.1,
+      "duration_label": "52m"
+    },
+    "book_2_starrgram_13": {
+      "url": "book_2_starrgram_13.mp3",
+      "title": "Starrgram 13: The Crucifixion of Christ",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 15.02,
+      "duration_sec": 2624.7,
+      "duration_label": "44m"
+    },
+    "book_2_starrgram_14": {
+      "url": "book_2_starrgram_14.mp3",
+      "title": "Starrgram 14: The Revelations",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 9.6,
+      "duration_sec": 1677.3,
+      "duration_label": "28m"
+    },
+    "book_2_starrgram_15": {
+      "url": "book_2_starrgram_15.mp3",
+      "title": "Starrgram 15: The Cosmic Overplus",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 18.2,
+      "duration_sec": 3181.3,
+      "duration_label": "53m"
+    },
+    "book_2_starrgram_16": {
+      "url": "book_2_starrgram_16.mp3",
+      "title": "Starrgram 16: The Luciferian Self Will Rebellion of the Cosmic Overplus",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 15.76,
+      "duration_sec": 2754.9,
+      "duration_label": "46m"
+    },
+    "book_2_starrgram_17": {
+      "url": "book_2_starrgram_17.mp3",
+      "title": "Starrgram 17: Rebellion Aftermath",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 17.01,
+      "duration_sec": 2973.6,
+      "duration_label": "50m"
+    },
+    "book_2_starrgram_18": {
+      "url": "book_2_starrgram_18.mp3",
+      "title": "Starrgram 18: The Battle of Armageddon",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 18.31,
+      "duration_sec": 3200.6,
+      "duration_label": "53m"
+    },
+    "book_2_starrgram_19": {
+      "url": "book_2_starrgram_19.mp3",
+      "title": "Starrgram 19: The Chosen Ones",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 16.54,
+      "duration_sec": 2890.1,
+      "duration_label": "48m"
+    },
+    "book_2_starrgram_20": {
+      "url": "book_2_starrgram_20.mp3",
+      "title": "Starrgram 20: The Army of Christ",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 28.96,
+      "duration_sec": 5060.9,
+      "duration_label": "1h 24m"
+    },
+    "book_2_starrgram_21": {
+      "url": "book_2_starrgram_21.mp3",
+      "title": "Starrgram 21: Translation",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 15.99,
+      "duration_sec": 2794.5,
+      "duration_label": "47m"
+    },
+    "book_2_starrgram_22": {
+      "url": "book_2_starrgram_22.mp3",
+      "title": "Starrgram 22",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 8.06,
+      "duration_sec": 1408.4,
+      "duration_label": "23m"
+    },
+    "book_2_starrgram_23": {
+      "url": "book_2_starrgram_23.mp3",
+      "title": "Starrgram 23: Alpha And Omega",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 4.86,
+      "duration_sec": 849.2,
+      "duration_label": "14m"
+    },
+    "book_2_starrgram_24": {
+      "url": "book_2_starrgram_24.mp3",
+      "title": "Starrgram 24: A Brief Introduction to the Intelligent Design of Creation",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "size_mb": 7.0,
+      "duration_sec": 1222.8,
+      "duration_label": "20m"
     }
   }
 }
