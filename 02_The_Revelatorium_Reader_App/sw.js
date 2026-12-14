@@ -1,4 +1,4 @@
-const CACHE_NAME = 'revelatorium-reader-pwa-v34-clean';
+const CACHE_NAME = 'revelatorium-reader-pwa-v35';
 const CORE_ASSETS = [
   "./",
   "./index.html",

@@ -2289,7 +2289,16 @@
     }
 
     function downloadStandaloneHtml() {
-      let docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const clone = document.documentElement.cloneNode(true);
+      ['settingsModal', 'gmModal', 'noteModal', 'readerOverlay', 'audioBar', 'comfortBar', 'suiteThemeDrawer', 'v26SoundDrawer', 'v27PocketOverlay'].forEach(id => {
+        const el = clone.querySelector('#' + id);
+        if (el) el.classList.add('hidden');
+      });
+      ['headerSoundToggle', 'v26SoundDrawer', 'headerThemeToggle', 'suiteThemeDrawer', 'v29ReaderOverlayMusicBtn', 'v26ReaderBackupCard', 'v29SoundSheetBackdrop', 'v27UpdateToast', 'v26IosModal'].forEach(id => {
+        const el = clone.querySelector('#' + id);
+        if (el) el.remove();
+      });
+      let docHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
       if (window.REVELATORIUM_BOOKS_DATA) {
         const inlineData = '<script>window.REVELATORIUM_BOOKS_DATA = ' +
           JSON.stringify(window.REVELATORIUM_BOOKS_DATA).replace(/<\/script/gi, '<\\/script') +
@@ -2297,10 +2306,12 @@
         docHtml = docHtml.replace(/<script[^>]*revelatorium_books_data\.js[^>]*><\/script>/i, inlineData);
       }
       const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = 'revelatorium_reader_offline.html';
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
     function setCadence(c) { state.cadence = c; saveState(); openSettings(); updateTodayUI(); }
@@ -4586,9 +4597,13 @@ if (!window.__readerSyncListenersAdded) {
   window.speakCurrentParagraph = function() {
     if (typeof state !== 'undefined' && state.ttsEngine === 'kokoro') {
       const tok = ++kToken;
-      if (!kParaQueue.length && typeof ttsState !== 'undefined' && Array.isArray(ttsState.paras)) {
-        kParaQueue = ttsState.paras.slice();
-      }
+      if (typeof ttsState !== 'undefined' && Array.isArray(ttsState.paras) && ttsState.paras.length) {
+          const nextJoined = ttsState.paras.join('\n');
+          if (kParaQueue.join('\n') !== nextJoined) {
+            kBufferMap.clear();
+            kParaQueue = ttsState.paras.slice();
+          }
+        }
       const startP = (typeof ttsState !== 'undefined' && typeof ttsState.pIdx === 'number') ? ttsState.pIdx : 0;
       startPara25(startP, tok);
       return;
@@ -4717,6 +4732,7 @@ if (!window.__readerSyncListenersAdded) {
     'revelatorium_reader_v1_state',
     'revelatorium_shared_bookmarks_v1',
     'revelatorium_shared_theme_v1',
+    'sanctuary_frequency_lab_v3',
     AUDIO_PREF_KEY,
     'revelatorium_v27_wide_spacing'
   ];
@@ -6499,7 +6515,7 @@ if (!window.__readerSyncListenersAdded) {
         THEMES.map(t => `<button type="button" data-suite-theme="${t.id}" class="theme-pill-btn ${t.id===cur?'active':''}">${t.label}</button>`).join('');
       hero.insertBefore(bar, hero.firstChild);
       bar.querySelectorAll('[data-suite-theme]').forEach(b => {
-        b.onclick = () => applySuiteTheme(b.getAttribute('data-suite-theme'), true);
+        b.onclick = () => window.applySuiteTheme(b.getAttribute('data-suite-theme'), true);
       });
     }
 
@@ -6530,7 +6546,7 @@ if (!window.__readerSyncListenersAdded) {
       btn.onclick = () => drawer.classList.toggle('hidden');
       drawer.querySelectorAll('[data-suite-theme]').forEach(b => {
         b.onclick = () => {
-          applySuiteTheme(b.getAttribute('data-suite-theme'), true);
+          window.applySuiteTheme(b.getAttribute('data-suite-theme'), true);
         };
       });
     }
@@ -6549,8 +6565,8 @@ if (!window.__readerSyncListenersAdded) {
   }
 
   window.addEventListener('DOMContentLoaded', mountThemeUI);
-  window.addEventListener('storage', e => { if (e.key === THEME_KEY) applySuiteTheme(getSavedTheme(), false); });
-  window.addEventListener('pageshow', () => applySuiteTheme(getSavedTheme(), false));
+  window.addEventListener('storage', e => { if (e.key === THEME_KEY) window.applySuiteTheme(getSavedTheme(), false); });
+  window.addEventListener('pageshow', () => window.applySuiteTheme(getSavedTheme(), false));
 })();
 </script>
 <!-- SUITE_THEME_JS_END -->
