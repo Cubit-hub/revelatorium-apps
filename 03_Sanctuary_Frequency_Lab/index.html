@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Frequency Lab" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23060d10'/%3E%3Ccircle cx='64' cy='64' r='44' fill='none' stroke='%23c8a45d' stroke-width='5'/%3E%3Ccircle cx='64' cy='64' r='26' fill='none' stroke='%2310b981' stroke-width='4'/%3E%3Ccircle cx='64' cy='64' r='8' fill='%23e8cc88'/%3E%3C/svg%3E" />
-  <title>Sanctuary Frequency Lab v3.4 — Comprehensive Audio &amp; Resonance Studio</title>
+  <title>Sanctuary Frequency Lab v3.7 — Comprehensive Audio &amp; Resonance Studio</title>
   <style>
     :root {
       --bg-outer: #030709;
@@ -1412,6 +1412,7 @@
     // =========================================================================
     // 3. PERSISTENT SINGLE AUDIOCONTEXT + LIVING ENGINE + WARMTH LPF + HEADROOM
     // =========================================================================
+    const STARTUP_PREBUF_SEC = 0.25;
     let sharedCtx = null;
     let synthBusGain = null;
     let warmthFilter = null;
@@ -1419,49 +1420,21 @@
     let analyserL = null;
     let analyserR = null;
     let silentKeepAliveEl = null;
-    let silentWavBlobUrl = null;
 
-    let liveVoices = new Map(); // uid -> { osc, gain, pan, extras: [] }
+    let liveVoices = new Map(); // uid -> { osc, gain, pan, bDepth, uG, oG, extras: [] }
+    let activeVoiceGroup = null;
     let liveBinRef = null;
     let liveIsoRef = null;
     let liveNoiseRef = null;
     let isSynthPlaying = false;
     let synthStopToken = 0;
     let vizRafId = null;
-
-    function buildSilentWavUrl() {
-      if (silentWavBlobUrl) return silentWavBlobUrl;
-      const sr = 8000, frames = 4000;
-      const ab = new ArrayBuffer(44 + frames * 2);
-      const v = new DataView(ab);
-      const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-      w(0, 'RIFF'); v.setUint32(4, 36 + frames * 2, true); w(8, 'WAVE');
-      w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
-      v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
-      v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, frames * 2, true);
-      silentWavBlobUrl = URL.createObjectURL(new Blob([ab], { type: 'audio/wav' }));
-      return silentWavBlobUrl;
-    }
+    const noisePcmCache = new Map();
 
     function activateMobileMediaChannel() {
       try {
         if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
           navigator.audioSession.type = 'playback';
-        }
-      } catch (_e) {}
-      try {
-        if (!silentKeepAliveEl) {
-          silentKeepAliveEl = document.createElement('audio');
-          silentKeepAliveEl.src = buildSilentWavUrl();
-          silentKeepAliveEl.loop = true;
-          silentKeepAliveEl.playsInline = true;
-          silentKeepAliveEl.setAttribute('playsinline', '');
-          silentKeepAliveEl.setAttribute('webkit-playsinline', '');
-          silentKeepAliveEl.volume = 0.01;
-        }
-        if (silentKeepAliveEl.paused) {
-          const p = silentKeepAliveEl.play();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
         }
       } catch (_e) {}
     }
@@ -1471,7 +1444,9 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) { showToast('Web Audio API not supported.'); return null; }
       if (!sharedCtx) {
-        sharedCtx = new AC();
+        try { sharedCtx = new AC({ latencyHint: 'playback' }); }
+        catch (_e) { sharedCtx = new AC(); }
+
         synthBusGain = sharedCtx.createGain();
         synthBusGain.gain.value = 0.0001;
 
@@ -1480,12 +1455,13 @@
         warmthFilter.frequency.value = Math.max(400, Math.min(12000, Number(appState.living.warmthHz) || 12000));
         warmthFilter.Q.value = 0.65;
 
+        // Gentle safety ceiling prevents digital clipping without pumping normal/loud playback
         masterLimiter = sharedCtx.createDynamicsCompressor();
-        masterLimiter.threshold.value = -4.0;
-        masterLimiter.knee.value = 8;
-        masterLimiter.ratio.value = 8;
-        masterLimiter.attack.value = 0.004;
-        masterLimiter.release.value = 0.12;
+        masterLimiter.threshold.value = -1.5;
+        masterLimiter.knee.value = 6;
+        masterLimiter.ratio.value = 3;
+        masterLimiter.attack.value = 0.008;
+        masterLimiter.release.value = 0.20;
 
         const splitter = sharedCtx.createChannelSplitter(2);
         analyserL = sharedCtx.createAnalyser();
@@ -1503,11 +1479,6 @@
       if (sharedCtx.state === 'suspended' || sharedCtx.state === 'interrupted') {
         sharedCtx.resume().catch(() => {});
       }
-      try {
-        const b = sharedCtx.createBuffer(1, 1, 22050);
-        const s = sharedCtx.createBufferSource();
-        s.buffer = b; s.connect(synthBusGain); s.start(0);
-      } catch (_e) {}
       return sharedCtx;
     }
 
@@ -1549,41 +1520,94 @@
       });
     }
 
-    function stopAllLiveSynthImmediate() {
-      liveVoices.forEach((v) => stopNodesList([v.osc, v.gain, v.pan, ...(v.extras || [])]));
-      liveVoices.clear();
-      if (liveBinRef) { stopNodesList(liveBinRef.nodes); liveBinRef = null; }
-      if (liveIsoRef) { stopNodesList(liveIsoRef.nodes); liveIsoRef = null; }
-      if (liveNoiseRef) { stopNodesList(liveNoiseRef.nodes); liveNoiseRef = null; }
+    function collectLiveSynthNodes() {
+      const all = [];
+      liveVoices.forEach((v) => all.push(v.osc, v.gain, v.pan, ...(v.extras || [])));
+      if (liveBinRef) all.push(...liveBinRef.nodes);
+      if (liveIsoRef) all.push(...liveIsoRef.nodes);
+      if (liveNoiseRef) all.push(...liveNoiseRef.nodes);
+      if (activeVoiceGroup) all.push(activeVoiceGroup);
+      return all;
     }
 
-    function createNoiseBuffer(ctx, kind) {
-      const sr = ctx.sampleRate, len = sr * 3;
-      const buf = ctx.createBuffer(2, len, sr);
-      for (let ch = 0; ch < 2; ch++) {
-        const out = buf.getChannelData(ch);
-        if (kind === 'brown') {
-          let last = 0;
-          for (let i = 0; i < len; i++) {
-            const w = Math.random() * 2 - 1;
-            last = (last + 0.02 * w) / 1.02;
-            out[i] = last * 3.0;
-          }
-        } else {
-          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-          for (let i = 0; i < len; i++) {
-            const w = Math.random() * 2 - 1;
-            b0 = 0.99886 * b0 + w * 0.0555179;
-            b1 = 0.99332 * b1 + w * 0.0750759;
-            b2 = 0.96900 * b2 + w * 0.1538520;
-            b3 = 0.86650 * b3 + w * 0.3104856;
-            b4 = 0.55000 * b4 + w * 0.5329522;
-            b5 = -0.7616 * b5 - w * 0.0168980;
-            out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.044;
-            b6 = w * 0.115926;
-          }
-        }
+    function stopAllLiveSynthImmediate() {
+      stopNodesList(collectLiveSynthNodes());
+      liveVoices.clear();
+      liveBinRef = null;
+      liveIsoRef = null;
+      liveNoiseRef = null;
+      activeVoiceGroup = null;
+    }
+
+    function fadeOutAndRetireVoiceGroup() {
+      const oldGroup = activeVoiceGroup;
+      const oldNodes = collectLiveSynthNodes();
+      liveVoices.clear();
+      liveBinRef = null;
+      liveIsoRef = null;
+      liveNoiseRef = null;
+      activeVoiceGroup = null;
+
+      if (!oldNodes.length) return;
+      if (oldGroup && sharedCtx) {
+        const now = sharedCtx.currentTime;
+        try {
+          oldGroup.gain.cancelScheduledValues(now);
+          oldGroup.gain.setValueAtTime(Math.max(0.0001, oldGroup.gain.value), now);
+          oldGroup.gain.linearRampToValueAtTime(0.0001, now + 0.04);
+        } catch (_e) {}
+        setTimeout(() => stopNodesList(oldNodes), 65);
+      } else {
+        stopNodesList(oldNodes);
       }
+    }
+
+    // Cached 6-second seamlessly crossfaded stereo noise buffers (zero rebuild stall, zero loop click)
+    function createNoiseBuffer(ctx, kind) {
+      const sr = ctx.sampleRate;
+      const key = kind + '_' + sr;
+      let cached = noisePcmCache.get(key);
+      if (!cached) {
+        const loopLen = sr * 6;
+        const fadeLen = Math.floor(sr * 0.5);
+        const channels = [];
+        for (let ch = 0; ch < 2; ch++) {
+          const raw = new Float32Array(loopLen + fadeLen);
+          if (kind === 'brown') {
+            let last = 0;
+            for (let i = 0; i < raw.length; i++) {
+              const w = Math.random() * 2 - 1;
+              last = (last + 0.02 * w) / 1.02;
+              raw[i] = last * 2.6;
+            }
+          } else {
+            let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+            for (let i = 0; i < raw.length; i++) {
+              const w = Math.random() * 2 - 1;
+              b0 = 0.99886 * b0 + w * 0.0555179;
+              b1 = 0.99332 * b1 + w * 0.0750759;
+              b2 = 0.96900 * b2 + w * 0.1538520;
+              b3 = 0.86650 * b3 + w * 0.3104856;
+              b4 = 0.55000 * b4 + w * 0.5329522;
+              b5 = -0.7616 * b5 - w * 0.0168980;
+              raw[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.04;
+              b6 = w * 0.115926;
+            }
+          }
+          const out = new Float32Array(loopLen);
+          out.set(raw.subarray(0, loopLen));
+          for (let i = 0; i < fadeLen; i++) {
+            const t = i / fadeLen;
+            out[i] = out[i] * t + raw[loopLen + i] * (1 - t);
+          }
+          channels.push(out);
+        }
+        cached = { loopLen, channels };
+        noisePcmCache.set(key, cached);
+      }
+      const buf = ctx.createBuffer(2, cached.loopLen, sr);
+      buf.getChannelData(0).set(cached.channels[0]);
+      buf.getChannelData(1).set(cached.channels[1]);
       return buf;
     }
 
@@ -1714,6 +1738,7 @@
 
     function buildToneVoiceNodes(ctx, dest, tone, idx, polyScale, startTime, stopTime, snapFn) {
       const extras = [];
+      let bDepth = null, uG = null, oG = null;
       const hz = snapFn ? snapFn(Number(tone.hz) || 432) : (Number(tone.hz) || 432);
       const osc = ctx.createOscillator();
       const vg = ctx.createGain();
@@ -1722,17 +1747,11 @@
       osc.frequency.setValueAtTime(hz, startTime);
 
       const baseTarget = Math.max(0.0001, (Number(tone.gain) || 0) * polyScale * 0.70);
-      if (typeof stopTime === 'number') {
-        vg.gain.setValueAtTime(baseTarget, startTime);
-      } else {
-        vg.gain.setValueAtTime(0.0001, startTime);
-        vg.gain.linearRampToValueAtTime(baseTarget, startTime + 0.14);
-      }
+      vg.gain.setValueAtTime(baseTarget, startTime);
 
-      // Optional Living Breathing LFO modulation (staggered gentle wave)
       if (appState.living && appState.living.breathing) {
         const bLfo = ctx.createOscillator();
-        const bDepth = ctx.createGain();
+        bDepth = ctx.createGain();
         const rawRate = 0.032 + (idx % 7) * 0.013;
         bLfo.type = 'sine';
         bLfo.frequency.setValueAtTime(snapFn ? snapFn(rawRate) : rawRate, startTime);
@@ -1756,10 +1775,10 @@
       osc.start(startTime);
       if (typeof stopTime === 'number') osc.stop(stopTime);
 
-      // Optional Harmonic Undertone (sub-octave) + Overtone (pure fifth) warmth
       if (appState.living && appState.living.harmonics) {
         if (hz >= 110) {
-          const uOsc = ctx.createOscillator(), uG = ctx.createGain();
+          const uOsc = ctx.createOscillator();
+          uG = ctx.createGain();
           uOsc.type = 'sine';
           uOsc.frequency.setValueAtTime(snapFn ? snapFn(hz * 0.5) : hz * 0.5, startTime);
           uG.gain.setValueAtTime(baseTarget * 0.24, startTime);
@@ -1768,7 +1787,8 @@
           extras.push(uOsc, uG);
         }
         if (hz * 1.5 <= 4500) {
-          const oOsc = ctx.createOscillator(), oG = ctx.createGain();
+          const oOsc = ctx.createOscillator();
+          oG = ctx.createGain();
           oOsc.type = 'triangle';
           oOsc.frequency.setValueAtTime(snapFn ? snapFn(hz * 1.5) : hz * 1.5, startTime);
           oG.gain.setValueAtTime(baseTarget * 0.11, startTime);
@@ -1777,26 +1797,39 @@
           extras.push(oOsc, oG);
         }
       }
-      return { osc, gain: vg, pan, extras };
+      return { osc, gain: vg, pan, bDepth, uG, oG, extras };
     }
 
-    function rebuildLiveVoices() {
+    function rebuildLiveVoices(scheduledStartTime) {
       if (isEmbedPlaying) { refreshActiveEmbedIfPlaying(); return; }
       if (!isSynthPlaying || !sharedCtx || !synthBusGain) return;
-      stopAllLiveSynthImmediate();
+
+      const hadGroup = !!activeVoiceGroup;
+      fadeOutAndRetireVoiceGroup();
 
       const now = sharedCtx.currentTime;
+      const t0 = typeof scheduledStartTime === 'number' ? scheduledStartTime : now;
+      const group = sharedCtx.createGain();
+      if (hadGroup) {
+        group.gain.setValueAtTime(0.0001, t0);
+        group.gain.linearRampToValueAtTime(1.0, t0 + 0.045);
+      } else {
+        group.gain.setValueAtTime(1.0, t0);
+      }
+      group.connect(synthBusGain);
+      activeVoiceGroup = group;
+
       const enabled = getEffectiveEnabledTones();
       const polyScale = getPolyScale();
 
       enabled.forEach((tone, idx) => {
-        const built = buildToneVoiceNodes(sharedCtx, synthBusGain, tone, idx, polyScale, now, null, null);
+        const built = buildToneVoiceNodes(sharedCtx, group, tone, idx, polyScale, t0, null, null);
         liveVoices.set(tone.uid, built);
       });
-      if (appState.binaural.enabled) liveBinRef = addBinauralToGraph(sharedCtx, synthBusGain, appState.binaural, now);
-      if (appState.isochronic.enabled) liveIsoRef = addIsochronicToGraph(sharedCtx, synthBusGain, appState.isochronic, now);
+      if (appState.binaural.enabled) liveBinRef = addBinauralToGraph(sharedCtx, group, appState.binaural, t0);
+      if (appState.isochronic.enabled) liveIsoRef = addIsochronicToGraph(sharedCtx, group, appState.isochronic, t0);
       if (appState.noise && appState.noise.mode && appState.noise.mode !== 'none') {
-        liveNoiseRef = addNoiseToGraph(sharedCtx, synthBusGain, appState.noise, now);
+        liveNoiseRef = addNoiseToGraph(sharedCtx, group, appState.noise, t0);
       }
       updateSynthStatusLabel();
     }
@@ -1816,13 +1849,17 @@
       synthStopToken++;
       isSynthPlaying = true;
       const now = ctx.currentTime;
+      const t0 = now + STARTUP_PREBUF_SEC;
       const fade = Math.max(0.15, Number(appState.fadeSec) || 1.5);
-      const target = Math.max(0.0001, Number(appState.masterVol) || 0.35);
-      synthBusGain.gain.cancelScheduledValues(now);
-      synthBusGain.gain.setValueAtTime(Math.max(0.0001, synthBusGain.gain.value), now);
-      synthBusGain.gain.linearRampToValueAtTime(target, now + fade);
+      const rawVol = appState.masterVol != null ? Number(appState.masterVol) : 0.35;
+      const target = Math.max(0.0001, rawVol);
 
-      rebuildLiveVoices();
+      synthBusGain.gain.cancelScheduledValues(now);
+      synthBusGain.gain.setValueAtTime(0.0001, now);
+      synthBusGain.gain.setValueAtTime(0.0001, t0);
+      synthBusGain.gain.linearRampToValueAtTime(target, t0 + fade);
+
+      rebuildLiveVoices(t0);
       startSleepTimerIfConfigured();
       updateSynthTransportUI();
       startVisualizerLoop();
@@ -1849,7 +1886,6 @@
         setTimeout(() => {
           if (myToken === synthStopToken && !isSynthPlaying) {
             stopAllLiveSynthImmediate();
-            if (silentKeepAliveEl && !isEmbedPlaying) { try { silentKeepAliveEl.pause(); } catch (_e) {} }
           }
         }, Math.round(fade * 1000) + 70);
       } else {
@@ -1863,7 +1899,9 @@
       persistState();
       document.getElementById('masterVolVal').textContent = pct + '%';
       if (sharedCtx && synthBusGain && isSynthPlaying && !sleepFadeStarted) {
-        synthBusGain.gain.setTargetAtTime(Math.max(0.0001, appState.masterVol), sharedCtx.currentTime, 0.05);
+        const now = sharedCtx.currentTime;
+        synthBusGain.gain.cancelScheduledValues(now);
+        synthBusGain.gain.setTargetAtTime(Math.max(0.0001, appState.masterVol), now, 0.05);
       }
     }
 
@@ -1885,9 +1923,9 @@
       if (appState.binaural.enabled) extras.push('Bin ' + appState.binaural.beat + 'Hz');
       if (appState.isochronic.enabled) extras.push('Iso ' + appState.isochronic.rate + 'Hz');
       if (appState.noise && appState.noise.mode && appState.noise.mode !== 'none') extras.push(appState.noise.mode);
-      const tail = extras.length ? ' · ' + extras.join(' · ') : '';
+      const tail = extras.length ? ' Â· ' + extras.join(' Â· ') : '';
       document.getElementById('synthStatusText').textContent =
-        (isSynthPlaying ? 'Streaming' : 'Standby') + ' · ' + cnt + ' tone' + (cnt === 1 ? '' : 's') + tail;
+        (isSynthPlaying ? 'Streaming' : 'Standby') + ' Â· ' + cnt + ' tone' + (cnt === 1 ? '' : 's') + tail;
     }
 
     // =========================================================================
@@ -2144,7 +2182,13 @@
       t.gain = Number(pctVal) / 100; persistState();
       const el = document.getElementById('toneGainLbl_' + uid); if (el) el.textContent = pctVal + '%';
       if (isSynthPlaying && liveVoices.has(uid) && sharedCtx) {
-        liveVoices.get(uid).gain.gain.setTargetAtTime(Math.max(0.0001, t.gain * getPolyScale() * 0.70), sharedCtx.currentTime, 0.03);
+        const v = liveVoices.get(uid);
+        const now = sharedCtx.currentTime;
+        const baseTarget = Math.max(0.0001, t.gain * getPolyScale() * 0.70);
+        v.gain.gain.setTargetAtTime(baseTarget, now, 0.03);
+        if (v.bDepth) v.bDepth.gain.setTargetAtTime(baseTarget * 0.34, now, 0.03);
+        if (v.uG) v.uG.gain.setTargetAtTime(baseTarget * 0.24, now, 0.03);
+        if (v.oG) v.oG.gain.setTargetAtTime(baseTarget * 0.11, now, 0.03);
       }
     }
     function changeTonePan(uid, panVal) {
@@ -2217,7 +2261,6 @@
       appState.activeTones = normalizeTones(JSON.parse(JSON.stringify(p.tones || [])));
       appState.embed.selectedUids = appState.activeTones.map((t) => t.uid);
       if (p.id === 'preset_solfeggio_9') { appState.living = { ...(appState.living || {}), breathing: false, harmonics: false }; syncLivingUI(); }
-      if (p.id === 'preset_solfeggio_9') { appState.living = { ...(appState.living || {}), breathing: false, harmonics: false }; syncLivingUI(); }
       if (p.binaural) appState.binaural = { ...appState.binaural, ...p.binaural };
       if (p.isochronic) appState.isochronic = { ...appState.isochronic, ...p.isochronic };
       recordPresetSession(p); persistState(); syncEntrainUI(); renderActiveStack(); rebuildLiveVoices(); renderEmbedFreqChecklist();
@@ -2270,6 +2313,26 @@
     // =========================================================================
     // 7. VISUALIZER + LIVE OUTPUT HEADROOM METER (dBFS)
     // =========================================================================
+    let vizBufLen = 0, vizTL = null, vizTR = null, vizFL = null, vizFlL = null, vizFlR = null;
+
+    function ensureVizBuffers(len, binCount) {
+      if (vizBufLen === len && vizTL) return;
+      vizBufLen = len;
+      vizTL = new Uint8Array(len);
+      vizTR = new Uint8Array(len);
+      vizFL = new Uint8Array(binCount);
+      vizFlL = new Float32Array(len);
+      vizFlR = new Float32Array(len);
+    }
+
+    function isVizVisible() {
+      if (document.hidden) return false;
+      if (appState.activeTab !== 'synth') return false;
+      const oled = document.getElementById('oledOverlay');
+      if (oled && !oled.classList.contains('hidden')) return false;
+      return true;
+    }
+
     function resizeVizCanvas() {
       const wrap = document.getElementById('synthVizContainer'), canvas = document.getElementById('synthCanvas');
       if (!wrap || !canvas) return;
@@ -2297,15 +2360,16 @@
       }
 
       const len = analyserL.fftSize;
-      const tL = new Uint8Array(len), tR = new Uint8Array(len);
-      const fL = new Uint8Array(analyserL.frequencyBinCount);
-      const flL = new Float32Array(len), flR = new Float32Array(len);
-      analyserL.getByteTimeDomainData(tL); analyserR.getByteTimeDomainData(tR); analyserL.getByteFrequencyData(fL);
-      analyserL.getFloatTimeDomainData(flL); analyserR.getFloatTimeDomainData(flR);
+      ensureVizBuffers(len, analyserL.frequencyBinCount);
+      analyserL.getByteTimeDomainData(vizTL);
+      analyserR.getByteTimeDomainData(vizTR);
+      analyserL.getByteFrequencyData(vizFL);
+      analyserL.getFloatTimeDomainData(vizFlL);
+      analyserR.getFloatTimeDomainData(vizFlR);
 
       let peak = 0;
       for (let i = 0; i < len; i += 2) {
-        const a = Math.max(Math.abs(flL[i]), Math.abs(flR[i]));
+        const a = Math.max(Math.abs(vizFlL[i]), Math.abs(vizFlR[i]));
         if (a > peak) peak = a;
       }
       const dbfs = peak > 0.00001 ? 20 * Math.log10(peak) : -96;
@@ -2318,26 +2382,25 @@
 
       const bars = 48, bw = w / bars;
       for (let i = 0; i < bars; i++) {
-        const mag = fL[i] / 255, bh = mag * h * 0.35;
+        const mag = vizFL[i] / 255, bh = mag * h * 0.35;
         ctx.fillStyle = 'rgba(16,185,129,' + (0.16 + mag * 0.45) + ')';
         ctx.fillRect(i * bw + 1, h - bh - 10, Math.max(1, bw - 2), bh);
       }
 
       ctx.strokeStyle = '#e8cc88'; ctx.lineWidth = 1.8; ctx.beginPath();
       for (let i = 0; i < len; i += 2) {
-        const x = (i / len) * w, y = ((tL[i] - 128) / 128) * (h * 0.21) + h * 0.27;
+        const x = (i / len) * w, y = ((vizTL[i] - 128) / 128) * (h * 0.21) + h * 0.27;
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.stroke();
 
       ctx.strokeStyle = '#34d399'; ctx.lineWidth = 1.8; ctx.beginPath();
       for (let i = 0; i < len; i += 2) {
-        const x = (i / len) * w, y = ((tR[i] - 128) / 128) * (h * 0.21) + h * 0.65;
+        const x = (i / len) * w, y = ((vizTR[i] - 128) / 128) * (h * 0.21) + h * 0.65;
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.stroke();
 
-      // Bottom Headroom Meter Bar
       ctx.fillStyle = 'rgba(148,163,184,0.18)';
       ctx.fillRect(8, h - 8, w - 16, 4);
       ctx.fillStyle = meterColor;
@@ -2347,9 +2410,9 @@
     function startVisualizerLoop() {
       if (vizRafId) cancelAnimationFrame(vizRafId);
       const tick = () => {
-        drawVisualizerFrame();
+        if (isVizVisible()) drawVisualizerFrame();
         if (isSynthPlaying || isEmbedPlaying) vizRafId = requestAnimationFrame(tick);
-        else { vizRafId = null; drawVisualizerFrame(); }
+        else { vizRafId = null; if (isVizVisible()) drawVisualizerFrame(); }
       };
       vizRafId = requestAnimationFrame(tick);
     }
@@ -2758,10 +2821,12 @@
       persistState(); refreshActiveEmbedIfPlaying();
     }
 
+    let embedSessionToken = 0;
+
     function getCurrentEmbedPosition() {
       const song = getActiveSong();
       if (!isEmbedPlaying || !sharedCtx || !song || !song.duration) return embedOffsetSec;
-      return Math.min(song.duration, embedOffsetSec + (sharedCtx.currentTime - embedPlayStartCtxTime));
+      return Math.min(song.duration, embedOffsetSec + Math.max(0, sharedCtx.currentTime - embedPlayStartCtxTime));
     }
 
     function toggleEmbedPreview() {
@@ -2773,26 +2838,34 @@
     async function startEmbedPreview() {
       const song = getActiveSong(); if (!song) return;
       const ctx = ensureSharedAudio(); if (!ctx) return;
+      const myTok = ++embedSessionToken;
       const buf = await ensureSongDecoded(song);
+      if (myTok !== embedSessionToken) return;
       if (!buf) { showToast('Could not decode track.'); return; }
+
       stopMasterSynth(0.2);
+      stopEmbedPreview(true);
+      embedSessionToken = myTok;
 
       const now = ctx.currentTime;
+      const t0 = now + 0.18;
       const startPos = embedOffsetSec >= Math.max(0, buf.duration - 0.15) ? 0 : embedOffsetSec;
 
       embedSongSource = ctx.createBufferSource(); embedSongSource.buffer = buf;
       embedSongGainNode = ctx.createGain();
       embedSongGainNode.gain.setValueAtTime(0.0001, now);
-      embedSongGainNode.gain.linearRampToValueAtTime(appState.embed.songGain, now + 0.06);
+      embedSongGainNode.gain.setValueAtTime(0.0001, t0);
+      embedSongGainNode.gain.linearRampToValueAtTime(Math.max(0.0001, appState.embed.songGain), t0 + 0.08);
       embedSongAnalyser = ctx.createAnalyser(); embedSongAnalyser.fftSize = 256;
 
       embedFreqGainNode = ctx.createGain();
       embedFreqGainNode.gain.setValueAtTime(0.0001, now);
-      embedFreqGainNode.gain.linearRampToValueAtTime(abBypassFreq ? 0.0001 : appState.embed.freqBedGain, now + 0.08);
+      embedFreqGainNode.gain.setValueAtTime(0.0001, t0);
+      embedFreqGainNode.gain.linearRampToValueAtTime(abBypassFreq ? 0.0001 : Math.max(0.0001, appState.embed.freqBedGain), t0 + 0.10);
 
       const vocalCarve = ctx.createBiquadFilter();
-      vocalCarve.type = 'peaking'; vocalCarve.frequency.setValueAtTime(1350, now); vocalCarve.Q.setValueAtTime(1.0, now);
-      vocalCarve.gain.setValueAtTime(appState.embed.autoDuck ? -4.5 : 0, now);
+      vocalCarve.type = 'peaking'; vocalCarve.frequency.setValueAtTime(1350, t0); vocalCarve.Q.setValueAtTime(1.0, t0);
+      vocalCarve.gain.setValueAtTime(appState.embed.autoDuck ? -4.5 : 0, t0);
 
       embedSongSource.connect(embedSongGainNode); embedSongGainNode.connect(embedSongAnalyser); embedSongGainNode.connect(masterLimiter);
       embedActiveNodes = [embedSongGainNode, embedSongAnalyser, embedFreqGainNode, vocalCarve];
@@ -2801,15 +2874,15 @@
       const tones = appState.activeTones.filter((t) => selSet.has(t.uid));
       const norm = 1 / Math.sqrt(Math.max(1, tones.length));
       tones.forEach((t, idx) => {
-        const built = buildToneVoiceNodes(ctx, embedFreqGainNode, t, idx, norm, now, null, null);
+        const built = buildToneVoiceNodes(ctx, embedFreqGainNode, t, idx, norm, t0, null, null);
         embedActiveNodes.push(built.osc, built.gain, built.pan, ...(built.extras || []));
       });
-      if (appState.embed.includeEntrain && appState.binaural.enabled) embedActiveNodes.push(...addBinauralToGraph(ctx, embedFreqGainNode, appState.binaural, now).nodes);
-      if (appState.embed.includeEntrain && appState.isochronic.enabled) embedActiveNodes.push(...addIsochronicToGraph(ctx, embedFreqGainNode, appState.isochronic, now).nodes);
+      if (appState.embed.includeEntrain && appState.binaural.enabled) embedActiveNodes.push(...addBinauralToGraph(ctx, embedFreqGainNode, appState.binaural, t0).nodes);
+      if (appState.embed.includeEntrain && appState.isochronic.enabled) embedActiveNodes.push(...addIsochronicToGraph(ctx, embedFreqGainNode, appState.isochronic, t0).nodes);
 
       embedFreqGainNode.connect(vocalCarve); vocalCarve.connect(warmthFilter);
       embedSongSource.onended = () => {
-        if (!isEmbedPlaying) return;
+        if (!isEmbedPlaying || myTok !== embedSessionToken) return;
         embedOffsetSec = 0;
         const lm = appState.embed.loopMode || 'all';
         if (lm === 'one') { stopEmbedPreview(true); startEmbedPreview(); }
@@ -2817,14 +2890,15 @@
         else { stopEmbedPreview(); updateEmbedTimeDisplay(0); }
       };
 
-      embedSongSource.start(now, startPos);
-      embedPlayStartCtxTime = now; isEmbedPlaying = true;
+      embedSongSource.start(t0, startPos);
+      embedPlayStartCtxTime = t0; isEmbedPlaying = true;
       document.getElementById('embedPreviewBtn').innerHTML = '&#10074;&#10074; Pause Mix';
       startEmbedLoop(); startVisualizerLoop(); startSleepTimerIfConfigured(); syncWakeLock();
       updateMediaSession(song.baseName + ' (+ Freq)', 'Sanctuary Frequency Lab', true);
     }
 
     function stopEmbedPreview(keepTimer) {
+      embedSessionToken++;
       isEmbedPlaying = false;
       if (!keepTimer) clearSleepTimer();
       if (embedRafId) { cancelAnimationFrame(embedRafId); embedRafId = null; }
@@ -2834,7 +2908,6 @@
       const btn = document.getElementById('embedPreviewBtn'); if (btn) btn.innerHTML = '&#9654; Preview Mix';
       if (!keepTimer) {
         updateMediaSession('Sanctuary Standby', 'Sanctuary Frequency Lab', false);
-        if (silentKeepAliveEl && !isSynthPlaying) { try { silentKeepAliveEl.pause(); } catch (_e) {} }
       }
     }
 
@@ -2846,15 +2919,22 @@
 
     function startEmbedLoop() {
       const sampleBuf = new Float32Array(256);
-      const tick = () => {
+      let lastDuckMs = 0;
+      let lastDuckTarget = -1;
+      const tick = (ts) => {
         if (!isEmbedPlaying || !getActiveSong()) return;
         updateEmbedTimeDisplay(getCurrentEmbedPosition());
-        if (!sleepFadeStarted && !abBypassFreq && appState.embed.autoDuck && embedSongAnalyser && embedFreqGainNode && sharedCtx) {
+        if (!sleepFadeStarted && !abBypassFreq && appState.embed.autoDuck && embedSongAnalyser && embedFreqGainNode && sharedCtx && (ts - lastDuckMs >= 85)) {
+          lastDuckMs = ts;
           embedSongAnalyser.getFloatTimeDomainData(sampleBuf);
           let sum = 0; for (let i = 0; i < sampleBuf.length; i++) sum += sampleBuf[i] * sampleBuf[i];
           const rms = Math.sqrt(sum / sampleBuf.length);
           const duckFactor = Math.max(0.45, 1.0 - Math.min(0.55, rms * 1.6));
-          embedFreqGainNode.gain.setTargetAtTime(appState.embed.freqBedGain * duckFactor, sharedCtx.currentTime, 0.14);
+          const targetGain = Math.max(0.0001, appState.embed.freqBedGain * duckFactor);
+          if (Math.abs(targetGain - lastDuckTarget) > 0.0002) {
+            lastDuckTarget = targetGain;
+            embedFreqGainNode.gain.setTargetAtTime(targetGain, sharedCtx.currentTime, 0.14);
+          }
         }
         embedRafId = requestAnimationFrame(tick);
       };
@@ -3124,9 +3204,7 @@
       const applyStep = () => {
         if (!journeyRunning) return;
         loadPresetIntoStack(preset.id, true);
-        if (!isSynthPlaying) startMasterSynth();
-        else {
-          rebuildLiveVoices();
+        if (!isSynthPlaying) startMasterSynth(); else {
           if (sharedCtx && synthBusGain) {
             const now = sharedCtx.currentTime;
             synthBusGain.gain.cancelScheduledValues(now); synthBusGain.gain.setValueAtTime(0.0001, now);
@@ -3331,7 +3409,7 @@
     }
 
     function getServiceWorkerContent() {
-      return "const CACHE_NAME = 'sanctuary-frequency-lab-v3-4';\n" +
+      return "const CACHE_NAME = 'sanctuary-frequency-lab-v3-7';\n" +
         "const ASSETS = ['./', './index.html', './manifest.json', './tracks_manifest.json'];\n" +
         "self.addEventListener('install', (e) => {\n" +
         "  e.waitUntil(caches.open(CACHE_NAME).then((c) => Promise.allSettled(ASSETS.map((u) => c.add(u)))).then(() => self.skipWaiting()));\n" +
@@ -3361,10 +3439,10 @@
       applySuiteTheme(getSavedSuiteTheme(), false);
       loadPresetFromHashIfPresent();
       applyExpandState();
-      const mv = Math.round((Number(appState.masterVol) || 0.35) * 100);
+      const mv = Math.round((appState.masterVol != null ? Number(appState.masterVol) : 0.35) * 100);
       document.getElementById('masterVolSlider').value = String(mv); document.getElementById('masterVolVal').textContent = mv + '%';
       document.getElementById('fadeSecSlider').value = String(appState.fadeSec || 1.5); document.getElementById('fadeSecVal').textContent = Number(appState.fadeSec || 1.5).toFixed(1) + 's';
-      const sg = Math.round((Number(appState.embed.songGain) || 0.90) * 100), fg = Math.round(((appState.embed.freqBedGain ?? 0.004) * 100) * 10) / 10;
+      const sg = Math.round((appState.embed.songGain != null ? Number(appState.embed.songGain) : 0.90) * 100), fg = Math.round(((appState.embed.freqBedGain ?? 0.004) * 100) * 10) / 10;
       document.getElementById('songGainSlider').value = String(sg); document.getElementById('songGainVal').textContent = sg + '%';
       document.getElementById('freqBedGainSlider').value = String(fg); document.getElementById('freqBedGainVal').textContent = (fg > 0 && fg < 1 ? fg.toFixed(1) : String(fg)) + '%';
       document.getElementById('autoDuckCheckbox').checked = appState.embed.autoDuck !== false;

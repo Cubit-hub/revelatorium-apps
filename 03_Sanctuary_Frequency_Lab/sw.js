@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sanctuary-frequency-lab-v3-4';
+const CACHE_NAME = 'sanctuary-frequency-lab-v3-7';
 const ASSETS = ['./', './index.html', './manifest.json', './tracks_manifest.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(
