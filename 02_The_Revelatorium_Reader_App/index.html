@@ -1044,6 +1044,61 @@
   }
 </style>
 <!-- SUITE_V29_CSS_END -->
+<!-- SUITE_V36_CSS_START -->
+<style id="suiteSwitcherV36Styles">
+  .v36-suite-drawer {
+    padding: 8px 12px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-gold);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    z-index: 21;
+  }
+  .v36-suite-drawer.hidden { display: none !important; }
+  .v36-suite-links {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .v36-suite-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 9px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    background: var(--bg-surface-2);
+    color: var(--text-main);
+    border: 1px solid var(--border-gold);
+    transition: filter 0.14s ease;
+  }
+  .v36-suite-link:hover { filter: brightness(1.08); }
+  .v36-suite-link.current {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: var(--emerald);
+    color: #6ee7b7;
+    pointer-events: none;
+  }
+  html[data-theme="sepia"] .v36-suite-link.current,
+  html[data-theme="day"] .v36-suite-link.current {
+    background: #d1fae5 !important;
+    border-color: #059669 !important;
+    color: #065f46 !important;
+  }
+  .v36-resume-btn {
+    width: 100%;
+    margin-top: 2px;
+    justify-content: space-between;
+  }
+</style>
+<!-- SUITE_V36_CSS_END -->
 </head>
 <body>
   <div class="stage">
@@ -2294,7 +2349,7 @@
         const el = clone.querySelector('#' + id);
         if (el) el.classList.add('hidden');
       });
-      ['headerSoundToggle', 'v26SoundDrawer', 'headerThemeToggle', 'suiteThemeDrawer', 'v29ReaderOverlayMusicBtn', 'v26ReaderBackupCard', 'v29SoundSheetBackdrop', 'v27UpdateToast', 'v26IosModal'].forEach(id => {
+      ['headerSoundToggle', 'v26SoundDrawer', 'headerThemeToggle', 'suiteThemeDrawer', 'v29ReaderOverlayMusicBtn', 'v26ReaderBackupCard', 'v29SoundSheetBackdrop', 'v27UpdateToast', 'v26IosModal', 'v36SuiteDrawer'].forEach(id => {
         const el = clone.querySelector('#' + id);
         if (el) el.remove();
       });
@@ -3514,6 +3569,7 @@ if (!window.__readerSyncListenersAdded) {
   let abAudio = null;
   let abActiveUrl = '';
   let abSectionId = '';
+  let abBlobUrl = null;
   let sleepTimerId = null;
   let sleepMode = 'off'; // 'off' | '15' | '30' | 'chapter'
   let cloudToken = 0;
@@ -3548,7 +3604,7 @@ if (!window.__readerSyncListenersAdded) {
   // -------------------------------------------------------------------------
   async function loadAudiobookManifest() {
     try {
-      const resp = await fetch('./audiobook_manifest.json', { cache: 'no-cache' });
+      const resp = await (window.__v36FetchAbManifest ? window.__v36FetchAbManifest() : fetch('./audiobook_manifest.json', { cache: 'no-cache' }));
       if (resp && resp.ok) {
         const data = await resp.json();
         if (data && typeof data === 'object') abManifest = data;
@@ -3628,6 +3684,15 @@ if (!window.__readerSyncListenersAdded) {
     syncSleepLabel();
   }
   window.G24_cycleSleep = cycleSleepTimer;
+  window.G24_stopAudiobook = stopAudiobook;
+  window.G24_consumeChapterSleep = function() {
+    if (sleepMode === 'chapter') {
+      sleepMode = 'off';
+      syncSleepLabel();
+      return true;
+    }
+    return false;
+  };
 
   function syncSleepLabel() {
     const lblMap = { off: 'Sleep: Off', '15': 'Sleep: 15m', '30': 'Sleep: 30m', chapter: 'Sleep: End Ch.' };
@@ -3701,16 +3766,21 @@ if (!window.__readerSyncListenersAdded) {
     abSectionId = sec.section_id;
 
     // Prefer offline cached chapter blob if saved
+    if (abBlobUrl) { try { URL.revokeObjectURL(abBlobUrl); } catch (_e) {} abBlobUrl = null; }
     let playSrc = track.url;
     try {
       if ('caches' in window) {
         const cache = await caches.open(AB_CACHE);
         const cached = await cache.match(track.url);
-        if (cached) playSrc = URL.createObjectURL(await cached.blob());
+        if (cached) {
+          abBlobUrl = URL.createObjectURL(await cached.blob());
+          playSrc = abBlobUrl;
+        }
       }
     } catch (_e) {}
 
     abAudio = new Audio(playSrc);
+    abAudio.__abSectionId = sec.section_id;
     abAudio.playbackRate = state.ttsRate || 1.0;
     try { abAudio.preservesPitch = true; } catch (_e) {}
     const savedSec = (state.abPos && state.abPos[sec.section_id]) ? Number(state.abPos[sec.section_id]) : 0;
@@ -3780,6 +3850,9 @@ if (!window.__readerSyncListenersAdded) {
     if (!bar) return;
     let panel = document.getElementById('abPlayerBox');
     const sec = (typeof CORPUS !== 'undefined' && CORPUS.sections) ? CORPUS.sections[rSecIdx] : null;
+    if (abAudio && !abAudio.paused && sec && abSectionId && sec.section_id !== abSectionId) {
+      stopAudiobook();
+    }
     const track = resolveChapterTrack(sec);
 
     if (!track) {
@@ -4832,7 +4905,7 @@ if (!window.__readerSyncListenersAdded) {
 
   async function fetchManifest26() {
     try {
-      const resp = await fetch('./audiobook_manifest.json', { cache: 'no-cache' });
+      const resp = await (window.__v36FetchAbManifest ? window.__v36FetchAbManifest() : fetch('./audiobook_manifest.json', { cache: 'no-cache' }));
       if (resp && resp.ok) {
         const d = await resp.json();
         if (d && typeof d === 'object') manifestData = d;
@@ -5167,8 +5240,7 @@ if (!window.__readerSyncListenersAdded) {
         this.addEventListener('ended', () => {
           try {
             // Only mark entire Starrgram read if this was a full Studio Audiobook chapter (> 45s)
-            if (Number.isFinite(this.duration) && this.duration >= 45 && typeof CORPUS !== 'undefined' && typeof markChunkRead === 'function') {
-              const sec = CORPUS.sections[rSecIdx];
+            $1const sec = (this.__abSectionId && CORPUS.sections.find(s => s.section_id === this.__abSectionId)) || CORPUS.sections[rSecIdx];
               if (sec && Array.isArray(sec.chunks)) {
                 sec.chunks.forEach(c => markChunkRead(c.cid));
                 if (typeof updateTodayUI === 'function') updateTodayUI();
@@ -5639,7 +5711,7 @@ if (!window.__readerSyncListenersAdded) {
 
   async function refreshDurations() {
     try {
-      const r = await fetch('./audiobook_manifest.json', { cache: 'no-cache' });
+      const r = await (window.__v36FetchAbManifest ? window.__v36FetchAbManifest() : fetch('./audiobook_manifest.json', { cache: 'no-cache' }));
       if (r && r.ok) durManifest = await r.json();
     } catch (_e) {}
     decorateBookDurations();
@@ -6570,5 +6642,113 @@ if (!window.__readerSyncListenersAdded) {
 })();
 </script>
 <!-- SUITE_THEME_JS_END -->
+<!-- SUITE_V36_READER_JS_START -->
+<script id="suiteV36ReaderFixes">
+(function() {
+  if (window.__suiteV36ReaderInstalled) return;
+  window.__suiteV36ReaderInstalled = true;
+
+  // 1. Shared single-flight cache for audiobook_manifest.json (eliminates 3x duplicate startup fetches)
+  let manifestRespPromise = null;
+  window.__v36FetchAbManifest = function() {
+    if (!manifestRespPromise) {
+      manifestRespPromise = fetch('./audiobook_manifest.json', { cache: 'no-cache' }).catch(() => null);
+    }
+    return manifestRespPromise.then(res => (res && res.ok ? res.clone() : res));
+  };
+
+  // 2. Enforce "Sleep: End Ch." across System Voice & Kokoro-82M when Auto-Next reaches chapter end
+  if (typeof window.nextChunk === 'function' && !window.__v36SleepNextWrapped) {
+    window.__v36SleepNextWrapped = true;
+    const origNext = window.nextChunk;
+    window.nextChunk = function(autoSpeakNext) {
+      if (autoSpeakNext === true && typeof CORPUS !== 'undefined' && typeof rSecIdx === 'number' && typeof rChunkIdx === 'number') {
+        const sec = CORPUS.sections[rSecIdx];
+        if (sec && rChunkIdx >= sec.chunks.length - 1 && typeof window.G24_consumeChapterSleep === 'function' && window.G24_consumeChapterSleep()) {
+          const chk = sec.chunks[rChunkIdx];
+          if (chk && typeof markChunkRead === 'function') markChunkRead(chk.cid);
+          if (typeof stopTts === 'function') stopTts();
+          if (typeof updateTodayUI === 'function') updateTodayUI();
+          return;
+        }
+      }
+      return origNext.apply(this, arguments);
+    };
+  }
+
+  // 3. Unified Suite Switcher Drawer (Launcher / The Cubit / Reader / Frequency Lab)
+  function mountReaderSuiteSwitcher() {
+    const header = document.querySelector('#phoneFrame > header.app-header');
+    if (!header || document.getElementById('v36SuiteDrawer')) return;
+
+    const cubitBtn = header.querySelector('button[onclick="openCompanionApp()"]');
+    const drawer = document.createElement('div');
+    drawer.id = 'v36SuiteDrawer';
+    drawer.className = 'v36-suite-drawer hidden';
+    drawer.innerHTML = `
+      <span style="font-size:10px; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Switch App</span>
+      <div class="v36-suite-links">
+        <a class="v36-suite-link" href="../index.html">\u2302 Launcher</a>
+        <a class="v36-suite-link" href="../01_The_Cubit_Theory_App/index.html">\u25C8 The Cubit</a>
+        <span class="v36-suite-link current">\uD83D\uDCD6 Reader</span>
+        <a class="v36-suite-link" href="../03_Sanctuary_Frequency_Lab/index.html">\u25CE Freq Lab</a>
+      </div>`;
+    header.insertAdjacentElement('afterend', drawer);
+
+    if (cubitBtn) {
+      cubitBtn.removeAttribute('onclick');
+      cubitBtn.textContent = 'Suite \u25BE';
+      cubitBtn.title = 'Switch between Launcher, The Cubit, Reader, and Frequency Lab';
+      cubitBtn.onclick = () => {
+        const td = document.getElementById('suiteThemeDrawer');
+        const sd = document.getElementById('v26SoundDrawer');
+        if (td) td.classList.add('hidden');
+        if (sd) sd.classList.add('hidden');
+        drawer.classList.toggle('hidden');
+      };
+    }
+  }
+
+  // 4. Exact "Resume Last Opened" quick-jump button on Today tab
+  function syncReaderResumeButton() {
+    if (typeof state === 'undefined' || typeof CORPUS === 'undefined' || !state.lastSectionId) return;
+    const sIdx = (CORPUS.sections || []).findIndex(s => s.section_id === state.lastSectionId);
+    if (sIdx < 0) return;
+    const sec = CORPUS.sections[sIdx];
+    const cIdx = Math.max(0, Math.min((sec.chunks || []).length - 1, Number(state.lastChunkIdx) || 0));
+    const startBtn = document.getElementById('startDailyBtn');
+    const heroCard = startBtn ? startBtn.closest('.card') : null;
+    if (!heroCard) return;
+
+    let resBtn = document.getElementById('v36ReaderResumeBtn');
+    if (!resBtn) {
+      resBtn = document.createElement('button');
+      resBtn.id = 'v36ReaderResumeBtn';
+      resBtn.type = 'button';
+      resBtn.className = 'btn btn-ghost btn-sm v36-resume-btn';
+      heroCard.appendChild(resBtn);
+    }
+    resBtn.innerHTML = `<span>\u21BA Resume: ${sec.label} (Part ${cIdx + 1}/${sec.chunks.length})</span><span>\u2192</span>`;
+    resBtn.onclick = () => { if (typeof openReaderAtSection === 'function') openReaderAtSection(sIdx, cIdx); };
+  }
+
+  const prevToday36 = window.updateTodayUI;
+  if (typeof prevToday36 === 'function') {
+    window.updateTodayUI = function() {
+      const out = prevToday36.apply(this, arguments);
+      try { syncReaderResumeButton(); } catch (_e) {}
+      return out;
+    };
+  }
+
+  function bootReaderV36() {
+    mountReaderSuiteSwitcher();
+    syncReaderResumeButton();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootReaderV36, 180));
+  else setTimeout(bootReaderV36, 180);
+})();
+</script>
+<!-- SUITE_V36_READER_JS_END -->
 </body>
 </html>

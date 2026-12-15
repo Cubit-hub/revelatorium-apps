@@ -1666,6 +1666,61 @@
   }
 </style>
 <!-- SUITE_V29_CSS_END -->
+<!-- SUITE_V36_CSS_START -->
+<style id="suiteSwitcherV36Styles">
+  .v36-suite-drawer {
+    padding: 8px 12px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-gold);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    z-index: 21;
+  }
+  .v36-suite-drawer.hidden { display: none !important; }
+  .v36-suite-links {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .v36-suite-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 9px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    background: var(--bg-surface-2);
+    color: var(--text-main);
+    border: 1px solid var(--border-gold);
+    transition: filter 0.14s ease;
+  }
+  .v36-suite-link:hover { filter: brightness(1.08); }
+  .v36-suite-link.current {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: var(--emerald);
+    color: #6ee7b7;
+    pointer-events: none;
+  }
+  html[data-theme="sepia"] .v36-suite-link.current,
+  html[data-theme="day"] .v36-suite-link.current {
+    background: #d1fae5 !important;
+    border-color: #059669 !important;
+    color: #065f46 !important;
+  }
+  .v36-resume-btn {
+    width: 100%;
+    margin-top: 2px;
+    justify-content: space-between;
+  }
+</style>
+<!-- SUITE_V36_CSS_END -->
 </head>
 <body>
   <div class="stage">
@@ -5445,7 +5500,7 @@ function startCoreLabCanvas() {
     const el = clone.querySelector('#' + id);
     if (el) el.innerHTML = '';
   });
-  ['playerReaderBtn', 'headerThemeToggle', 'suiteThemeDrawer', 'cubitBackupCard', 'headerSoundToggle', 'v26SoundDrawer', 'v29TheoryOverlayMusicBtn', 'v29SoundSheetBackdrop', 'v26CubitBackupCard', 'v27UpdateToast'].forEach(id => {
+  ['playerReaderBtn', 'headerThemeToggle', 'suiteThemeDrawer', 'cubitBackupCard', 'headerSoundToggle', 'v26SoundDrawer', 'v29TheoryOverlayMusicBtn', 'v29SoundSheetBackdrop', 'v26CubitBackupCard', 'v27UpdateToast', 'v36SuiteDrawer'].forEach(id => {
     const el = clone.querySelector('#' + id);
     if (el) el.remove();
   });
@@ -10521,6 +10576,7 @@ function startCoreLabCanvas() {
     const cBox = document.getElementById('t23T3L4CanvasWrap');
     if (cBox) cBox.classList.toggle('hidden', tb === 'trans');
     syncT3L4UI();
+    if (tb === 'trans') { if (animId) { cancelAnimationFrame(animId); animId = null; } } else if (!animId) { startT3L4V4Canvas(); }
   };
 
   window.T23_setT3L4Grail = function(m) {
@@ -10851,12 +10907,15 @@ function startCoreLabCanvas() {
     ctx.restore();
 
     // Explicit top-right orientation badge so user always knows it is Side Profile View
-    ctx.save();
-    ctx.font = '700 9px sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillText('Side Profile View (Facing Right \u2192)', ctx.canvas.width / (window.devicePixelRatio || 1) - 10, 20);
-    ctx.restore();
+    const __v36M = ctx.getTransform ? ctx.getTransform() : null;
+    if (!__v36M || Math.abs(__v36M.b) < 0.05) {
+      ctx.save();
+      ctx.font = '700 9px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('Side Profile View (Facing Right \u2192)', ctx.canvas.width / (window.devicePixelRatio || 1) - 10, 20);
+      ctx.restore();
+    }
   };
 
   // -------------------------------------------------------------------------
@@ -13860,6 +13919,7 @@ function startCoreLabCanvas() {
     const cWrap = document.getElementById('l4v10CanvasWrap');
     if (cWrap) cWrap.classList.toggle('hidden', tb === 'solar');
     syncL4UI();
+    if (tb === 'solar') { if (animId) { cancelAnimationFrame(animId); animId = null; } } else if (!animId) { startL4Canvas(); }
   };
 
   window.L4V10_setPosture = function(p) { L4.posture = p; syncL4UI(); };
@@ -19099,5 +19159,184 @@ function startCoreLabCanvas() {
 })();
 </script>
 <!-- SUITE_THEME_JS_END -->
+<!-- SUITE_V36_CUBIT_JS_START -->
+<script id="suiteV36CubitFixes">
+(function() {
+  if (window.__suiteV36CubitInstalled) return;
+  window.__suiteV36CubitInstalled = true;
+
+  // 1. Canonical Glossary Alias Map: redirects duplicate v7-v15 stub IDs to rich core GLOSSARY entries
+  const GLOSSARY_ALIASES = {
+    y_factor: 'y_factors',
+    fall_hole: 'fall_holes',
+    soul_mate_pair: 'soul_mate_pairs',
+    the_veil: 'veil',
+    anchor_scout_ship: 'anchor_ships',
+    mobile_scout_ship: 'mobile_scout_ships',
+    tin_pots: 'alien_contamination',
+    andromeda_super_universe: 'new_creation_andromeda',
+    solar_law: 'solar_galactic_law',
+    ten_auric_frequencies: 'auric_frequencies',
+    reincarnation: 'incarnation'
+  };
+
+  // Distinct supplemental concepts keep their own card, but map cleanly to their parent node in Concept Graph
+  const GRAPH_FALLBACK_MAP = {
+    mother_ship: 'mother_father_ships',
+    father_ship: 'mother_father_ships',
+    holy_grail: 'fountain_of_youth',
+    manna_from_heaven: 'fountain_of_youth',
+    pineal_gland: 'pituitary_pineal',
+    island_of_paradise: 'inner_creation',
+    morontia: 'fifth_dimension',
+    architectural_spheres: 'seventh_dimension',
+    christ_michael: 'local_universe',
+    mini_starrgate: 'cosmic_egg',
+    orion_quasar: 'protostarr',
+    daughter_y_factor: 'y_factors',
+    negative_pole_field: 'anchor_ships',
+    positive_pole_field: 'anchor_ships',
+    circumhorizontal_arc: 'radionic_ships',
+    sprites: 'sylphs',
+    carbon_7: 'number_of_the_beast',
+    intones: 'translation',
+    ether: 'galactic_underworld'
+  };
+
+  if (typeof window.openGlossary === 'function' && !window.__v36GlossaryAliasWrapped) {
+    window.__v36GlossaryAliasWrapped = true;
+    const origOpenG = window.openGlossary;
+    window.openGlossary = function(id) {
+      const targetId = (GLOSSARY_ALIASES[id] && typeof GMAP !== 'undefined' && GMAP[GLOSSARY_ALIASES[id]])
+        ? GLOSSARY_ALIASES[id]
+        : id;
+      return origOpenG.call(this, targetId);
+    };
+  }
+
+  if (typeof window.locateInGraph === 'function' && !window.__v36GraphLocateWrapped) {
+    window.__v36GraphLocateWrapped = true;
+    window.locateInGraph = function() {
+      const rawId = typeof gActiveId !== 'undefined' ? gActiveId : null;
+      if (!rawId) return;
+      const nodeSet = new Set((typeof gNodes !== 'undefined' && Array.isArray(gNodes)) ? gNodes.map(n => n.id) : []);
+      let target = rawId;
+      if (!nodeSet.has(target)) {
+        if (GLOSSARY_ALIASES[target] && nodeSet.has(GLOSSARY_ALIASES[target])) target = GLOSSARY_ALIASES[target];
+        else if (GRAPH_FALLBACK_MAP[target] && nodeSet.has(GRAPH_FALLBACK_MAP[target])) target = GRAPH_FALLBACK_MAP[target];
+        else if (typeof getGlossaryEntry === 'function') {
+          const rel = (getGlossaryEntry(target).related || []).find(r => nodeSet.has(r));
+          if (rel) target = rel;
+        }
+      }
+      if (typeof closeGlossary === 'function') closeGlossary();
+      if (typeof closePlayer === 'function') closePlayer();
+      if (typeof switchTab === 'function') switchTab('graph');
+      if (typeof setGraphMode === 'function') setGraphMode('network');
+      // Reset category filter if target node's category is currently filtered out
+      if (typeof gNodes !== 'undefined' && typeof gCatFilter !== 'undefined' && gCatFilter !== 'All') {
+        const hit = gNodes.find(n => n.id === target);
+        if (hit && hit.cat !== gCatFilter) {
+          gCatFilter = 'All';
+          document.querySelectorAll('[data-grc]').forEach(b => b.classList.toggle('active', b.dataset.grc === 'All'));
+        }
+      }
+      setTimeout(() => {
+        if (typeof selectGraphNode === 'function' && nodeSet.has(target)) selectGraphNode(target);
+      }, 60);
+    };
+  }
+
+  // 2. Unified Suite Switcher Drawer (Launcher / The Cubit / Reader / Frequency Lab)
+  function mountCubitSuiteSwitcher() {
+    const header = document.querySelector('#phoneFrame > header.app-header');
+    if (!header || document.getElementById('v36SuiteDrawer')) return;
+
+    const readerBtn = header.querySelector('button[onclick="openCompanionReader()"]');
+    const drawer = document.createElement('div');
+    drawer.id = 'v36SuiteDrawer';
+    drawer.className = 'v36-suite-drawer hidden';
+    drawer.innerHTML = `
+      <span style="font-size:10px; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Switch App</span>
+      <div class="v36-suite-links">
+        <a class="v36-suite-link" href="../index.html">\u2302 Launcher</a>
+        <span class="v36-suite-link current">\u25C8 The Cubit</span>
+        <a class="v36-suite-link" href="../02_The_Revelatorium_Reader_App/index.html">\uD83D\uDCD6 Reader</a>
+        <a class="v36-suite-link" href="../03_Sanctuary_Frequency_Lab/index.html">\u25CE Freq Lab</a>
+      </div>`;
+    header.insertAdjacentElement('afterend', drawer);
+
+    if (readerBtn) {
+      readerBtn.removeAttribute('onclick');
+      readerBtn.textContent = 'Suite \u25BE';
+      readerBtn.title = 'Switch between Launcher, The Cubit, Reader, and Frequency Lab';
+      readerBtn.onclick = () => {
+        const td = document.getElementById('suiteThemeDrawer');
+        const sd = document.getElementById('v26SoundDrawer');
+        if (td) td.classList.add('hidden');
+        if (sd) sd.classList.add('hidden');
+        drawer.classList.toggle('hidden');
+      };
+    }
+  }
+
+  // 3. One-Tap "Next Unfinished Lesson" CTA inside the Learn hero card
+  function syncNextLessonCta() {
+    const bar = document.getElementById('learnBar');
+    const heroCard = bar ? bar.closest('.card') : null;
+    if (!heroCard || typeof TRACKS === 'undefined' || typeof state === 'undefined') return;
+
+    const doneSet = new Set(Array.isArray(state.completed) ? state.completed : []);
+    let nextObj = null;
+    for (let ti = 0; ti < TRACKS.length; ti++) {
+      const ls = TRACKS[ti].lessons || [];
+      for (let li = 0; li < ls.length; li++) {
+        if (!doneSet.has(ls[li].id)) {
+          nextObj = { id: ls[li].id, label: `T${ti + 1} L${li + 1} \u00B7 ${ls[li].title}` };
+          break;
+        }
+      }
+      if (nextObj) break;
+    }
+
+    let btn = document.getElementById('v36NextLessonBtn');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.id = 'v36NextLessonBtn';
+      btn.type = 'button';
+      btn.className = 'btn btn-gold';
+      btn.style.cssText = 'width:100%; margin-top:11px;';
+      heroCard.appendChild(btn);
+    }
+
+    if (nextObj) {
+      btn.className = 'btn btn-gold';
+      btn.textContent = `\u25B6 ${doneSet.size > 0 ? 'Continue' : 'Start'}: ${nextObj.label}`;
+      btn.onclick = () => { if (typeof openPlayer === 'function') openPlayer(nextObj.id); };
+    } else {
+      btn.className = 'btn btn-emerald';
+      btn.textContent = '\u2726 All 22 Labs Mastered \u2014 View Badges';
+      btn.onclick = () => { if (typeof openBadgesView === 'function') openBadgesView(); };
+    }
+  }
+
+  const prevUpd36 = window.updateProgress;
+  if (typeof prevUpd36 === 'function') {
+    window.updateProgress = function() {
+      const out = prevUpd36.apply(this, arguments);
+      try { syncNextLessonCta(); } catch (_e) {}
+      return out;
+    };
+  }
+
+  function bootCubitV36() {
+    mountCubitSuiteSwitcher();
+    syncNextLessonCta();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootCubitV36, 180));
+  else setTimeout(bootCubitV36, 180);
+})();
+</script>
+<!-- SUITE_V36_CUBIT_JS_END -->
 </body>
 </html>
