@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#ffe5ee" id="themeColorMeta" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23ffe5ee'/%3E%3Cellipse cx='22' cy='20' rx='7' ry='15' transform='rotate(-12 22 20)' fill='%23fff6ea' stroke='%237a595e' stroke-width='3'/%3E%3Cellipse cx='42' cy='20' rx='7' ry='15' transform='rotate(12 42 20)' fill='%23fff6ea' stroke='%237a595e' stroke-width='3'/%3E%3Cellipse cx='32' cy='40' rx='19' ry='16' fill='%23fff6ea' stroke='%237a595e' stroke-width='3'/%3E%3Ccircle cx='25' cy='39' r='3' fill='%234a3240'/%3E%3Ccircle cx='39' cy='39' r='3' fill='%234a3240'/%3E%3Cellipse cx='19' cy='44' rx='4' ry='2.4' fill='%23ff9fb4'/%3E%3Cellipse cx='45' cy='44' rx='4' ry='2.4' fill='%23ff9fb4'/%3E%3Ccircle cx='32' cy='42' r='2' fill='%23f28da7'/%3E%3C/svg%3E" />
-<title>Mochi Hutch v4 — Anime Bunny Life Sim</title>
+<title>Mochi Hutch v4.3 — Anime Bunny Life Sim</title>
 <style>
   :root {
     --bg-outer-day: linear-gradient(160deg, #ffeef4 0%, #f5efff 45%, #e8f7f2 100%);
@@ -208,6 +208,17 @@
 
   /* Daily Wishes */
   .wish-list { display: flex; flex-direction: column; gap: 4px; }
+  .wish-pill-card { padding: 8px 11px; }
+  .wish-toggle-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; background: transparent; border: none; padding: 2px 0; cursor: pointer; font: inherit; color: var(--text); text-align: left; }
+  .wish-toggle-left { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 0.82rem; }
+  .wish-toggle-right { display: inline-flex; align-items: center; gap: 6px; }
+  .wish-caret { font-size: 0.72rem; color: var(--text-muted); transition: transform 0.2s ease; }
+  .wish-pill-card.expanded .wish-caret { transform: rotate(180deg); }
+  .wish-pill-card.chest-ready { border-color: #f4b740; box-shadow: 0 0 0 2px rgba(255, 210, 77, 0.35), 0 6px 14px rgba(130, 82, 108, 0.12); }
+  .wish-body { margin-top: 7px; }
+  .nav-btn { position: relative; }
+  .nav-dot { position: absolute; top: 5px; right: 16%; width: 8px; height: 8px; border-radius: 50%; background: #ff5d96; box-shadow: 0 0 0 2px #fff, 0 0 8px rgba(255, 93, 150, 0.65); display: none; pointer-events: none; }
+  .nav-dot.show { display: block; }
   .wish-row {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     font-size: 0.72rem; font-weight: 700; padding: 4px 8px; border-radius: 11px; background: var(--pill-bg);
@@ -421,7 +432,7 @@
 </head>
 <body>
 <div class="app-wrap">
-  <main class="shell" aria-label="Mochi Hutch v4.1 Anime Bunny Life Sim">
+  <main class="shell" aria-label="Mochi Hutch v4.3 Anime Bunny Life Sim">
     <header class="topbar">
       <div>
         <h1 class="bunny-name" id="bunnyNameDisplay">Mochi</h1>
@@ -430,7 +441,6 @@
       <div class="top-actions">
         <div class="stars-pill" title="Love Stars"><span>★</span><span id="starsDisplay">15</span></div>
         <button class="icon-btn" id="snapBtn" type="button" title="Snap Polaroid photo" aria-label="Snap Polaroid photo">📷</button>
-        <button class="icon-btn" id="tutorialBtn" type="button" title="Interactive guide" aria-label="Open interactive guide">?</button>
         <button class="icon-btn" id="renameBtn" type="button" title="Customize or backup save" aria-label="Customize bunny or backup save">✎</button>
         <button class="icon-btn" id="soundBtn" type="button" title="Sound on (click to mute)" aria-label="Toggle sound" aria-pressed="true">🔊</button>
       </div>
@@ -534,13 +544,15 @@
         </div>
       </div>
 
-      <div class="panel-card" id="wishesCard">
-        <div class="panel-head">
-          <h2 class="panel-title">Daily Wishes</h2>
-          <span class="tiny-badge" id="wishBadge">0 / 3</span>
+      <div class="panel-card wish-pill-card" id="wishesCard">
+        <button class="wish-toggle-btn" id="wishesToggleBtn" type="button" aria-expanded="false" aria-controls="wishesBody">
+          <span class="wish-toggle-left"><span>Daily Wishes</span><span id="wishSparkle" style="display:none;" aria-hidden="true">🎁</span></span>
+          <span class="wish-toggle-right"><span class="tiny-badge" id="wishBadge">Wishes 0/3</span><span class="wish-caret" aria-hidden="true">▾</span></span>
+        </button>
+        <div class="wish-body" id="wishesBody" style="display:none;">
+          <div class="wish-list" id="wishList"></div>
+          <button class="wish-claim-btn" id="claimChestBtn" type="button" style="display:none;">🎁 Open Star Chest (+12 ★ &amp; +20 XP)</button>
         </div>
-        <div class="wish-list" id="wishList"></div>
-        <button class="wish-claim-btn" id="claimChestBtn" type="button" style="display:none;">🎁 Open Star Chest (+12 ★ &amp; +20 XP)</button>
       </div>
     </section>
 
@@ -614,8 +626,8 @@
       <button class="nav-btn active" data-tab="hutch" type="button"><span class="ni">🏠</span>Hutch</button>
       <button class="nav-btn" data-tab="play" type="button"><span class="ni">🎮</span>Play</button>
       <button class="nav-btn" data-tab="adventure" type="button"><span class="ni">🗺️</span>Trail</button>
-      <button class="nav-btn" data-tab="shop" type="button"><span class="ni">🎀</span>Shop</button>
-      <button class="nav-btn" data-tab="album" type="button"><span class="ni">📔</span>Album</button>
+      <button class="nav-btn" data-tab="shop" type="button"><span class="ni">🎀</span>Shop<span class="nav-dot" id="shopDot" aria-hidden="true"></span></button>
+      <button class="nav-btn" data-tab="album" type="button"><span class="ni">📔</span>Album<span class="nav-dot" id="albumDot" aria-hidden="true"></span></button>
     </nav>
 
     <footer class="footer-meta">
@@ -924,6 +936,7 @@
       tutorialDone: false, tutorialRewardClaimed: false,
       reduceMotionPref: false, sleepHintPref: true,
       bondMilestonesClaimed: [], petXpDate: todayKey(), petXpToday: 0,
+      fullUiUnlocked: false, lastFood: '', albumSeenCount: 0,
       createdAt: now, lastSavedAt: now, muted: false
     };
   }
@@ -1006,6 +1019,13 @@
     if (typeof rawObj.reduceMotionPref !== 'boolean') m.reduceMotionPref = false;
     if (typeof rawObj.sleepHintPref !== 'boolean') m.sleepHintPref = true;
     if (!Array.isArray(m.bondMilestonesClaimed)) m.bondMilestonesClaimed = [];
+    if (typeof rawObj.fullUiUnlocked === 'boolean') m.fullUiUnlocked = rawObj.fullUiUnlocked;
+    else m.fullUiUnlocked = !!(m.initialized || (Number(m.xp) || 0) >= 45 || (m.habits && m.habits.feeds > 0));
+    if (typeof rawObj.lastFood === 'string' && FOODS[rawObj.lastFood]) m.lastFood = rawObj.lastFood;
+    else m.lastFood = '';
+    const totalUnlockedMoments = (Array.isArray(m.keepsakes) ? m.keepsakes.length : 0) + m.bondMilestonesClaimed.length;
+    if (Number.isFinite(Number(rawObj.albumSeenCount))) m.albumSeenCount = Math.max(0, Math.floor(Number(rawObj.albumSeenCount)));
+    else m.albumSeenCount = totalUnlockedMoments;
     if (typeof m.petXpDate !== 'string') m.petXpDate = todayKey();
     m.petXpToday = Math.max(0, Math.floor(Number(m.petXpToday) || 0));
     if (m.coat === 'opal' && getBondInfo(m.xp).level < 25) m.coat = 'cream';
@@ -1085,6 +1105,7 @@
     hopY: 0, hopVel: 0, squash: 1, spinAngle: 0, earWiggle: 0, earLag: 0, blushBoost: 0,
     eyeX: 0, eyeY: 0, leanX: 0, earFlop: 0, petSquish: 1,
     broomTimer: 0, petStreak: 0, petCooldown: 0, awayPout: false,
+    idleYawnTimer: 9.5, yawnTimer: 0, feedHover: false,
     particles: [], popups: []
   };
   const petState = {
@@ -1116,7 +1137,9 @@
   const statHungerPill = document.getElementById('statHungerPill'), statHappyPill = document.getElementById('statHappyPill'), statEnergyPill = document.getElementById('statEnergyPill'), statCleanPill = document.getElementById('statCleanPill');
   const btnFeed = document.getElementById('btnFeed'), btnPet = document.getElementById('btnPet'), btnClean = document.getElementById('btnClean'), btnSleep = document.getElementById('btnSleep');
   const foodTray = document.getElementById('foodTray'), cravingLabel = document.getElementById('cravingLabel'), foodCakeBtn = document.getElementById('foodCakeBtn');
+  const wishesCard = document.getElementById('wishesCard'), wishesToggleBtn = document.getElementById('wishesToggleBtn'), wishesBody = document.getElementById('wishesBody'), wishSparkle = document.getElementById('wishSparkle');
   const wishBadge = document.getElementById('wishBadge'), wishList = document.getElementById('wishList'), claimChestBtn = document.getElementById('claimChestBtn');
+  const shopDot = document.getElementById('shopDot'), albumDot = document.getElementById('albumDot');
   const speedCozyBtn = document.getElementById('speedCozyBtn'), speedBouncyBtn = document.getElementById('speedBouncyBtn');
   const bestCatchText = document.getElementById('bestCatchText'), bestHopText = document.getElementById('bestHopText'), bestRhythmText = document.getElementById('bestRhythmText');
   const startCatchBtn = document.getElementById('startCatchBtn'), startHopBtn = document.getElementById('startHopBtn'), startRhythmBtn = document.getElementById('startRhythmBtn');
@@ -1131,7 +1154,7 @@
   const nameModal = document.getElementById('nameModal'), nameModalTitle = document.getElementById('nameModalTitle'), nameModalSub = document.getElementById('nameModalSub'), nameInput = document.getElementById('nameInput'), randomNameBtn = document.getElementById('randomNameBtn'), coatGrid = document.getElementById('coatGrid'), saveNameBtn = document.getElementById('saveNameBtn'), cancelNameBtn = document.getElementById('cancelNameBtn');
   const backupZone = document.getElementById('backupZone'), backupInput = document.getElementById('backupInput'), exportSaveBtn = document.getElementById('exportSaveBtn'), importSaveBtn = document.getElementById('importSaveBtn'), backupMsg = document.getElementById('backupMsg'), openResetBtn = document.getElementById('openResetBtn');
   const resetModal = document.getElementById('resetModal'), cancelResetBtn = document.getElementById('cancelResetBtn'), confirmResetBtn = document.getElementById('confirmResetBtn');
-  const tutorialBtn = document.getElementById('tutorialBtn'), replayTutBtn = document.getElementById('replayTutBtn');
+  const replayTutBtn = document.getElementById('replayTutBtn');
   const tutBanner = document.getElementById('tutBanner'), tutDots = document.getElementById('tutDots'), tutStepLbl = document.getElementById('tutStepLbl'), tutMsg = document.getElementById('tutMsg'), tutSkipBtn = document.getElementById('tutSkipBtn'), tutFinishBtn = document.getElementById('tutFinishBtn');
   const navBtns = Array.from(document.querySelectorAll('.nav-btn'));
   const tabPanels = { hutch: document.getElementById('tabHutch'), play: document.getElementById('tabPlay'), adventure: document.getElementById('tabAdventure'), shop: document.getElementById('tabShop'), album: document.getElementById('tabAlbum') };
@@ -1270,12 +1293,42 @@
       }
     });
   }
+  function isFullUiUnlocked() {
+    if (state.fullUiUnlocked) return true;
+    if ((state.habits && state.habits.feeds >= 1) || getBondInfo().level >= 2) {
+      state.fullUiUnlocked = true;
+      return true;
+    }
+    return false;
+  }
+  function buildMemoryGreeting() {
+    const name = state.name || 'Mochi';
+    const parts = [];
+    if (visitor && FRIENDS[visitor.type]) parts.push(`${FRIENDS[visitor.type].name} is visiting the windowsill!`);
+    if (state.lastFood && FOODS[state.lastFood]) parts.push(`Still dreaming of that ${FOODS[state.lastFood].name}!`);
+    const fav = getFavoriteGame();
+    if (fav && fav !== '—') parts.push(`Ready for another round of ${fav}?`);
+    if (parts.length > 0) return `${name}: ${parts[Math.floor(Math.random() * parts.length)]}`;
+    return `Welcome back to ${name}!`;
+  }
+  function updateRewardDots() {
+    if (shopDot) {
+      const canBuyAcc = ACCESSORIES.some(a => !state.unlocked.includes(a.id) && state.stars >= a.cost);
+      const canBuyTheme = THEMES.some(t => !state.unlockedThemes.includes(t.id) && state.stars >= t.cost);
+      shopDot.classList.toggle('show', activeTab !== 'shop' && (canBuyAcc || canBuyTheme));
+    }
+    if (albumDot) {
+      const total = (state.keepsakes ? state.keepsakes.length : 0) + (state.bondMilestonesClaimed ? state.bondMilestonesClaimed.length : 0);
+      albumDot.classList.toggle('show', activeTab !== 'album' && total > (state.albumSeenCount || 0));
+    }
+  }
   function gainXp(amount) {
     const add = Math.max(0, Math.floor(amount));
     if (add <= 0) return;
     const prev = getStage(), prevLv = getBondInfo().level;
     state.xp += add;
     const next = getStage(), nextLv = getBondInfo().level;
+    if (nextLv >= 2) state.fullUiUnlocked = true;
     if (nextLv > prevLv) {
       checkBondMilestones();
       if (nextLv >= 15) awardKeepsake('royal_bond');
@@ -1356,6 +1409,7 @@
     clearTutPulses();
     if (!tut.active) { tutBanner.classList.remove('active'); return; }
     tutBanner.classList.add('active');
+    if (smartHintBtn) smartHintBtn.style.display = 'none';
     const st = TUT_STEPS[tut.step];
     tutStepLbl.textContent = `Guide ${tut.step + 1}/${TUT_STEPS.length} • ${st.title}`;
     tutMsg.textContent = st.msg();
@@ -1377,6 +1431,7 @@
     tut.active = false;
     clearTutPulses();
     tutBanner.classList.remove('active');
+    if (smartHintBtn) smartHintBtn.style.display = '';
     state.tutorialDone = true;
     if (!skipped && !state.tutorialRewardClaimed) {
       state.tutorialRewardClaimed = true;
@@ -1391,7 +1446,7 @@
       spawnBurst(canvasW * 0.5, canvasH * 0.44, 'heart', 8);
       showSpeech(`All set! Have fun with ${state.name}!`, 2200);
     } else {
-      showSpeech(`Guide skipped — tap ? anytime to replay!`, 2100);
+      showSpeech(`Guide skipped — replay inside ✎ anytime!`, 2100);
     }
     updateUI(); saveState();
   }
@@ -1409,6 +1464,8 @@
   let smartAction = 'craving';
   function updateSmartHint() {
     if (!smartHintBtn) return;
+    if (tut.active) { smartHintBtn.style.display = 'none'; return; }
+    smartHintBtn.style.display = '';
     ensureDailyWishes();
     const chestReady = !state.chestClaimed && state.dailyWishes.every(w => w.progress >= w.target);
     const txt = document.getElementById('smartHintText');
@@ -1457,7 +1514,7 @@
     navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     if (tab === 'hutch') { foodTray.style.display = 'none'; btnFeed.classList.remove('active'); renderWishes(); }
     if (tab === 'shop') renderShop();
-    if (tab === 'album') renderAlbum();
+    if (tab === 'album') { state.albumSeenCount = (state.keepsakes ? state.keepsakes.length : 0) + (state.bondMilestonesClaimed ? state.bondMilestonesClaimed.length : 0); renderAlbum(); saveState(); }
     if (tab === 'adventure') renderAdventurePanel();
     if (tab === 'play') checkTutorialEvent('play');
     if (tab === 'adventure') checkTutorialEvent('adventure');
@@ -1475,8 +1532,11 @@
       row.innerHTML = `<span>${done ? '✨' : '○'} ${w.label}</span><span class="tnum">${Math.min(w.progress, w.target)}/${w.target}</span>`;
       wishList.appendChild(row);
     });
-    wishBadge.textContent = state.chestClaimed ? 'Claimed! ✓' : `${doneCount} / 3`;
-    claimChestBtn.style.display = doneCount === 3 && !state.chestClaimed ? 'block' : 'none';
+    const chestReady = doneCount === 3 && !state.chestClaimed;
+    wishBadge.textContent = state.chestClaimed ? 'Claimed ✓' : chestReady ? 'Chest Ready!' : `Wishes ${doneCount}/3`;
+    if (wishSparkle) wishSparkle.style.display = chestReady ? 'inline' : 'none';
+    if (wishesCard) wishesCard.classList.toggle('chest-ready', chestReady);
+    claimChestBtn.style.display = chestReady ? 'block' : 'none';
   }
 
   function updateUI() {
@@ -1485,9 +1545,12 @@
     document.body.classList.toggle('night', isNightView);
     themeColorMeta.setAttribute('content', isNightView ? '#26213d' : '#ffe5ee');
 
+    const fullUi = isFullUiUnlocked();
     const wm = WEATHER_META[state.weatherMode] || WEATHER_META.auto;
     weatherChip.textContent = `${wm.icon} ${wm.label}`;
-    weatherChip.style.display = mode === 'hutch' ? 'inline-flex' : 'none';
+    weatherChip.style.display = (mode === 'hutch' && fullUi) ? 'inline-flex' : 'none';
+    if (btnClean) btnClean.style.display = fullUi ? '' : 'none';
+    if (wishesCard) wishesCard.style.display = fullUi ? '' : 'none';
 
     bunnyNameDisplay.textContent = state.name || 'Mochi';
     const stage = getStage(), next = getNextStage();
@@ -1528,6 +1591,7 @@
 
     const inMini = ['catch', 'hop', 'rhythm'].includes(mode);
     navBtns.forEach(b => b.disabled = inMini);
+    updateRewardDots();
     startCatchBtn.disabled = inMini || state.lightsOff || state.energy < 8;
     startHopBtn.disabled = inMini || state.lightsOff || state.energy < 8;
     startRhythmBtn.disabled = inMini || state.lightsOff || state.energy < 8;
@@ -1656,6 +1720,8 @@
     state.energy = clamp(state.energy + f.energy, 0, 100);
     if (f.clean > 0) state.clean = clamp(state.clean + f.clean, 0, 100);
     state.habits.feeds = (state.habits.feeds || 0) + 1;
+    state.lastFood = foodId;
+    state.fullUiUnlocked = true;
     bumpWish('feeds');
     anim.awayPout = false; anim.blushBoost = 0.8; setExpr('chew', 1.4); triggerHop(0.6);
     sfx.nibble(foodId); haptic(12); spawnBurst(canvasW * 0.5, canvasH * 0.46, 'heart', isCrave ? 6 : 3);
@@ -2013,12 +2079,16 @@
     addPopup(canvasW * 0.45, canvasH * 0.36, `+${out.stars} ★`, '#b87400'); renderAdventurePanel();
   }
   function finishAdventure() {
-    state.stars += adv.totalStars; state.happy = clamp(state.happy + 18, 0, 100);
+    const mult = getTrailStarMult();
+    const finalStars = Math.round(adv.totalStars * mult);
+    state.stars += finalStars; state.happy = clamp(state.happy + 18, 0, 100);
     state.adventuresCompleted += 1; state.habits.adventures = (state.habits.adventures || 0) + 1; bumpWish('trails');
     if (awardKeepsake('trail_explorer')) adv.newKeepsakes.push('trail_explorer');
     gainXp(adv.totalXp); sfx.fanfare(); adv.active = false; mode = 'hutch'; updateUI(); saveState();
-    showResult('Trail Complete!', adv.newKeepsakes.length > 0 ? `Unlocked ${adv.newKeepsakes.length} new postcard${adv.newKeepsakes.length > 1 ? 's' : ''}!` : 'Friends may visit your Hutch windowsill!',
-      [['Love Stars', `+${adv.totalStars} ★`], ['Bond XP', `+${adv.totalXp}`], ['Postcards', `${state.keepsakes.length}/${KEEPSAKES.length}`], ['Friends', `${state.friendsMet.length}/5`]],
+    const boostNote = mult > 1 ? ' (+25% Bond Boost!)' : '';
+    const subMsg = (adv.newKeepsakes.length > 0 ? `Unlocked ${adv.newKeepsakes.length} new postcard${adv.newKeepsakes.length > 1 ? 's' : ''}!` : 'Friends may visit your Hutch windowsill!') + boostNote;
+    showResult('Trail Complete!', subMsg,
+      [['Love Stars', `+${finalStars} ★`], ['Bond XP', `+${adv.totalXp}`], ['Postcards', `${state.keepsakes.length}/${KEEPSAKES.length}`], ['Friends', `${state.friendsMet.length}/5`]],
       adv.newKeepsakes.includes('secret_shrine'), 'Open Album', () => switchTab('album'), () => switchTab('hutch'));
   }
 
@@ -2290,6 +2360,7 @@
     g.fillStyle = coat.nose; g.beginPath(); g.ellipse(0, 7.5 * s, 3 * s, 2 * s, 0, 0, 6.28); g.fill();
     g.strokeStyle = coat.isDark ? '#f5dde8' : '#6e4956'; g.lineWidth = 2 * s; g.lineCap = 'round';
     if (expr === 'pout') { g.beginPath(); g.arc(0, 16.5 * s, 4.8 * s, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
+    else if (expr === 'yawn') { g.fillStyle = '#ff8fab'; g.beginPath(); g.ellipse(0, 15 * s, 5.2 * s, 6.4 * s, 0, 0, 6.28); g.fill(); g.stroke(); }
     else if (expr === 'surprised' || expr === 'chew') { g.fillStyle = '#ff9fb8'; g.beginPath(); g.ellipse(0, 14 * s, 4 * s, 4.2 * s, 0, 0, 6.28); g.fill(); g.stroke(); }
     else { g.beginPath(); g.arc(-3.5 * s, 12 * s, 3.5 * s, 0.1, Math.PI - 0.1); g.stroke(); g.beginPath(); g.arc(3.5 * s, 12 * s, 3.5 * s, 0.1, Math.PI - 0.1); g.stroke(); }
 
@@ -2342,6 +2413,28 @@
     }
     if (anim.blinkState > 0) anim.blinkState = Math.max(0, anim.blinkState - dt * 5.2);
     else { anim.blinkTimer -= dt; if (anim.blinkTimer <= 0) { anim.blinkState = 1; anim.blinkTimer = 2.6 + Math.random() * 3.2; } }
+    if (mode === 'hutch' && !petState.active && !reducedMotion) {
+      if (anim.yawnTimer > 0) {
+        anim.yawnTimer = Math.max(0, anim.yawnTimer - dt);
+        if (anim.yawnTimer === 0 && anim.expr === 'yawn') anim.expr = state.lightsOff ? 'sleepy' : 'normal';
+      } else if (!state.lightsOff && anim.expr === 'normal') {
+        anim.idleYawnTimer -= dt;
+        if (anim.idleYawnTimer <= 0) {
+          anim.idleYawnTimer = 14 + Math.random() * 12;
+          anim.yawnTimer = 1.4; anim.expr = 'yawn'; anim.exprTimer = 1.4;
+        }
+      }
+      if (visitor && !pointerTarget.active) {
+        anim.eyeX += (0.7 - anim.eyeX) * Math.min(1, dt * 3);
+        anim.eyeY += (-0.15 - anim.eyeY) * Math.min(1, dt * 3);
+        if (Math.random() < dt * 0.6) anim.earWiggle = Math.max(anim.earWiggle, 0.25);
+      }
+      const foodOpen = foodTray && foodTray.style.display !== 'none';
+      if (foodOpen || anim.feedHover) {
+        anim.earWiggle = Math.max(anim.earWiggle, 0.55);
+        anim.blushBoost = Math.max(anim.blushBoost, 0.45);
+      }
+    }
     if (anim.hopY < 0 || anim.hopVel < 0) { anim.hopVel += 780 * dt; anim.hopY += anim.hopVel * dt; if (anim.hopY >= 0) { anim.hopY = 0; anim.hopVel = 0; anim.squash = 0.88; anim.earLag = 0.24; } }
     anim.squash += (1 - anim.squash) * Math.min(1, dt * 10);
     for (let i = anim.particles.length - 1; i >= 0; i--) { const p = anim.particles[i]; p.life -= dt; if (p.life <= 0) { anim.particles.splice(i, 1); continue; } p.vy += p.gravity * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
@@ -2597,7 +2690,6 @@
   cancelResetBtn.addEventListener('click', () => resetModal.classList.remove('open'));
   confirmResetBtn.addEventListener('click', () => { state = defaultState(); visitor = null; anim.particles = []; anim.popups = []; resetModal.classList.remove('open'); switchTab('hutch'); updateUI(); openNameModal(true); });
   renameBtn.addEventListener('click', () => { if (mode === 'hutch') openNameModal(false); });
-  tutorialBtn.addEventListener('click', () => { sfx.click(); startTutorial(true); });
   replayTutBtn.addEventListener('click', () => { nameModal.classList.remove('open'); sfx.click(); startTutorial(true); });
   tutSkipBtn.addEventListener('click', () => { sfx.click(); finishTutorial(true); });
   tutFinishBtn.addEventListener('click', () => { finishTutorial(false); });
@@ -2635,7 +2727,10 @@
   soundBtn.addEventListener('click', toggleSound);
   if (modalSoundBtn) modalSoundBtn.addEventListener('click', toggleSound);
   ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, unlockAudioGesture, { passive: true }));
-  btnFeed.addEventListener('click', () => { const open = foodTray.style.display === 'none'; foodTray.style.display = open ? 'block' : 'none'; btnFeed.classList.toggle('active', open); sfx.click(); });
+  if (wishesToggleBtn && wishesBody && wishesCard) wishesToggleBtn.addEventListener('click', () => { const exp = wishesBody.style.display === 'none'; wishesBody.style.display = exp ? 'block' : 'none'; wishesCard.classList.toggle('expanded', exp); wishesToggleBtn.setAttribute('aria-expanded', String(exp)); sfx.click(); });
+  btnFeed.addEventListener('mouseenter', () => { anim.feedHover = true; });
+  btnFeed.addEventListener('mouseleave', () => { anim.feedHover = false; });
+  btnFeed.addEventListener('click', () => { const open = foodTray.style.display === 'none'; foodTray.style.display = open ? 'block' : 'none'; btnFeed.classList.toggle('active', open); if (open) { anim.earWiggle = 0.8; triggerHop(0.28); } sfx.click(); });
   document.querySelectorAll('.food-btn').forEach(b => b.addEventListener('click', () => doFeed(b.dataset.food)));
   btnPet.addEventListener('click', () => doPetAt(canvasW * 0.5, canvasH * 0.48));
   btnClean.addEventListener('click', doClean);
@@ -2656,7 +2751,7 @@
   window.onload = () => {
     const hadSave = loadState();
     resizeCanvas();
-    if (hadSave && state.initialized) { applyElapsedTime(); maybeSpawnVisitor(); updateUI(); if (!anim.awayPout) showSpeech(`Welcome back to ${state.name}!`, 2200); }
+    if (hadSave && state.initialized) { applyElapsedTime(); maybeSpawnVisitor(); updateUI(); if (!anim.awayPout) showSpeech(buildMemoryGreeting(), 2600); }
     else { updateUI(); openNameModal(true); }
     if (rafId) window.cancelAnimationFrame(rafId); lastFrame = 0; rafId = window.requestAnimationFrame(loop);
   };
