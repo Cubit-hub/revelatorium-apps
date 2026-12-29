@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mochi-hutch-pwa-v1';
+const CACHE_NAME = 'mochi-hutch-pwa-v2';
 const PRECACHE_ASSETS = [
   './',
   './index.html',

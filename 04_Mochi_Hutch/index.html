@@ -19,7 +19,7 @@
 <meta name="twitter:description" content="Raise, pet, dress up, and explore Whispering Meadow with your own cozy anime bunny!" />
 <meta name="twitter:image" content="https://cubit-hub.github.io/revelatorium-apps/04_Mochi_Hutch/icon-512.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23ffe5ee'/%3E%3Cellipse cx='22' cy='20' rx='7' ry='15' transform='rotate(-12 22 20)' fill='%23fff6ea' stroke='%237a595e' stroke-width='3'/%3E%3Cellipse cx='42' cy='20' rx='7' ry='15' transform='rotate(12 42 20)' fill='%23fff6ea' stroke='%237a595e' stroke-width='3'/%3E%3Cellipse cx='32' cy='40' rx='19' ry='16' fill='%23fff6ea' stroke='%237a595e' stroke-width='3'/%3E%3Ccircle cx='25' cy='39' r='3' fill='%234a3240'/%3E%3Ccircle cx='39' cy='39' r='3' fill='%234a3240'/%3E%3Cellipse cx='19' cy='44' rx='4' ry='2.4' fill='%23ff9fb4'/%3E%3Cellipse cx='45' cy='44' rx='4' ry='2.4' fill='%23ff9fb4'/%3E%3Ccircle cx='32' cy='42' r='2' fill='%23f28da7'/%3E%3C/svg%3E" />
-<title>Mochi Hutch v4.3 — Anime Bunny Life Sim</title>
+<title>Mochi Hutch v4.4 — Anime Bunny Life Sim</title>
 <style>
   :root {
     --bg-outer-day: linear-gradient(160deg, #ffeef4 0%, #f5efff 45%, #e8f7f2 100%);
@@ -194,7 +194,13 @@
 
   /* Tab Panels */
   .tab-panel { display: none; flex-direction: column; gap: 7px; }
-  .tab-panel.active { display: flex; }
+  @keyframes panelPop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .tab-panel.active { display: flex; animation: panelPop 0.18s ease-out; }
+  @keyframes camFlash { 0% { opacity: 0.92; } 100% { opacity: 0; } }
+  .cam-flash { position: absolute; inset: 0; background: #fffdf8; pointer-events: none; opacity: 0; z-index: 9; border-radius: inherit; }
+  .cam-flash.fire { animation: camFlash 0.38s ease-out forwards; }
+  .pwa-update-pill { display: none; width: 100%; align-items: center; justify-content: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1.5px solid #f0c766; background: linear-gradient(135deg, #fff6db, #ffe8f1); color: #6b3c4f; font: inherit; font-size: 0.76rem; font-weight: 800; cursor: pointer; box-shadow: 0 3px 10px rgba(130, 82, 108, 0.12); }
+  .pwa-update-pill.show { display: inline-flex; }
 
   .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .stat-pill { background: var(--card-bg); border: 1.5px solid var(--shell-border); border-radius: 15px; padding: 6px 7px; display: flex; flex-direction: column; gap: 4px; }
@@ -468,7 +474,7 @@
 </head>
 <body>
 <div class="app-wrap">
-  <main class="shell" aria-label="Mochi Hutch v4.3 Anime Bunny Life Sim">
+  <main class="shell" aria-label="Mochi Hutch v4.4 Anime Bunny Life Sim">
     <header class="topbar">
       <div>
         <h1 class="bunny-name" id="bunnyNameDisplay">Mochi</h1>
@@ -487,6 +493,7 @@
       <div class="speech-bubble" id="speechBubble" role="status" aria-live="polite"></div>
       <button class="weather-chip" id="weatherChip" type="button" title="Cycle Hutch weather">🌤 Auto</button>
       <div class="mg-hint-banner" id="mgHintBanner"></div>
+      <div class="cam-flash" id="camFlash" aria-hidden="true"></div>
 
       <div class="mg-hud" id="mgHud">
         <div class="mg-top">
@@ -658,6 +665,7 @@
       </div>
     </section>
 
+    <button class="pwa-update-pill" id="pwaUpdateBtn" type="button">✨ New update ready! Tap to refresh</button>
     <nav class="bottom-nav" aria-label="Main navigation">
       <button class="nav-btn active" data-tab="hutch" type="button"><span class="ni">🏠</span>Hutch</button>
       <button class="nav-btn" data-tab="play" type="button"><span class="ni">🎮</span>Play</button>
@@ -1644,7 +1652,7 @@
     const bi = getBondInfo();
     bondLabel.textContent = `Bond Lv.${bi.level}`;
     bondFill.style.width = `${bi.pct.toFixed(1)}%`;
-    bondNextLabel.textContent = bi.nextMilestone ? `Next Lv.${bi.nextMilestone.lv}: ${bi.nextMilestone.reward}` : 'MAX • Eternal Companion';
+    bondNextLabel.textContent = bi.nextMilestone ? `${bi.currXp}/${bi.span} XP • Lv.${bi.nextMilestone.lv}: ${bi.nextMilestone.reward}` : 'MAX • Eternal Companion';
 
     const h = Math.round(state.hunger), hp = Math.round(state.happy), e = Math.round(state.energy), c = Math.round(state.clean);
     hungerVal.textContent = h; happyVal.textContent = hp; energyVal.textContent = e; cleanVal.textContent = c;
@@ -1753,6 +1761,8 @@
 
   // ---------- Polaroid Photo Mode ----------
   function snapPolaroid() {
+    const cf = document.getElementById('camFlash');
+    if (cf && !reducedMotion) { cf.classList.remove('fire'); void cf.offsetWidth; cf.classList.add('fire'); }
     try {
       const off = document.createElement('canvas');
       off.width = 640; off.height = 760;
@@ -3148,7 +3158,20 @@
     else { updateUI(); openNameModal(true); }
     if (rafId) window.cancelAnimationFrame(rafId); lastFrame = 0; rafId = window.requestAnimationFrame(loop);
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      const updBtn = document.getElementById('pwaUpdateBtn');
+      if (updBtn) updBtn.addEventListener('click', () => { try { window.location.reload(); } catch (_) {} });
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        if (!reg) return;
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller && updBtn) {
+              updBtn.classList.add('show');
+            }
+          });
+        });
+      }).catch(() => {});
     }
   };
 })();
