@@ -169,14 +169,26 @@
     .term-pill:hover { background: rgba(200, 164, 93, 0.28); }
 
     input[type="range"] {
-      -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
-      border-radius: 999px; background: linear-gradient(90deg, #1e293b 0%, #10b981 50%, #facc15 100%);
-      outline: none;
+      -webkit-appearance: none; appearance: none; width: 100%; min-height: 36px; height: 36px;
+      background: transparent; outline: none; cursor: pointer; touch-action: pan-y; margin: 0;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      width: 100%; height: 6px; border-radius: 999px;
+      background: linear-gradient(90deg, #1e293b 0%, #10b981 50%, #facc15 100%);
+    }
+    input[type="range"]::-moz-range-track {
+      width: 100%; height: 6px; border-radius: 999px;
+      background: linear-gradient(90deg, #1e293b 0%, #10b981 50%, #facc15 100%);
     }
     input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none; appearance: none; width: 20px; height: 20px;
+      -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin-top: -8px;
       border-radius: 50%; background: #f8fafc; border: 3px solid var(--gold);
       box-shadow: 0 0 10px rgba(200, 164, 93, 0.8); cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px; height: 22px; border-radius: 50%; background: #f8fafc;
+      border: 3px solid var(--gold); box-shadow: 0 0 10px rgba(200, 164, 93, 0.8); cursor: pointer;
+      box-sizing: border-box;
     }
 
     .canvas-box {
@@ -791,25 +803,198 @@
     background: var(--bg-surface);
     color: var(--text-muted);
     border-radius: 9px;
-    padding: 6px 4px;
+    padding: 7px 4px;
+    min-height: 36px;
     font-size: 10.5px;
     font-weight: 700;
     cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
   }
+  .l1v7-oct-btn:active { transform: scale(0.97); }
   .l1v7-oct-btn.active {
     background: rgba(200, 164, 93, 0.22);
     color: var(--gold-light);
     border-color: var(--gold);
+    box-shadow: 0 0 10px rgba(200, 164, 93, 0.18);
   }
   .l1v7-band-bar {
     position: relative;
-    height: 10px;
+    height: 12px;
     border-radius: 999px;
     background: linear-gradient(90deg, #ef4444 0%, #ef4444 28%, #10b981 32%, #34d399 55%, #f59e0b 60%, #1e293b 86%, #0f172a 100%);
     overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .l1v7-band-needle {
+    position: absolute;
+    top: -1px;
+    bottom: -1px;
+    width: 4px;
+    margin-left: -2px;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 0 8px rgba(255,255,255,0.95);
+    pointer-events: none;
+    transition: left 0.06s linear;
+  }
+  .l1v7-canvas-wrap {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(200, 164, 93, 0.34);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .l1v7-canvas-wrap.in-middle-c {
+    border-color: rgba(52, 211, 153, 0.78);
+    box-shadow: 0 0 22px rgba(16, 185, 129, 0.26);
+  }
+  .l1v7-canvas-wrap.trinity-complete {
+    border-color: rgba(250, 204, 21, 0.8);
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.24), 0 0 12px rgba(250, 204, 21, 0.18);
+  }
+  #cL1V7 {
+    touch-action: none;
+    cursor: ns-resize;
+    user-select: none;
+    -webkit-user-select: none;
+    display: block;
+    width: 100%;
+  }
+  #cL1V7.stage-b {
+    cursor: pointer;
+  }
+  .l1v7-hud-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .l1v7-chip-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+  .l1v7-preset-btn {
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(15, 23, 42, 0.65);
+    color: var(--text-sub);
+    border-radius: 9px;
+    padding: 5px 4px;
+    min-height: 36px;
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1.15;
+    cursor: pointer;
+    text-align: center;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+  }
+  .l1v7-preset-btn:active { transform: scale(0.96); }
+  .l1v7-preset-btn.active {
+    border-color: rgba(52, 211, 153, 0.72);
+    background: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
+  }
+  .l1v7-preset-btn.warn.active {
+    border-color: rgba(239, 68, 68, 0.7);
+    background: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+  }
+  .l1v7-audio-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid rgba(200, 164, 93, 0.36);
+    background: rgba(15, 23, 42, 0.72);
+    color: var(--gold-light);
+    border-radius: 999px;
+    padding: 4px 10px;
+    min-height: 30px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  }
+  .l1v7-audio-btn.on {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: rgba(52, 211, 153, 0.72);
+    color: #6ee7b7;
+  }
+  .l1v7-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .l1v7-stat {
+    background: rgba(6, 13, 16, 0.56);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 9px;
+    padding: 5px 7px;
+    text-align: center;
+  }
+  .l1v7-stat-k {
+    font-size: 8.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+  .l1v7-stat-v {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-main, #f8fafc);
+    margin-top: 1px;
+    font-variant-numeric: tabular-nums;
+  }
+  .l1v7-try-hint {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 2px 6px 0;
+  }
+  .l1v7-drift-btn.running {
+    border-color: rgba(245, 158, 11, 0.8) !important;
+    background: rgba(245, 158, 11, 0.18) !important;
+    color: #fde68a !important;
+  }
+  .l1v7-caught-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    border-radius: 9px;
+    padding: 6px 9px;
+    text-align: center;
+  }
+  .l1v7-spark-pulse {
+    animation: l1v7Pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes l1v7Pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+    50% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .l1v7-spark-pulse { animation: none; }
+    .l1v7-band-needle,
+    .l1v7-oct-btn,
+    .l1v7-preset-btn,
+    .l1v7-canvas-wrap { transition: none; }
   }
   html[data-theme="sepia"] .l1v7-brief { background: #fbf6eb !important; color: #1f160d !important; border-color: rgba(138,83,0,0.34) !important; }
   html[data-theme="day"] .l1v7-brief { background: #ffffff !important; color: #0f172a !important; border-color: rgba(15,23,42,0.18) !important; }
+  html[data-theme="sepia"] .l1v7-preset-btn { background: #f3ebda !important; color: #3a2a18 !important; border-color: rgba(138,83,0,0.28) !important; }
+  html[data-theme="day"] .l1v7-preset-btn { background: #f1f5f9 !important; color: #1e293b !important; border-color: rgba(15,23,42,0.18) !important; }
+  html[data-theme="sepia"] .l1v7-stat,
+  html[data-theme="day"] .l1v7-stat { background: rgba(15,23,42,0.06) !important; border-color: rgba(15,23,42,0.15) !important; }
+  html[data-theme="sepia"] .l1v7-stat-v,
+  html[data-theme="day"] .l1v7-stat-v { color: #0f172a !important; }
+  html[data-theme="sepia"] .l1v7-audio-btn,
+  html[data-theme="day"] .l1v7-audio-btn { background: rgba(255,255,255,0.85) !important; color: #92400e !important; border-color: rgba(146,64,14,0.35) !important; }
+  html[data-theme="sepia"] .l1v7-audio-btn.on,
+  html[data-theme="day"] .l1v7-audio-btn.on { background: rgba(16,185,129,0.16) !important; color: #065f46 !important; border-color: rgba(5,150,105,0.5) !important; }
+  html[data-theme="sepia"] .l1v7-caught-badge,
+  html[data-theme="day"] .l1v7-caught-badge { background: rgba(16,185,129,0.14) !important; color: #065f46 !important; border-color: rgba(5,150,105,0.45) !important; }
 </style>
 <!-- LESSON_T1L1_V7_CSS_END -->
 <!-- LESSON_T1L2_V8_CSS_START -->
@@ -5260,16 +5445,35 @@ function startCoreLabCanvas() {
       gNodes.forEach(n => (getGlossaryEntry(n.id).related||[]).forEach(rid => { if (nm[rid] && n.id < rid) gEdges.push({ a: n.id, b: rid }); }));
 
       const c = document.getElementById('graphCanvas'); let down = null;
-      c.onpointerdown = e => { gPan = true; down = { x: e.clientX, y: e.clientY }; gPanStart = { x: e.clientX - gCam.x, y: e.clientY - gCam.y }; };
-      window.addEventListener('pointermove', e => { if (!gPan) return; gCam.x = e.clientX - gPanStart.x; gCam.y = e.clientY - gPanStart.y; drawGraph(); });
-      window.addEventListener('pointerup', e => {
-        if (!gPan) return; gPan = false;
-        if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) {
-          const r = c.getBoundingClientRect(), wx = (e.clientX - r.left - r.width/2 - gCam.x)/gCam.z, wy = (e.clientY - r.top - r.height/2 - gCam.y)/gCam.z;
-          const hit = gNodes.find(n => (gCatFilter==='All' || n.cat===gCatFilter) && Math.hypot(wx-n.x, wy-n.y) <= n.r + 8);
-          if (hit) selectGraphNode(hit.id); else clearGraphSel();
-        }
-      });
+      if (!window.__cubitGraphPtrManaged && !window.__baseGraphPtrBound) {
+        window.__baseGraphPtrBound = true;
+        c.onpointerdown = e => {
+          gPan = true;
+          down = { x: e.clientX, y: e.clientY };
+          gPanStart = { x: e.clientX - gCam.x, y: e.clientY - gCam.y };
+          try { c.setPointerCapture(e.pointerId); } catch (_) {}
+        };
+        window.addEventListener('pointermove', e => {
+          if (window.__cubitGraphPtrManaged || !gPan) return;
+          gCam.x = e.clientX - gPanStart.x;
+          gCam.y = e.clientY - gPanStart.y;
+          drawGraph();
+        });
+        const baseEndPtr = e => {
+          if (window.__cubitGraphPtrManaged || !gPan) return;
+          gPan = false;
+          const isCancel = e.type === 'pointercancel' || e.type === 'lostpointercapture';
+          if (!isCancel && down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) {
+            const r = c.getBoundingClientRect(), wx = (e.clientX - r.left - r.width/2 - gCam.x)/gCam.z, wy = (e.clientY - r.top - r.height/2 - gCam.y)/gCam.z;
+            const hit = gNodes.find(n => (gCatFilter==='All' || n.cat===gCatFilter) && Math.hypot(wx-n.x, wy-n.y) <= n.r + 8);
+            if (hit) selectGraphNode(hit.id); else clearGraphSel();
+          }
+          down = null;
+        };
+        window.addEventListener('pointerup', baseEndPtr);
+        window.addEventListener('pointercancel', baseEndPtr);
+        c.addEventListener('lostpointercapture', baseEndPtr);
+      }
     }
     function resizeGraph() {
       const c = document.getElementById('graphCanvas'), b = document.getElementById('graphBox');
@@ -6589,6 +6793,7 @@ function startCoreLabCanvas() {
 
     if (!p45GraphBound) {
       p45GraphBound = true;
+      window.__cubitGraphPtrManaged = true;
       const c = document.getElementById('graphCanvas');
       const box = document.getElementById('graphBox');
       let down = null;
@@ -6597,6 +6802,7 @@ function startCoreLabCanvas() {
 
       c.onpointerdown = e => {
         activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        try { c.setPointerCapture(e.pointerId); } catch (_) {}
         if (activePtrs.size === 1) {
           gPan = true;
           down = { x: e.clientX, y: e.clientY };
@@ -6622,9 +6828,18 @@ function startCoreLabCanvas() {
         drawGraph();
       });
       function endPtr(e) {
-        activePtrs.delete(e.pointerId);
+        const isCancel = e.type === 'pointercancel' || e.type === 'lostpointercapture';
+        if (e.pointerId !== undefined) activePtrs.delete(e.pointerId);
         if (activePtrs.size < 2) lastPinchDist = null;
-        if (!gPan) return;
+        if (isCancel) {
+          gPan = false;
+          down = null;
+          return;
+        }
+        if (!gPan) {
+          if (activePtrs.size === 0) down = null;
+          return;
+        }
         gPan = false;
         if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) {
           const r = c.getBoundingClientRect();
@@ -6633,9 +6848,11 @@ function startCoreLabCanvas() {
           const hit = gNodes.find(n => (gCatFilter === 'All' || n.cat === gCatFilter) && Math.hypot(wx - n.x, wy - n.y) <= n.r + 9);
           if (hit) selectGraphNode(hit.id); else clearGraphSel();
         }
+        if (activePtrs.size === 0) down = null;
       }
       window.addEventListener('pointerup', endPtr);
       window.addEventListener('pointercancel', endPtr);
+      c.addEventListener('lostpointercapture', endPtr);
       c.addEventListener('wheel', e => {
         e.preventDefault();
         zoomGraph(e.deltaY < 0 ? 1.12 : 0.89);
@@ -12017,6 +12234,12 @@ function startCoreLabCanvas() {
     return (gm && !gm.classList.contains('hidden')) || (cm && !cm.classList.contains('hidden'));
   }
 
+  function prefersReducedMotion() {
+    try {
+      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) { return false; }
+  }
+
   // -------------------------------------------------------------------------
   // Upgrade SOURCES['starrgram_01'] immediately so BOTH Step 3 AND Source Tab
   // display all 3 grounded Book I Starrgram 1-3 corpus cards
@@ -12052,10 +12275,163 @@ function startCoreLabCanvas() {
     map: {},
     err: '',
     oct: '15D',
-    quiz: [null, null, null]
+    quiz: [null, null, null],
+    // Cycle 2 Innovation State
+    audioOn: false,
+    driftActive: false,
+    caughtDrift: false,
+    flashAlpha: 0,
+    rippleT: 0,
+    rippleX: 0,
+    rippleY: 0,
+    rippleColor: '#6ee7b7',
+    lastNodeCoords: { father: null, mother: null, christ: null },
+    sparks: [],
+    packets: [],
+    particles: []
   };
 
+  // Seed deterministic-feeling particle field for smooth 60fps Stage 1 living motion
+  function seedParticles() {
+    L1.particles = [];
+    for (let i = 0; i < 42; i++) {
+      L1.particles.push({
+        u: ((i * 73 + 17) % 100) / 100,
+        v: ((i * 47 + 29) % 100) / 100,
+        phase: (i * 1.37) % (Math.PI * 2),
+        ang: (i * 0.93) % Math.PI,
+        orbitR: 3 + (i % 5) * 1.4,
+        speed: 0.65 + (i % 7) * 0.14
+      });
+    }
+    L1.packets = [];
+    for (let i = 0; i < 12; i++) {
+      L1.packets.push({
+        lane: i % 3, // 0 = Bridge 1 (L->R), 1 = Bridge 2 left, 2 = Bridge 2 right
+        t: (i * 0.27) % 1,
+        spd: 0.008 + (i % 3) * 0.0025
+      });
+    }
+  }
+  seedParticles();
+
+  // -------------------------------------------------------------------------
+  // Optional Self-Contained Web Audio Harmonic Synth (Muted by Default)
+  // -------------------------------------------------------------------------
+  const synth = {
+    ctx: null,
+    droneOsc1: null,
+    droneOsc2: null,
+    droneGain: null,
+    ensure() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return this.ctx;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try {
+        this.ctx = new AC();
+        return this.ctx;
+      } catch (_) { return null; }
+    },
+    startDrone() {
+      if (!L1.audioOn || isPaused()) return;
+      const ctx = this.ensure();
+      if (!ctx || this.droneOsc1) return;
+      const now = ctx.currentTime;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.connect(ctx.destination);
+
+      const o1 = ctx.createOscillator();
+      const o2 = ctx.createOscillator();
+      o1.type = 'sine';
+      o2.type = 'triangle';
+      o1.frequency.setValueAtTime(this.freqToHz(L1.freq), now);
+      o2.frequency.setValueAtTime(this.freqToHz(L1.freq) * 1.5, now);
+
+      const g2 = ctx.createGain();
+      g2.gain.setValueAtTime(0.18, now);
+      o1.connect(g);
+      o2.connect(g2);
+      g2.connect(g);
+
+      o1.start(now);
+      o2.start(now);
+      this.droneOsc1 = o1;
+      this.droneOsc2 = o2;
+      this.droneGain = g;
+      this.updateDrone();
+    },
+    stopDrone() {
+      if (!this.ctx || !this.droneGain) return;
+      try {
+        const now = this.ctx.currentTime;
+        this.droneGain.gain.cancelScheduledValues(now);
+        this.droneGain.gain.setTargetAtTime(0.0001, now, 0.06);
+        const o1 = this.droneOsc1, o2 = this.droneOsc2;
+        setTimeout(() => {
+          try { if (o1) o1.stop(); } catch (_) {}
+          try { if (o2) o2.stop(); } catch (_) {}
+        }, 220);
+      } catch (_) {}
+      this.droneOsc1 = null;
+      this.droneOsc2 = null;
+      this.droneGain = null;
+    },
+    freqToHz(f) {
+      // Smoothly map 0..100 so f=44 hits exactly Middle C (261.63 Hz)
+      const norm = Math.max(0, Math.min(100, f));
+      if (norm <= 44) return 70 + (norm / 44) * (261.63 - 70);
+      return 261.63 + ((norm - 44) / 56) * (660 - 261.63);
+    },
+    updateDrone() {
+      if (!L1.audioOn || !this.ctx || !this.droneOsc1 || !this.droneGain) return;
+      const now = this.ctx.currentTime;
+      const inC = L1.freq >= 32 && L1.freq <= 55;
+      const targetHz = L1.sparkLit ? 261.63 : this.freqToHz(L1.freq);
+      const targetGain = isPaused() ? 0.0001 : (L1.sparkLit ? 0.022 : (inC ? 0.048 : (L1.freq < 18 ? 0.02 : 0.03)));
+      this.droneOsc1.frequency.setTargetAtTime(targetHz, now, 0.05);
+      this.droneOsc2.frequency.setTargetAtTime(targetHz * (inC || L1.sparkLit ? 1.5 : 1.015), now, 0.05);
+      this.droneGain.gain.setTargetAtTime(targetGain, now, 0.06);
+    },
+    playChime(freqs, dur, vol) {
+      if (!L1.audioOn) return;
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      freqs.forEach((hz, idx) => {
+        try {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = idx === 0 ? 'sine' : 'triangle';
+          const t0 = now + idx * 0.055;
+          o.frequency.setValueAtTime(hz, t0);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(vol || 0.06, t0 + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + (dur || 0.7));
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start(t0);
+          o.stop(t0 + (dur || 0.7) + 0.04);
+        } catch (_) {}
+      });
+    }
+  };
+
+  function cleanupAudioAndDrift() {
+    L1.driftActive = false;
+    synth.stopDrone();
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) synth.stopDrone();
+    else if (L1.audioOn && curLesson === 't1_l1' && curStep === 1) synth.startDrone();
+  });
+
   function resetL1() {
+    cleanupAudioAndDrift();
     L1.freq = 92;
     L1.sparkLit = false;
     L1.sel = 'father';
@@ -12063,6 +12439,10 @@ function startCoreLabCanvas() {
     L1.err = '';
     L1.oct = '15D';
     L1.quiz = [null, null, null];
+    L1.caughtDrift = false;
+    L1.flashAlpha = 0;
+    L1.sparks = [];
+    L1.rippleT = 0;
   }
 
   const L1_MATCH_ITEMS = [
@@ -12115,6 +12495,7 @@ function startCoreLabCanvas() {
   // Step 1: Corpus-Grounded Overview (Book I · Starrgrams 1 & 2)
   // -------------------------------------------------------------------------
   function renderStep0(body) {
+    cleanupAudioAndDrift();
     const lesson = TRACKS[0].lessons[0];
     const termsHtml = (lesson.terms || []).map(tid => {
       const g = getGlossaryEntry(tid);
@@ -12151,34 +12532,115 @@ function startCoreLabCanvas() {
   }
 
   // -------------------------------------------------------------------------
-  // Step 2: 2-Stage Interactive Lab (18D Interfused Descent -> 15D Dual Bridges)
+  // Step 2: Elevated Interactive Lab (18D Interfused Descent -> 15D Dual Bridges)
   // -------------------------------------------------------------------------
   function getFreqBandInfo(f) {
-    if (f >= 82) return { zone: 'stasis', label: 'Flat-Line Stasis ("Silence on the Deep")', color: '#94a3b8', inC: false, note: 'Vibrations are ultra-high beyond measure \u2014 so fast they appear as an undifferentiated flat-line silence. Slide downward as causeless entropy lowers the frequency.' };
-    if (f >= 56) return { zone: 'shimmer', label: 'Sub-Harmonic Shimmer & Beat Overtones', color: '#fde68a', inC: false, note: 'As frequencies descend, beat frequencies, overtones, and shimmering moire patterns unfold across the interfused Breath and Particles. Keep sliding down toward Middle C.' };
-    if (f >= 32) return { zone: 'middlec', label: '\u2726 "Middle C" Consciousness Window!', color: '#6ee7b7', inC: true, note: '<strong>Consciousness Awakens!</strong> Thought (Alpha) and Feeling (Omega) now recognize each other inside the one narrow band where consciousness can exist. Tap <em>Spark Recognition</em> before frequencies fall past Middle C!' };
+    if (f >= 82) return { zone: 'stasis', label: 'Flat-Line Stasis ("Silence on the Deep")', color: '#94a3b8', inC: false, note: 'Vibrations are ultra-high beyond measure \u2014 so fast they appear as an undifferentiated flat-line silence. Drag the canvas or slider down as entropy lowers the frequency.' };
+    if (f >= 56) return { zone: 'shimmer', label: 'Sub-Harmonic Shimmer & Beat Overtones', color: '#fde68a', inC: false, note: 'As frequencies descend, beat frequencies, overtones, and shimmering moire patterns unfold across the interfused Breath and Particles. Keep descending toward Middle C.' };
+    if (f >= 32) return { zone: 'middlec', label: '\u2726 "Middle C" Consciousness Window!', color: '#6ee7b7', inC: true, note: '<strong>Consciousness Awakens!</strong> Thought (Alpha) and Feeling (Omega) now recognize each other inside the one narrow band where consciousness can exist. Tap the canvas or <em>Spark Recognition</em> before entropy falls past Middle C!' };
     return { zone: 'zero', label: 'Danger: Fading Toward Absolute Zero!', color: '#fca5a5', inC: false, note: '<strong>Below Middle C:</strong> Frequencies are too low to sustain consciousness and are sliding toward zero (cessation). Slide back up into the green <strong>Middle C</strong> window (32\u201355%) to spark Light Created.' };
   }
 
+  function getResonancePct(f) {
+    if (f >= 32 && f <= 55) {
+      const dist = Math.abs(f - 44);
+      return Math.round(100 - dist * 1.4);
+    }
+    const edge = f > 55 ? f - 55 : 32 - f;
+    return Math.max(2, Math.round(78 - edge * 1.85));
+  }
+
+  function spawnSparkBurst(cx, cy) {
+    L1.sparks = [];
+    const count = prefersReducedMotion() ? 16 : 44;
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.16;
+      const spd = 1.8 + Math.random() * 4.4;
+      L1.sparks.push({
+        x: cx, y: cy,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        life: 1,
+        decay: 0.014 + Math.random() * 0.016,
+        color: i % 3 === 0 ? '#6ee7b7' : (i % 3 === 1 ? '#fde047' : '#ffffff'),
+        r: 1.5 + Math.random() * 2.5
+      });
+    }
+  }
+
+  window.L1V7_toggleAudio = function() {
+    L1.audioOn = !L1.audioOn;
+    const btn = document.getElementById('l1v7AudioBtn');
+    if (btn) {
+      btn.classList.toggle('on', L1.audioOn);
+      btn.textContent = L1.audioOn ? '\uD83D\uDD0A Tone On' : '\uD83D\uDD07 Tone';
+      btn.setAttribute('aria-pressed', String(L1.audioOn));
+    }
+    if (L1.audioOn) {
+      synth.startDrone();
+      synth.playChime([261.63], 0.35, 0.035);
+    } else {
+      synth.stopDrone();
+    }
+  };
+
   window.L1V7_setFreq = function(v) {
     if (L1.sparkLit) return;
-    L1.freq = v;
+    const nv = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+    L1.freq = nv;
     const sl = document.getElementById('l1v7FreqSlider');
-    if (sl) sl.value = v;
+    if (sl) sl.value = nv;
+    synth.updateDrone();
+    syncStageA();
+  };
+
+  window.L1V7_preset = function(v) {
+    L1.driftActive = false;
+    L1.caughtDrift = false;
+    L1V7_setFreq(v);
+    if (v >= 32 && v <= 55) synth.playChime([261.63, 392.0], 0.45, 0.04);
+  };
+
+  window.L1V7_toggleDrift = function() {
+    if (L1.sparkLit) return;
+    if (L1.driftActive) {
+      L1.driftActive = false;
+    } else {
+      if (L1.freq < 58) L1.freq = 94;
+      L1.caughtDrift = false;
+      L1.driftActive = true;
+    }
     syncStageA();
   };
 
   window.L1V7_jumpMiddleC = function() {
+    L1.driftActive = false;
     L1V7_setFreq(44);
+    synth.playChime([261.63, 392.0], 0.45, 0.04);
   };
 
   window.L1V7_sparkLight = function() {
-    if (L1.freq < 32 || L1.freq > 55) {
+    const wasDrifting = L1.driftActive;
+    const caughtInWindow = L1.freq >= 32 && L1.freq <= 55;
+    L1.driftActive = false;
+    if (wasDrifting && caughtInWindow) L1.caughtDrift = true;
+    if (!caughtInWindow) {
       L1.freq = 44;
       const sl = document.getElementById('l1v7FreqSlider');
       if (sl) sl.value = 44;
     }
     L1.sparkLit = true;
+    L1.flashAlpha = prefersReducedMotion() ? 0.35 : 0.92;
+    const c = document.getElementById('cL1V7');
+    if (c) {
+      const r = c.getBoundingClientRect();
+      spawnSparkBurst(r.width / 2, r.height * 0.56);
+      c.classList.add('stage-b');
+      c.setAttribute('aria-label', '15D Holy Trinity interactive diagram. Tap Alpha, Omega, or Only Begotten node to select.');
+    }
+    synth.playChime([261.63, 329.63, 392.0, 523.25], 1.15, 0.055);
+    synth.updateDrone();
+
     const sA = document.getElementById('l1v7StageA');
     const sB = document.getElementById('l1v7StageB');
     if (sA) sA.classList.add('hidden');
@@ -12190,14 +12652,30 @@ function startCoreLabCanvas() {
 
   window.L1V7_replayStage1 = function() {
     L1.sparkLit = false;
+    L1.driftActive = false;
+    L1.caughtDrift = false;
     L1.freq = 92;
     L1.map = {};
     L1.sel = 'father';
     L1.err = '';
+    L1.flashAlpha = 0;
+    L1.sparks = [];
+    synth.updateDrone();
     renderStep();
   };
 
-  window.L1V7_pickPersona = function(pid) { L1.sel = pid; syncStageB(); };
+  window.L1V7_pickPersona = function(pid) {
+    L1.sel = pid;
+    const coords = L1.lastNodeCoords[pid];
+    if (coords) {
+      L1.rippleX = coords.x;
+      L1.rippleY = coords.y;
+      L1.rippleT = 1;
+      L1.rippleColor = pid === 'father' ? '#ef4444' : (pid === 'mother' ? '#facc15' : '#38bdf8');
+    }
+    synth.playChime([pid === 'father' ? 261.63 : (pid === 'mother' ? 329.63 : 392.0)], 0.28, 0.032);
+    syncStageB();
+  };
 
   window.L1V7_assignShape = function(shape) {
     const it = L1_MATCH_ITEMS.find(x => x.id === L1.sel);
@@ -12205,10 +12683,25 @@ function startCoreLabCanvas() {
     if (it.ans === shape) {
       L1.err = '';
       L1.map[it.id] = shape;
+      const coords = L1.lastNodeCoords[it.id];
+      if (coords) {
+        L1.rippleX = coords.x;
+        L1.rippleY = coords.y;
+        L1.rippleT = 1;
+        L1.rippleColor = shape === 'sphere' ? '#ef4444' : (shape === 'cube' ? '#facc15' : '#38bdf8');
+        spawnSparkBurst(coords.x, coords.y);
+      }
       const nxt = L1_MATCH_ITEMS.find(x => L1.map[x.id] !== x.ans);
       L1.sel = nxt ? nxt.id : null;
+      const done = L1_MATCH_ITEMS.filter(x => L1.map[x.id] === x.ans).length;
+      if (done === 3) {
+        synth.playChime([261.63, 329.63, 392.0, 523.25], 1.35, 0.06);
+      } else {
+        synth.playChime([392.0, 523.25], 0.45, 0.04);
+      }
     } else {
       L1.err = 'Starrgram 2 & 3 rule: Alpha (Pulsating Breath / Will) = Red Sphere; Omega (Standing-Wave Particles / Desire) = Yellow Cube; Only Begotten (Linear Bridge / Action) = Blue Straight Lines.';
+      synth.playChime([150], 0.22, 0.035);
     }
     syncStageB();
   };
@@ -12217,26 +12710,75 @@ function startCoreLabCanvas() {
     L1.oct = oct;
     ['18D', '17D', '16D', '15D'].forEach(k => {
       const b = document.getElementById('l1v7Oct_' + k);
-      if (b) b.classList.toggle('active', k === oct);
+      if (b) {
+        b.classList.toggle('active', k === oct);
+        b.setAttribute('aria-pressed', String(k === oct));
+      }
     });
     const el = document.getElementById('l1v7OctNote');
     if (el) el.innerHTML = L1_OCTAVES[oct];
+    const tag = document.getElementById('l1v7Tag');
+    if (tag && L1.sparkLit) {
+      const done = L1_MATCH_ITEMS.filter(x => L1.map[x.id] === x.ans).length;
+      if (oct !== '15D') {
+        tag.textContent = `${oct} Lens Active \u00B7 Tap 15D to Return to Trinity`;
+      } else {
+        tag.textContent = done === 3 ? '15D Holy Trinity Locked in Non-Degrading Light!' : `Light Created Captured! Match Trinity (${done}/3)`;
+      }
+    }
   };
 
   function syncStageA() {
-    const info = getFreqBandInfo(L1.freq);
+    const f = L1.freq;
+    const info = getFreqBandInfo(f);
+    const resPct = getResonancePct(f);
+    const hz = Math.round(synth.freqToHz(f));
     const val = document.getElementById('l1v7FreqVal');
-    if (val) { val.textContent = `${L1.freq}% \u00B7 ${info.label}`; val.style.color = info.color; }
+    if (val) { val.textContent = `${f}% \u00B7 ${info.label}`; val.style.color = info.color; }
+    const needle = document.getElementById('l1v7Needle');
+    if (needle) needle.style.left = `${f}%`;
     const tag = document.getElementById('l1v7Tag');
-    if (tag && !L1.sparkLit) tag.textContent = info.label;
+    if (tag && !L1.sparkLit) tag.textContent = L1.driftActive ? `Entropy Falling\u2026 ${f}% (Catch 32\u201355%!)` : info.label;
     const note = document.getElementById('l1v7NoteA');
     if (note) note.innerHTML = info.note;
+
+    const wrap = document.getElementById('l1v7CanvasWrap');
+    if (wrap) {
+      wrap.classList.toggle('in-middle-c', info.inC && !L1.sparkLit);
+      wrap.classList.remove('trinity-complete');
+    }
+
+    const statHz = document.getElementById('l1v7StatHz');
+    if (statHz) statHz.textContent = info.inC ? '262 Hz (C4)' : `${hz} Hz`;
+    const statRes = document.getElementById('l1v7StatRes');
+    if (statRes) {
+      statRes.textContent = `${resPct}%`;
+      statRes.style.color = info.inC ? '#6ee7b7' : (f < 32 ? '#fca5a5' : '');
+    }
+    const statState = document.getElementById('l1v7StatState');
+    if (statState) {
+      statState.textContent = info.inC ? 'Awakened' : (f >= 82 ? 'Stasis' : (f >= 56 ? 'Beat Drift' : 'Decaying'));
+      statState.style.color = info.color;
+    }
+
+    const driftBtn = document.getElementById('l1v7DriftBtn');
+    if (driftBtn) {
+      driftBtn.classList.toggle('running', L1.driftActive);
+      driftBtn.textContent = L1.driftActive ? '\u23F8 Pause Entropy' : '\u25B6 Watch Entropy Fall';
+    }
+
     const sparkBtn = document.getElementById('l1v7SparkBtn');
     if (sparkBtn) {
       sparkBtn.disabled = !info.inC;
-      sparkBtn.className = `btn btn-sm ${info.inC ? 'btn-emerald' : 'btn-ghost'}`;
-      sparkBtn.textContent = info.inC ? '\u2726 Direct Contact of Comparison (Spark Light Created!)' : 'Slide Into Middle C Window (32\u201355%) to Unlock Spark';
+      sparkBtn.className = `btn btn-sm ${info.inC ? 'btn-emerald l1v7-spark-pulse' : 'btn-ghost'}`;
+      sparkBtn.textContent = info.inC ? '\u2726 Spark Light Created!' : 'Catch Middle C (32\u201355%) to Spark';
     }
+
+    const presetMap = { p96: [82, 100], p68: [56, 81], p44: [32, 55], p8: [0, 31] };
+    Object.keys(presetMap).forEach(k => {
+      const b = document.getElementById('l1v7_' + k);
+      if (b) b.classList.toggle('active', f >= presetMap[k][0] && f <= presetMap[k][1]);
+    });
   }
 
   function syncStageB() {
@@ -12254,22 +12796,103 @@ function startCoreLabCanvas() {
     if (err) { err.textContent = L1.err; err.classList.toggle('hidden', !L1.err); }
     const doneBox = document.getElementById('l1v7Done');
     if (doneBox) doneBox.classList.toggle('hidden', done < 3);
+    const caughtBox = document.getElementById('l1v7CaughtBox');
+    if (caughtBox) caughtBox.classList.toggle('hidden', !L1.caughtDrift);
+
+    const wrap = document.getElementById('l1v7CanvasWrap');
+    if (wrap) {
+      wrap.classList.remove('in-middle-c');
+      wrap.classList.toggle('trinity-complete', done === 3);
+    }
+
     const tag = document.getElementById('l1v7Tag');
     if (tag && L1.sparkLit) {
-      tag.textContent = done === 3 ? '15D Holy Trinity Locked in Non-Degrading Light!' : `Light Created Captured! Match Trinity (${done}/3)`;
+      if (L1.oct !== '15D') {
+        tag.textContent = `${L1.oct} Lens Active \u00B7 Tap 15D to Return to Trinity`;
+      } else {
+        tag.textContent = done === 3 ? '15D Holy Trinity Locked in Non-Degrading Light!' : `Light Created Captured! Match Trinity (${done}/3)`;
+      }
     }
     L1V7_setOct(L1.oct);
+  }
+
+  function bindCanvasInteractions(canvas) {
+    let dragging = false;
+
+    function applyDragY(clientY) {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.height) return;
+      const ratio = 1 - Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+      L1.driftActive = false;
+      L1V7_setFreq(Math.round(ratio * 100));
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!L1.sparkLit) {
+        dragging = true;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        const rect = canvas.getBoundingClientRect();
+        const inC = L1.freq >= 32 && L1.freq <= 55;
+        // Quick tap inside the glowing Middle C canvas ignites the spark!
+        if (inC && e.clientY - rect.top > rect.height * 0.25 && e.clientY - rect.top < rect.height * 0.85) {
+          canvas.dataset.tapStart = String(Date.now());
+          canvas.dataset.tapY = String(e.clientY);
+        } else {
+          canvas.dataset.tapStart = '';
+          applyDragY(e.clientY);
+        }
+      } else {
+        // Stage 2: tap directly on Alpha, Omega, or Only Begotten node!
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const nodes = L1.lastNodeCoords;
+        let hit = null, bestD = 42;
+        ['father', 'mother', 'christ'].forEach(k => {
+          const n = nodes[k];
+          if (!n) return;
+          const d = Math.hypot(x - n.x, y - n.y);
+          if (d < bestD) { bestD = d; hit = k; }
+        });
+        if (hit) L1V7_pickPersona(hit);
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging || L1.sparkLit) return;
+      const ty = Number(canvas.dataset.tapY || 0);
+      if (canvas.dataset.tapStart && Math.abs(e.clientY - ty) < 8) return;
+      canvas.dataset.tapStart = '';
+      applyDragY(e.clientY);
+    });
+
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      if (!L1.sparkLit && canvas.dataset.tapStart && Date.now() - Number(canvas.dataset.tapStart) < 280) {
+        if (L1.freq >= 32 && L1.freq <= 55) L1V7_sparkLight();
+      }
+      canvas.dataset.tapStart = '';
+    }
+
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
   }
 
   function renderStep1(body) {
     body.innerHTML = `
       <div class="stack-sm">
-        <div class="row-between">
+        <div class="l1v7-hud-row">
           <h2 style="font-family:var(--font-display); font-size:15px; margin:0;">18D Even Pool &amp; 15D Holy Trinity Lab</h2>
-          <span id="l1v7Pill" class="lv2-stage-pill">${L1.sparkLit ? 'Stage 2 of 2 \u00B7 15D Dual Bridges' : 'Stage 1 of 2 \u00B7 18D Descent'}</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button id="l1v7AudioBtn" type="button" onclick="L1V7_toggleAudio()" class="l1v7-audio-btn ${L1.audioOn ? 'on' : ''}" aria-pressed="${L1.audioOn}" aria-label="Toggle optional Middle C audio tone">${L1.audioOn ? '\uD83D\uDD0A Tone On' : '\uD83D\uDD07 Tone'}</button>
+            <span id="l1v7Pill" class="lv2-stage-pill">${L1.sparkLit ? 'Stage 2 of 2 \u00B7 15D Dual Bridges' : 'Stage 1 of 2 \u00B7 18D Descent'}</span>
+          </div>
         </div>
-        <div class="canvas-box">
-          <canvas id="cL1V7"></canvas>
+
+        <div id="l1v7CanvasWrap" class="l1v7-canvas-wrap">
+          <canvas id="cL1V7" class="${L1.sparkLit ? 'stage-b' : ''}" role="img" aria-label="Interactive 18D frequency pool and 15D Holy Trinity simulator. Drag vertically in Stage 1 to tune frequency, or tap nodes in Stage 2."></canvas>
           <div id="l1v7Tag" class="canvas-tag">Flat-Line Stasis</div>
         </div>
 
@@ -12278,185 +12901,468 @@ function startCoreLabCanvas() {
             <strong>18D Vibrational Frequency</strong>
             <span id="l1v7FreqVal" style="font-weight:700;"></span>
           </div>
-          <div class="l1v7-band-bar"></div>
-          <input id="l1v7FreqSlider" type="range" min="0" max="100" value="${L1.freq}" oninput="L1V7_setFreq(+this.value)" />
+          <div class="l1v7-band-bar"><div id="l1v7Needle" class="l1v7-band-needle" style="left:${L1.freq}%;"></div></div>
+          <input id="l1v7FreqSlider" type="range" min="0" max="100" value="${L1.freq}" aria-label="18D Vibrational Frequency slider" oninput="L1.driftActive=false; L1V7_setFreq(+this.value)" />
           <div class="row-between" style="font-size:9.5px; color:var(--text-muted);">
             <span>0% Zero (Cessation)</span>
             <span style="color:#6ee7b7; font-weight:700;">Middle C (32\u201355%)</span>
             <span>100% Flat-Line Stasis</span>
           </div>
+
+          <div class="l1v7-stats">
+            <div class="l1v7-stat"><div class="l1v7-stat-k">Harmonic</div><div id="l1v7StatHz" class="l1v7-stat-v">--</div></div>
+            <div class="l1v7-stat"><div class="l1v7-stat-k">Resonance</div><div id="l1v7StatRes" class="l1v7-stat-v">--</div></div>
+            <div class="l1v7-stat"><div class="l1v7-stat-k">Pool State</div><div id="l1v7StatState" class="l1v7-stat-v">--</div></div>
+          </div>
+
+          <div class="l1v7-chip-row" role="group" aria-label="Try this frequency presets">
+            <button id="l1v7_p96" type="button" onclick="L1V7_preset(96)" class="l1v7-preset-btn">Stasis<br>96%</button>
+            <button id="l1v7_p68" type="button" onclick="L1V7_preset(68)" class="l1v7-preset-btn">Beat Drift<br>68%</button>
+            <button id="l1v7_p44" type="button" onclick="L1V7_preset(44)" class="l1v7-preset-btn">Middle C<br>44%</button>
+            <button id="l1v7_p8" type="button" onclick="L1V7_preset(8)" class="l1v7-preset-btn warn">Zero Danger<br>8%</button>
+          </div>
+
           <div id="l1v7NoteA" class="t45-note"></div>
           <div class="grid-2">
-            <button onclick="L1V7_jumpMiddleC()" class="btn btn-gold btn-sm">Tune to Middle C (44%)</button>
-            <button id="l1v7SparkBtn" onclick="L1V7_sparkLight()" class="btn btn-ghost btn-sm" disabled>Unlock Spark at Middle C</button>
+            <button id="l1v7DriftBtn" type="button" onclick="L1V7_toggleDrift()" class="btn btn-gold btn-sm l1v7-drift-btn">\u25B6 Watch Entropy Fall</button>
+            <button id="l1v7SparkBtn" type="button" onclick="L1V7_sparkLight()" class="btn btn-ghost btn-sm" disabled>Catch Middle C (32\u201355%) to Spark</button>
           </div>
+          <div class="l1v7-try-hint">Tip: Drag directly up/down on the canvas to tune, or tap inside the glowing green band to ignite!</div>
         </div>
 
         <div id="l1v7StageB" class="stack-sm ${L1.sparkLit ? '' : 'hidden'}">
+          <div id="l1v7CaughtBox" class="l1v7-caught-badge hidden">\u2726 Nice catch! You sparked permanent Light before entropy reached zero.</div>
           <div class="t45-note">
-            <strong>15D Dual Bridges (Starrgram 2):</strong> <em>Bridge 1</em> (top) links Father (Will) &amp; Mother (Desire) in absolute equality, setting up <strong>Motivation</strong>. <em>Bridge 2</em> (lower) links their mirrored Son &amp; Daughter subsets, begetting <strong>Energy (Action)</strong>. Match each persona to its Starrgram 3 geometric ruling:
+            <strong>15D Dual Bridges (Starrgram 2):</strong> <em>Bridge 1</em> (top) links Father (Will) &amp; Mother (Desire) in absolute equality, setting up <strong>Motivation</strong>. <em>Bridge 2</em> (lower) links their mirrored Son &amp; Daughter subsets, begetting <strong>Energy (Action)</strong>. Tap any glowing node on the canvas (or list below) and assign its Starrgram 3 geometric ruling:
           </div>
           <div id="l1v7MatchList" class="stack-sm"></div>
           <div class="grid-3">
-            <button onclick="L1V7_assignShape('sphere')" class="btn btn-ghost btn-sm" style="border-color:rgba(239,68,68,0.55); color:#fca5a5;">Red Sphere</button>
-            <button onclick="L1V7_assignShape('cube')" class="btn btn-ghost btn-sm" style="border-color:rgba(250,204,21,0.55); color:#fde047;">Yellow Cube</button>
-            <button onclick="L1V7_assignShape('line')" class="btn btn-ghost btn-sm" style="border-color:rgba(56,189,248,0.55); color:#7dd3fc;">Blue Lines</button>
+            <button type="button" onclick="L1V7_assignShape('sphere')" class="btn btn-ghost btn-sm" style="border-color:rgba(239,68,68,0.55); color:#fca5a5;">Red Sphere</button>
+            <button type="button" onclick="L1V7_assignShape('cube')" class="btn btn-ghost btn-sm" style="border-color:rgba(250,204,21,0.55); color:#fde047;">Yellow Cube</button>
+            <button type="button" onclick="L1V7_assignShape('line')" class="btn btn-ghost btn-sm" style="border-color:rgba(56,189,248,0.55); color:#7dd3fc;">Blue Lines</button>
           </div>
           <div id="l1v7Err" class="t45-err hidden"></div>
           <div id="l1v7Done" class="card emerald-aura hidden" style="text-align:center; padding:9px; font-size:12px; color:#6ee7b7; font-weight:700;">
             \u2726 Holy Trinity Complete! Non-Degrading Light Halts Decay Forever.
           </div>
           <div class="card stack-sm" style="padding:9px;">
-            <div style="font-size:10px; text-transform:uppercase; font-weight:700; color:var(--text-muted);">18D \u2192 15D Octave Demarcations (Starrgram 3)</div>
+            <div style="font-size:10px; text-transform:uppercase; font-weight:700; color:var(--text-muted);">18D \u2192 15D Octave Lens (Tap to Transform Canvas)</div>
             <div class="l1v7-oct-strip">
-              <button id="l1v7Oct_18D" onclick="L1V7_setOct('18D')" class="l1v7-oct-btn">18D Pool</button>
-              <button id="l1v7Oct_17D" onclick="L1V7_setOct('17D')" class="l1v7-oct-btn">17D Self</button>
-              <button id="l1v7Oct_16D" onclick="L1V7_setOct('16D')" class="l1v7-oct-btn">16D Light</button>
-              <button id="l1v7Oct_15D" onclick="L1V7_setOct('15D')" class="l1v7-oct-btn active">15D Trinity</button>
+              <button id="l1v7Oct_18D" type="button" onclick="L1V7_setOct('18D')" class="l1v7-oct-btn">18D Pool</button>
+              <button id="l1v7Oct_17D" type="button" onclick="L1V7_setOct('17D')" class="l1v7-oct-btn">17D Self</button>
+              <button id="l1v7Oct_16D" type="button" onclick="L1V7_setOct('16D')" class="l1v7-oct-btn">16D Light</button>
+              <button id="l1v7Oct_15D" type="button" onclick="L1V7_setOct('15D')" class="l1v7-oct-btn active">15D Trinity</button>
             </div>
             <div id="l1v7OctNote" style="font-size:11px; color:var(--text-sub); line-height:1.45;"></div>
           </div>
-          <button onclick="L1V7_replayStage1()" class="btn btn-ghost btn-sm">Replay Stage 1 (18D Interfusion &amp; Middle C)</button>
+          <button type="button" onclick="L1V7_replayStage1()" class="btn btn-ghost btn-sm">Replay Stage 1 (18D Interfusion &amp; Middle C)</button>
         </div>
       </div>`;
     if (L1.sparkLit) syncStageB(); else syncStageA();
     startL1Canvas();
+    if (L1.audioOn) synth.startDrone();
+  }
+
+  function drawStage1Scene(ctx, w, h, t, reduced) {
+    const f = L1.freq;
+    const inC = (f >= 32 && f <= 55);
+    const cx = w / 2;
+    const cy = h / 2 + 8;
+
+    // Deep cosmic backdrop gradient
+    const bg = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.65);
+    if (inC) {
+      bg.addColorStop(0, 'rgba(16,185,129,0.28)');
+      bg.addColorStop(0.55, 'rgba(6,44,38,0.45)');
+      bg.addColorStop(1, 'rgba(3,9,13,0.92)');
+    } else if (f < 25) {
+      bg.addColorStop(0, 'rgba(127,29,29,0.22)');
+      bg.addColorStop(1, 'rgba(3,7,10,0.95)');
+    } else {
+      bg.addColorStop(0, 'rgba(30,41,59,0.34)');
+      bg.addColorStop(1, 'rgba(3,9,13,0.92)');
+    }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle resonance rings when approaching Middle C
+    const res = getResonancePct(f) / 100;
+    if (res > 0.35) {
+      const ringCount = inC ? 3 : 1;
+      for (let k = 0; k < ringCount; k++) {
+        const rr = 22 + ((reduced ? 0.4 : (t * 0.55 + k / ringCount) % 1)) * Math.min(w, h) * 0.48;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+        ctx.strokeStyle = inC
+          ? `rgba(52,211,153,${(1 - rr / (Math.min(w, h) * 0.58)) * 0.42})`
+          : `rgba(253,230,138,${0.12 * res})`;
+        ctx.lineWidth = inC ? 1.8 : 1.0;
+        ctx.stroke();
+      }
+    }
+
+    // Singular Pulsating Red Breath Waves (Alpha) + Beat Interference Harmonic
+    const speed = reduced ? 0.45 : (0.55 + (f / 100) * 3.0);
+    const waveCount = f >= 82 ? 2 : (f <= 20 ? 2 : 4);
+    const baseAmp = f >= 82 ? 2.2 : (f <= 12 ? 3.0 : (9 + (100 - f) * 0.16));
+    const waveFreq = 0.018 + (f / 100) * 0.042;
+
+    for (let r = 0; r < waveCount; r++) {
+      ctx.beginPath();
+      for (let x = 14; x <= w - 34; x += 5) {
+        const beat = (f >= 32 && f <= 80) ? Math.sin(x * 0.011 - t * (speed * 0.7) + r) * (inC ? 6.5 : 3.2) : 0;
+        const y = cy + (r - (waveCount - 1) / 2) * 18 + Math.sin(x * waveFreq + t * speed + r * 0.9) * baseAmp + beat;
+        if (x === 14) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = inC ? 'rgba(248,113,113,0.82)' : (f >= 82 || f <= 20 ? 'rgba(239,68,68,0.28)' : 'rgba(239,68,68,0.58)');
+      ctx.lineWidth = inC ? 2.1 : 1.35;
+      ctx.stroke();
+    }
+
+    // Drifting Omega Standing-Wave Yellow Particles (co-extensive everywhere)
+    const pAlpha = f >= 82 ? 0.28 : (f <= 12 ? 0.2 : (inC ? 0.92 : 0.72));
+    const pts = [];
+    for (let i = 0; i < L1.particles.length; i++) {
+      const p = L1.particles[i];
+      const wobble = reduced ? 0 : Math.sin(t * p.speed + p.phase) * (inC ? p.orbitR : p.orbitR * 0.45);
+      const px = 18 + p.u * (w - 58) + wobble;
+      const py = 36 + p.v * (h - 68) + (reduced ? 0 : Math.cos(t * p.speed * 0.8 + p.phase) * (inC ? 4 : 2));
+      const len = f >= 82 ? 2.2 : (3.8 + (reduced ? 2 : Math.sin(t * speed + p.phase) * (inC ? 6 : 3.2)));
+      ctx.strokeStyle = `rgba(250,204,21,${pAlpha})`;
+      ctx.lineWidth = inC ? 1.9 : 1.45;
+      ctx.beginPath();
+      ctx.moveTo(px - Math.cos(p.ang) * len, py - Math.sin(p.ang) * len);
+      ctx.lineTo(px + Math.cos(p.ang) * len, py + Math.sin(p.ang) * len);
+      ctx.stroke();
+      if (inC && i < 20) pts.push({ x: px, y: py });
+    }
+
+    // When in Middle C, draw delicate golden-emerald mutual recognition filaments
+    if (inC) {
+      ctx.lineWidth = 0.9;
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+          if (d < 56) {
+            ctx.strokeStyle = `rgba(110,231,183,${(1 - d / 56) * 0.36})`;
+            ctx.beginPath();
+            ctx.moveTo(pts[i].x, pts[i].y);
+            ctx.lineTo(pts[j].x, pts[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    // Right-edge vertical Middle C Tuning Rail directly on the canvas
+    const rx = w - 20, rTop = 34, rH = h - 62;
+    ctx.fillStyle = 'rgba(15,23,42,0.85)';
+    ctx.fillRect(rx - 4, rTop, 8, rH);
+    // Green Middle C window (32..55%)
+    const yHi = rTop + rH * (1 - 0.55);
+    const yLo = rTop + rH * (1 - 0.32);
+    ctx.fillStyle = 'rgba(16,185,129,0.75)';
+    ctx.fillRect(rx - 4, yHi, 8, yLo - yHi);
+    // Red zero danger
+    ctx.fillStyle = 'rgba(239,68,68,0.55)';
+    ctx.fillRect(rx - 4, rTop + rH * 0.72, 8, rH * 0.28);
+    // Needle thumb
+    const ny = rTop + rH * (1 - f / 100);
+    ctx.fillStyle = inC ? '#6ee7b7' : '#ffffff';
+    ctx.beginPath();
+    ctx.arc(rx, ny, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#060d10';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Top-left live indicator pill
+    ctx.fillStyle = 'rgba(6,13,16,0.82)';
+    ctx.fillRect(10, 10, inC ? 132 : 104, 20);
+    ctx.font = '700 9.5px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = inC ? '#6ee7b7' : '#e2e8f0';
+    ctx.fillText(inC ? '\u2726 TAP TO SPARK LIGHT' : `18D Freq: ${f}%`, 16, 23);
+
+    // Bottom story cue
+    ctx.font = '600 9.5px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = inC ? '#6ee7b7' : (f < 25 ? '#fca5a5' : '#cbd5e1');
+    ctx.fillText(
+      inC ? 'Alpha (Thought) Recognizes Omega (Feeling) \u2014 Tap Canvas to Spark!' :
+      (f < 25 ? 'Warning: Sliding toward zero cessation \u2014 lift back to 32\u201355%!' :
+      'Drag vertically to tune \u00B7 Red Breath & Yellow Particles interfused everywhere'),
+      cx - 8, h - 10
+    );
+  }
+
+  function drawStage2Scene(ctx, w, h, t, reduced) {
+    const cx = w / 2;
+    const oct = L1.oct;
+    const done = L1_MATCH_ITEMS.filter(x => L1.map[x.id] === x.ans).length;
+    const complete = done === 3;
+
+    // If user selected 18D/17D/16D octave lens, show that dimension's live visual!
+    if (oct === '18D') {
+      drawStage1Scene(ctx, w, h, t, reduced);
+      ctx.fillStyle = 'rgba(6,13,16,0.72)';
+      ctx.fillRect(0, 0, w, 28);
+      ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fca5a5';
+      ctx.fillText('18D Lens: Original Interfused Pool (Prior to Contact)', cx, 18);
+      return;
+    }
+    if (oct === '17D') {
+      const sep = Math.min(82, w * 0.25), y = h * 0.54;
+      const bg = ctx.createRadialGradient(cx, y, 8, cx, y, w * 0.55);
+      bg.addColorStop(0, 'rgba(30,41,59,0.5)'); bg.addColorStop(1, 'rgba(3,9,13,0.95)');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+      // Alpha standalone aura
+      const gA = ctx.createRadialGradient(cx - sep, y, 4, cx - sep, y, 48);
+      gA.addColorStop(0, 'rgba(239,68,68,0.45)'); gA.addColorStop(1, 'rgba(239,68,68,0)');
+      ctx.fillStyle = gA; ctx.beginPath(); ctx.arc(cx - sep, y, 48, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(cx - sep, y, 22 + (reduced ? 0 : Math.sin(t * 2) * 2.5), 0, Math.PI * 2); ctx.stroke();
+      // Omega standalone aura
+      const gO = ctx.createRadialGradient(cx + sep, y, 4, cx + sep, y, 48);
+      gO.addColorStop(0, 'rgba(250,204,21,0.4)'); gO.addColorStop(1, 'rgba(250,204,21,0)');
+      ctx.fillStyle = gO; ctx.beginPath(); ctx.arc(cx + sep, y, 48, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.2;
+      ctx.strokeRect(cx + sep - 22, y - 22, 44, 44);
+      // Dashed separation line
+      ctx.setLineDash([4, 5]); ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(cx, y - 50); ctx.lineTo(cx, y + 50); ctx.stroke(); ctx.setLineDash([]);
+      ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#fca5a5'; ctx.fillText('Alpha Knows Self', cx - sep, y + 40);
+      ctx.fillStyle = '#fde047'; ctx.fillText('Omega Knows Self', cx + sep, y + 40);
+      ctx.fillStyle = '#e2e8f0'; ctx.fillText('17D Lens: Standalone Self-Awareness (No Bridge Yet)', cx, 20);
+      return;
+    }
+    if (oct === '16D') {
+      const y = h * 0.56;
+      const bg = ctx.createRadialGradient(cx, y, 4, cx, y, w * 0.52);
+      bg.addColorStop(0, 'rgba(255,255,255,0.5)');
+      bg.addColorStop(0.28, 'rgba(250,204,21,0.28)');
+      bg.addColorStop(0.6, 'rgba(16,185,129,0.18)');
+      bg.addColorStop(1, 'rgba(3,9,13,0.95)');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+      const rPulse = 16 + (reduced ? 18 : ((t * 18) % 52));
+      ctx.strokeStyle = `rgba(255,255,255,${Math.max(0.05, 1 - rPulse / 68)})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, y, rPulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(239,68,68,0.85)'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(cx - 18, y, 22, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(250,204,21,0.85)'; ctx.lineWidth = 2.2;
+      ctx.strokeRect(cx - 4, y - 22, 44, 44);
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx, y, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#6ee7b7'; ctx.fillText('16D Lens: Mutual Contact Flashes Permanent Light Created', cx, 20);
+      ctx.fillStyle = '#f8fafc'; ctx.fillText('Captured Like a Photograph \u2014 Non-Degrading', cx, h - 14);
+      return;
+    }
+
+    // 15D Dual Permanent Light Bridges (Interactive Triangle)
+    const topY = 82, botY = 166;
+    const sep = Math.min(82, w * 0.25);
+    const ax = cx - sep, ox = cx + sep;
+    L1.lastNodeCoords = {
+      father: { x: ax, y: topY },
+      mother: { x: ox, y: topY },
+      christ: { x: cx, y: botY }
+    };
+
+    const bg = ctx.createRadialGradient(cx, 120, 8, cx, 120, w * 0.58);
+    if (complete) {
+      bg.addColorStop(0, 'rgba(56,189,248,0.22)');
+      bg.addColorStop(0.5, 'rgba(16,185,129,0.12)');
+      bg.addColorStop(1, 'rgba(3,9,13,0.95)');
+    } else {
+      bg.addColorStop(0, 'rgba(30,41,59,0.34)');
+      bg.addColorStop(1, 'rgba(3,9,13,0.95)');
+    }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Top-right Eternal Lock Badge
+    ctx.fillStyle = 'rgba(6,13,16,0.88)';
+    ctx.fillRect(w - 116, 8, 106, 19);
+    ctx.font = '700 9px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = complete ? '#fde047' : '#6ee7b7';
+    ctx.fillText(complete ? 'Trinity Locked \u2726' : 'Light: Permanent \u2713', w - 63, 21);
+
+    // Bridge 1 (Top): Father <-> Mother Absolute Equality -> Motivation
+    ctx.strokeStyle = complete ? '#fde68a' : 'rgba(248,250,252,0.72)';
+    ctx.lineWidth = complete ? 2.6 : 2.0;
+    ctx.beginPath(); ctx.moveTo(ax + 24, topY); ctx.lineTo(ox - 24, topY); ctx.stroke();
+    ctx.font = '700 8.5px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#e8cc88';
+    ctx.fillText('Bridge 1: Equality (Motivation)', cx, topY - 12);
+
+    // Bridge 2 (Lower diagonals): Mirrored Son/Daughter -> Only Begotten (Energy)
+    ctx.strokeStyle = L1.map.christ ? '#38bdf8' : 'rgba(232,204,136,0.68)';
+    ctx.lineWidth = L1.map.christ ? 2.8 : 1.8;
+    ctx.beginPath();
+    ctx.moveTo(ax + 12, topY + 20); ctx.lineTo(cx - 10, botY - 8);
+    ctx.moveTo(ox - 12, topY + 20); ctx.lineTo(cx + 10, botY - 8);
+    ctx.stroke();
+
+    // Living Photon/Light Packets flowing along the Dual Bridges
+    if (!reduced) {
+      L1.packets.forEach(pk => {
+        pk.t = (pk.t + pk.spd * (complete ? 1.4 : 0.9)) % 1;
+        let x, y, col;
+        if (pk.lane === 0) {
+          const u = pk.t < 0.5 ? pk.t * 2 : (1 - pk.t) * 2;
+          x = (ax + 24) + u * ((ox - 24) - (ax + 24));
+          y = topY;
+          col = '#fde047';
+        } else if (pk.lane === 1) {
+          x = (ax + 12) + pk.t * ((cx - 10) - (ax + 12));
+          y = (topY + 20) + pk.t * ((botY - 8) - (topY + 20));
+          col = L1.map.christ ? '#7dd3fc' : '#f8fafc';
+        } else {
+          x = (ox - 12) + pk.t * ((cx + 10) - (ox - 12));
+          y = (topY + 20) + pk.t * ((botY - 8) - (topY + 20));
+          col = L1.map.christ ? '#7dd3fc' : '#f8fafc';
+        }
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(x, y, complete ? 2.8 : 2.1, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    // Selection halo behind currently selected node
+    const selCoord = L1.sel ? L1.lastNodeCoords[L1.sel] : null;
+    if (selCoord && !L1.map[L1.sel]) {
+      const hr = 28 + (reduced ? 0 : Math.sin(t * 4) * 3.5);
+      ctx.strokeStyle = 'rgba(200,164,93,0.75)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.arc(selCoord.x, selCoord.y, hr, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Alpha: Red Sphere (Father / Will)
+    const pulse = 20 + (reduced ? 0 : Math.sin(t * 2.0) * 2.2);
+    if (L1.map.father) {
+      const gA = ctx.createRadialGradient(ax, topY, 3, ax, topY, 34);
+      gA.addColorStop(0, 'rgba(239,68,68,0.42)'); gA.addColorStop(1, 'rgba(239,68,68,0)');
+      ctx.fillStyle = gA; ctx.beginPath(); ctx.arc(ax, topY, 34, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = L1.map.father ? '#ef4444' : 'rgba(239,68,68,0.78)';
+    ctx.lineWidth = L1.map.father ? 2.8 : 1.7;
+    ctx.beginPath(); ctx.arc(ax, topY, pulse, 0, Math.PI * 2); ctx.stroke();
+
+    // Omega: Yellow Cube (Mother / Desire)
+    if (L1.map.mother) {
+      const gO = ctx.createRadialGradient(ox, topY, 3, ox, topY, 36);
+      gO.addColorStop(0, 'rgba(250,204,21,0.34)'); gO.addColorStop(1, 'rgba(250,204,21,0)');
+      ctx.fillStyle = gO; ctx.beginPath(); ctx.arc(ox, topY, 36, 0, Math.PI * 2); ctx.fill();
+    }
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + (reduced ? 0 : t * 0.55);
+      const r = 7 + (i % 2) * 7.5;
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(ox + Math.cos(a) * r, topY + Math.sin(a) * r, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = L1.map.mother ? '#facc15' : 'rgba(250,204,21,0.5)';
+    ctx.lineWidth = L1.map.mother ? 2.8 : 1.4;
+    ctx.strokeRect(ox - 20, topY - 20, 40, 40);
+
+    // Alpha & Omega labels
+    ctx.font = '700 9.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#fca5a5'; ctx.fillText(L1.map.father ? 'Alpha \u00B7 Will (Sphere)' : 'Father (Alpha)', ax, topY + 37);
+    ctx.fillStyle = '#fde047'; ctx.fillText(L1.map.mother ? 'Omega \u00B7 Desire (Cube)' : 'Mother (Omega)', ox, topY + 37);
+
+    // Bridge 2 / Only Begotten (Blue Straight Lines)
+    const g = ctx.createRadialGradient(cx, botY, 2, cx, botY, 32);
+    g.addColorStop(0, 'rgba(255,255,255,0.96)');
+    g.addColorStop(0.48, L1.map.christ ? 'rgba(56,189,248,0.58)' : 'rgba(232,204,136,0.42)');
+    g.addColorStop(1, 'rgba(16,185,129,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, botY, 32, 0, Math.PI * 2); ctx.fill();
+
+    if (L1.map.christ) {
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(cx - 26, botY); ctx.lineTo(cx + 26, botY);
+      ctx.moveTo(cx, botY - 14); ctx.lineTo(cx, botY + 14);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx, botY, 5.5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = L1.map.christ ? '#7dd3fc' : '#f8fafc';
+    ctx.fillText(L1.map.christ ? 'Bridge 2: Only Begotten \u00B7 Action (Lines)' : 'Bridge 2: Light Created (Tap Node)', cx, botY + 30);
   }
 
   function startL1Canvas() {
-    const s = setupCanvas('cL1V7', 214);
+    const s = setupCanvas('cL1V7', 228);
     if (!s) return;
-    const { ctx, w, h } = s;
+    const { c, ctx, w, h } = s;
+    bindCanvasInteractions(c);
     let t = 0;
+    let driftAccum = 0;
+
     function loop() {
       if (!isPaused()) {
-        t += 0.032;
-        ctx.clearRect(0, 0, w, h);
-        const cx = w / 2;
+        const reduced = prefersReducedMotion();
+        t += reduced ? 0.01 : 0.032;
 
-        if (!L1.sparkLit) {
-          // STAGE 1: Breath & Particles ALREADY INTERFUSED across the entire canvas!
-          const f = L1.freq;
-          const inC = (f >= 32 && f <= 55);
-          const cy = h / 2 + 12;
-
-          // Subtle Middle C glow backdrop when tuned into the consciousness window
-          if (inC) {
-            const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, w * 0.42);
-            g.addColorStop(0, 'rgba(16,185,129,0.22)'); g.addColorStop(1, 'rgba(16,185,129,0)');
-            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-          }
-
-          // Singular Pulsating Red Breath Waves spanning full width (co-extensive)
-          const waveCount = f >= 82 ? 1 : (f <= 20 ? 2 : 4);
-          const speed = 0.4 + (f / 100) * 3.2;
-          const amp = f >= 82 ? 1.5 : (f <= 12 ? 2.5 : (8 + (100 - f) * 0.16));
-          for (let r = 0; r < waveCount; r++) {
-            ctx.beginPath();
-            for (let x = 14; x <= w - 14; x += 6) {
-              const y = cy + (r - (waveCount - 1) / 2) * 20 + Math.sin(x * (0.018 + f * 0.0008) + t * speed + r) * amp;
-              if (x === 14) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        // Entropy Drift mini-challenge: smoothly slides frequency down toward zero
+        if (!L1.sparkLit && L1.driftActive) {
+          driftAccum += 1;
+          if (driftAccum >= 5) {
+            driftAccum = 0;
+            if (L1.freq > 0) {
+              L1.freq = Math.max(0, L1.freq - 1);
+              const sl = document.getElementById('l1v7FreqSlider');
+              if (sl) sl.value = L1.freq;
+              synth.updateDrone();
+              syncStageA();
+            } else {
+              L1.driftActive = false;
+              syncStageA();
             }
-            ctx.strokeStyle = f >= 82 ? 'rgba(239,68,68,0.28)' : (f <= 20 ? 'rgba(239,68,68,0.25)' : 'rgba(239,68,68,0.68)');
-            ctx.lineWidth = inC ? 2.0 : 1.3;
-            ctx.stroke();
           }
+        }
 
-          // Countless Chaotic Standing-Wave Yellow Tiny Particles co-located everywhere in the Breath
-          const pAlpha = f >= 82 ? 0.25 : (f <= 12 ? 0.18 : 0.85);
-          for (let i = 0; i < 34; i++) {
-            const px = 22 + ((i * 73) % (w - 44));
-            const py = 46 + ((i * 47) % (h - 74));
-            const ang = (i * 1.1) % Math.PI;
-            const len = f >= 82 ? 2 : (4 + Math.sin(t * speed + i) * (inC ? 6 : 3.5));
-            ctx.strokeStyle = `rgba(250,204,21,${pAlpha})`;
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.moveTo(px - Math.cos(ang) * len, py - Math.sin(ang) * len);
-            ctx.lineTo(px + Math.cos(ang) * len, py + Math.sin(ang) * len);
-            ctx.stroke();
-          }
-
-          // Top-right Frequency Gauge
-          const mw = 96, mx = w - mw - 10, my = 10;
-          ctx.fillStyle = 'rgba(6,13,16,0.86)'; ctx.fillRect(mx - 4, my - 2, mw + 8, 22);
-          ctx.fillStyle = '#1e293b'; ctx.fillRect(mx, my + 11, mw, 4.5);
-          ctx.fillStyle = inC ? '#10b981' : (f < 32 ? '#ef4444' : '#f59e0b');
-          ctx.fillRect(mx, my + 11, mw * (f / 100), 4.5);
-          ctx.font = '700 9px sans-serif'; ctx.textAlign = 'left';
-          ctx.fillStyle = inC ? '#6ee7b7' : '#e2e8f0';
-          ctx.fillText(inC ? 'Middle C Band!' : `18D Freq: ${f}%`, mx, my + 8);
-
-          // Bottom Interfusion Note
-          ctx.font = '600 9.5px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillStyle = inC ? '#6ee7b7' : '#94a3b8';
-          ctx.fillText(inC ? 'Alpha (Thought) Recognizes Omega (Feeling) \u2014 Ready to Spark!' : 'Red Breath & Yellow Particles Interfused Everywhere (No Contact Yet)', cx, h - 8);
+        ctx.clearRect(0, 0, w, h);
+        if (!L1.sparkLit) {
+          drawStage1Scene(ctx, w, h, t, reduced);
         } else {
-          // STAGE 2: 15D Dual Permanent Light Bridges (3-Point Triangle — Zero Label Overlap)
-          const topY = 82, botY = 160;
-          const sep = Math.min(80, w * 0.24);
-          const ax = cx - sep, ox = cx + sep;
+          drawStage2Scene(ctx, w, h, t, reduced);
+        }
 
-          // Top-right Eternal Lock Badge
-          ctx.fillStyle = 'rgba(6,13,16,0.86)'; ctx.fillRect(w - 112, 8, 102, 18);
-          ctx.font = '700 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#6ee7b7';
-          ctx.fillText('Light: Permanent \u2713', w - 61, 20);
+        // Expanding tap/match ripple
+        if (L1.rippleT > 0.01) {
+          L1.rippleT = Math.max(0, L1.rippleT - 0.035);
+          const rr = 14 + (1 - L1.rippleT) * 58;
+          ctx.strokeStyle = L1.rippleColor;
+          ctx.globalAlpha = L1.rippleT * 0.85;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(L1.rippleX, L1.rippleY, rr, 0, Math.PI * 2); ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
 
-          // Bridge 1 (Top): Father <-> Mother Absolute Equality Agreement -> Motivation
-          ctx.strokeStyle = 'rgba(248,250,252,0.75)'; ctx.lineWidth = 2.0;
-          ctx.beginPath(); ctx.moveTo(ax + 24, topY); ctx.lineTo(ox - 24, topY); ctx.stroke();
-          ctx.font = '700 8.5px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#e8cc88';
-          ctx.fillText('Bridge 1: Equality (Motivation)', cx, topY - 10);
-
-          // Bridge 2 (Lower diagonals): Mirrored Son/Daughter Subset -> Only Begotten (Energy)
-          ctx.strokeStyle = L1.map.christ ? '#38bdf8' : 'rgba(232,204,136,0.72)';
-          ctx.lineWidth = L1.map.christ ? 2.6 : 1.7;
-          ctx.beginPath();
-          ctx.moveTo(ax + 12, topY + 20); ctx.lineTo(cx - 10, botY - 8);
-          ctx.moveTo(ox - 12, topY + 20); ctx.lineTo(cx + 10, botY - 8);
-          ctx.stroke();
-
-          // Alpha: Red Sphere (Father / Will)
-          const pulse = 20 + Math.sin(t * 1.8) * 2.2;
-          ctx.strokeStyle = L1.map.father ? '#ef4444' : 'rgba(239,68,68,0.75)';
-          ctx.lineWidth = L1.map.father ? 2.8 : 1.6;
-          ctx.beginPath(); ctx.arc(ax, topY, pulse, 0, Math.PI * 2); ctx.stroke();
-
-          // Omega: Yellow Cube (Mother / Desire)
-          for (let i = 0; i < 10; i++) {
-            const a = (i / 10) * Math.PI * 2 + t * 0.5;
-            const r = 8 + (i % 2) * 7;
-            ctx.fillStyle = '#facc15';
-            ctx.beginPath(); ctx.arc(ox + Math.cos(a) * r, topY + Math.sin(a) * r, 1.8, 0, Math.PI * 2); ctx.fill();
+        // Spark particle burst overlay
+        if (L1.sparks.length) {
+          for (let i = L1.sparks.length - 1; i >= 0; i--) {
+            const sp = L1.sparks[i];
+            sp.x += sp.vx;
+            sp.y += sp.vy;
+            sp.vx *= 0.96;
+            sp.vy *= 0.96;
+            sp.life -= sp.decay;
+            if (sp.life <= 0) { L1.sparks.splice(i, 1); continue; }
+            ctx.globalAlpha = sp.life;
+            ctx.fillStyle = sp.color;
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r * sp.life, 0, Math.PI * 2); ctx.fill();
           }
-          ctx.strokeStyle = L1.map.mother ? '#facc15' : 'rgba(250,204,21,0.42)';
-          ctx.lineWidth = L1.map.mother ? 2.8 : 1.3;
-          ctx.strokeRect(ox - 20, topY - 20, 40, 40);
+          ctx.globalAlpha = 1;
+        }
 
-          // Alpha & Omega labels directly under their shapes
-          ctx.font = '700 9.5px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillStyle = '#fca5a5'; ctx.fillText(L1.map.father ? 'Alpha \u00B7 Will (Sphere)' : 'Father (Alpha)', ax, topY + 36);
-          ctx.fillStyle = '#fde047'; ctx.fillText(L1.map.mother ? 'Omega \u00B7 Desire (Cube)' : 'Mother (Omega)', ox, topY + 36);
-
-          // Centered BELOW: Bridge 2 / Light Created -> Only Begotten (Blue Straight Lines)
-          const g = ctx.createRadialGradient(cx, botY, 2, cx, botY, 28);
-          g.addColorStop(0, 'rgba(255,255,255,0.96)');
-          g.addColorStop(0.5, L1.map.christ ? 'rgba(56,189,248,0.48)' : 'rgba(232,204,136,0.42)');
-          g.addColorStop(1, 'rgba(16,185,129,0)');
-          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, botY, 28, 0, Math.PI * 2); ctx.fill();
-
-          if (L1.map.christ) {
-            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4;
-            ctx.beginPath();
-            ctx.moveTo(cx - 22, botY); ctx.lineTo(cx + 22, botY);
-            ctx.moveTo(cx, botY - 12); ctx.lineTo(cx, botY + 12);
-            ctx.stroke();
-          }
-          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx, botY, 5.5, 0, Math.PI * 2); ctx.fill();
-
-          ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillStyle = L1.map.christ ? '#7dd3fc' : '#f8fafc';
-          ctx.fillText(L1.map.christ ? 'Bridge 2: Only Begotten \u00B7 Action (Lines)' : 'Bridge 2: Light Created (Permanent)', cx, botY + 28);
+        // Photographic flash decay when Light Created sparks
+        if (L1.flashAlpha > 0.01) {
+          ctx.fillStyle = `rgba(255,253,240,${L1.flashAlpha})`;
+          ctx.fillRect(0, 0, w, h);
+          L1.flashAlpha *= 0.89;
         }
       }
       animId = requestAnimationFrame(loop);
@@ -12473,6 +13379,7 @@ function startCoreLabCanvas() {
   };
 
   function renderStep3Quiz(body) {
+    cleanupAudioAndDrift();
     const allOk = L1_QUIZ.every((item, idx) => L1.quiz[idx] === item.a);
     if (allOk) completeLesson('t1_l1');
     body.innerHTML = `
@@ -12502,7 +13409,7 @@ function startCoreLabCanvas() {
   }
 
   // -------------------------------------------------------------------------
-  // Hook renderCoreTrack1to3 for ALL 4 steps of t1_l1 & reset in openPlayer
+  // Hook renderCoreTrack1to3 for ALL 4 steps of t1_l1 & reset/cleanup
   // -------------------------------------------------------------------------
   const prevRenderCore = window.renderCoreTrack1to3;
   if (typeof prevRenderCore === 'function') {
@@ -12512,6 +13419,9 @@ function startCoreLabCanvas() {
         if (s === 1) { renderStep1(body); return; }
         if (s === 3) { renderStep3Quiz(body); return; }
         // s === 2 falls through to standard Step 3 renderer using our upgraded 3-card SOURCES['starrgram_01']!
+        cleanupAudioAndDrift();
+      } else {
+        cleanupAudioAndDrift();
       }
       return prevRenderCore(body, id, s);
     };
@@ -12521,7 +13431,16 @@ function startCoreLabCanvas() {
   if (typeof prevOpen === 'function') {
     window.openPlayer = function(id) {
       if (id === 't1_l1') resetL1();
+      else cleanupAudioAndDrift();
       return prevOpen(id);
+    };
+  }
+
+  const prevClose = window.closePlayer;
+  if (typeof prevClose === 'function') {
+    window.closePlayer = function() {
+      cleanupAudioAndDrift();
+      return prevClose.apply(this, arguments);
     };
   }
 })();
@@ -19055,9 +19974,13 @@ function startCoreLabCanvas() {
     return 'obsidian';
   }
 
+  const THEME_COLORS = { obsidian: '#060d10', midnight: '#080f24', sepia: '#f4ecdc', day: '#f1f5f9' };
+
   function applySuiteTheme(themeId, persist) {
     const valid = THEMES.some(x => x.id === themeId) ? themeId : 'obsidian';
     document.documentElement.setAttribute('data-theme', valid);
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.setAttribute('content', THEME_COLORS[valid] || '#060d10');
     if (persist) {
       try { localStorage.setItem(THEME_KEY, valid); } catch (e) {}
     }

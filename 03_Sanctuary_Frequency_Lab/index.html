@@ -322,8 +322,33 @@
     }
     .field-input:focus { border-color: var(--gold); }
 
-    input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; min-height: 36px; height: 36px;
+      background: transparent; outline: none; cursor: pointer; touch-action: pan-y; accent-color: var(--gold); margin: 0;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      width: 100%; height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.28);
+    }
+    input[type="range"]::-moz-range-track {
+      width: 100%; height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.28);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin-top: -8px;
+      border-radius: 50%; background: #f8fafc; border: 3px solid var(--gold);
+      box-shadow: 0 0 8px rgba(200, 164, 93, 0.55); cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px; height: 22px; border-radius: 50%; background: #f8fafc;
+      border: 3px solid var(--gold); box-shadow: 0 0 8px rgba(200, 164, 93, 0.55); cursor: pointer;
+      box-sizing: border-box;
+    }
     input[type="range"].emerald-range { accent-color: var(--emerald); }
+    input[type="range"].emerald-range::-webkit-slider-thumb {
+      border-color: var(--emerald); box-shadow: 0 0 8px rgba(16, 185, 129, 0.55);
+    }
+    input[type="range"].emerald-range::-moz-range-thumb {
+      border-color: var(--emerald); box-shadow: 0 0 8px rgba(16, 185, 129, 0.55);
+    }
 
     .badge {
       display: inline-flex;
@@ -3409,7 +3434,7 @@
     }
 
     function getServiceWorkerContent() {
-      return "const CACHE_NAME = 'sanctuary-frequency-lab-v3-7';\n" +
+      return "const CACHE_NAME = 'sanctuary-frequency-lab-v3-8';\n" +
         "const ASSETS = ['./', './index.html', './manifest.json', './tracks_manifest.json'];\n" +
         "self.addEventListener('install', (e) => {\n" +
         "  e.waitUntil(caches.open(CACHE_NAME).then((c) => Promise.allSettled(ASSETS.map((u) => c.add(u)))).then(() => self.skipWaiting()));\n" +
@@ -3419,8 +3444,11 @@
         "});\n" +
         "self.addEventListener('fetch', (e) => {\n" +
         "  if (e.request.method !== 'GET' || !e.request.url.startsWith('http')) return;\n" +
+        "  const url = new URL(e.request.url);\n" +
+        "  const isNav = e.request.mode === 'navigate' || url.pathname.endsWith('.html');\n" +
+        "  const cacheKey = isNav ? (url.origin + url.pathname) : e.request;\n" +
         "  e.respondWith(fetch(e.request).then((res) => {\n" +
-        "    if (res && res.ok) { const cp = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(e.request, cp)); }\n" +
+        "    if (res && res.ok) { const cp = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(cacheKey, cp)); }\n" +
         "    return res;\n" +
         "  }).catch(() => caches.match(e.request, { ignoreSearch: true })));\n" +
         "});\n";

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'the-cubit-pwa-v36';
+const CACHE_NAME = 'the-cubit-pwa-v38';
 const CORE_ASSETS = [
   "./",
   "./index.html",
