@@ -232,6 +232,18 @@
   .install-step { display: flex; align-items: center; gap: 9px; background: var(--pill-bg); border: 1.5px solid var(--shell-border); border-radius: 13px; padding: 8px 10px; font-size: 0.78rem; line-height: 1.3; font-weight: 600; color: var(--text-main); }
   .install-step-ico { width: 28px; height: 28px; border-radius: 9px; background: var(--card-bg); display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem; flex-shrink: 0; border: 1px solid var(--shell-border); }
   .install-installed-note { background: linear-gradient(135deg, #e8f9f1, #f5efff); border: 1.5px solid #9ad9be; color: #265947; border-radius: 13px; padding: 10px 12px; font-size: 0.8rem; font-weight: 800; text-align: center; }
+  .save-big-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 4px; }
+  .save-big-btn { min-height: 46px; border-radius: 14px; border: 2px solid var(--shell-border); background: var(--card-bg); color: var(--text-main); font: inherit; font-weight: 800; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; padding: 8px 10px; box-shadow: 0 3px 8px rgba(130, 82, 108, 0.08); }
+  .save-big-btn.primary { background: linear-gradient(135deg, #ff9ebb, #ff7da8); border-color: #ff7da8; color: #fff; }
+  .save-big-btn:active { transform: scale(0.96); }
+  .code-toggle-link { background: none; border: none; color: var(--text-muted); font: inherit; font-size: 0.72rem; font-weight: 700; cursor: pointer; padding: 4px 2px; text-decoration: underline; align-self: flex-start; }
+  .code-drawer { display: none; flex-direction: column; gap: 6px; background: var(--pill-bg); border: 1.5px dashed var(--shell-border); border-radius: 12px; padding: 8px; margin-top: 2px; }
+  .code-drawer.open { display: flex; }
+  .restore-preview { display: none; flex-direction: column; gap: 6px; background: linear-gradient(135deg, #fff6fb, #f3efff); border: 2px solid #f0b5cc; border-radius: 14px; padding: 10px; margin-top: 6px; text-align: center; }
+  .restore-preview.show { display: flex; }
+  .restore-preview-title { font-size: 0.8rem; font-weight: 800; color: var(--text-main); }
+  .restore-preview-stats { font-size: 0.76rem; font-weight: 700; color: var(--pink-dark); }
+  .restore-preview-actions { display: flex; gap: 7px; justify-content: center; margin-top: 2px; }
   .wish-row {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     font-size: 0.72rem; font-weight: 700; padding: 4px 8px; border-radius: 11px; background: var(--pill-bg);
@@ -690,14 +702,32 @@
       <button class="comfort-chip" id="sleepHintToggle" type="button" aria-pressed="true">Sleep Hint: On</button>
     </div>
     <div class="backup-zone" id="backupZone" style="display:none;">
-      <span class="coat-label" style="text-align:left;margin-bottom:2px;">Backup / Restore (MOCHI4 &amp; MOCHI3)</span>
-      <textarea class="backup-code" id="backupInput" placeholder="Tap Export to generate a code, or paste one to restore..." aria-label="Save backup code"></textarea>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
-        <div style="display:flex;gap:6px;">
-          <button class="btn-soft" id="exportSaveBtn" type="button">Export Code</button>
-          <button class="btn-soft" id="importSaveBtn" type="button">Restore Code</button>
+      <span class="coat-label" style="text-align:left;margin-bottom:2px;">Keep Your Bunny Safe</span>
+      <div class="save-big-row">
+        <button class="save-big-btn primary" id="saveFileBtn" type="button">💾 Save My Bunny</button>
+        <button class="save-big-btn" id="loadFileBtn" type="button">📂 Load My Bunny</button>
+      </div>
+      <input type="file" id="loadFileInput" accept=".mochi,.json,text/plain" style="display:none;" aria-label="Choose bunny save file" />
+      <div class="restore-preview" id="restorePreview" role="region" aria-label="Confirm bunny restore">
+        <div class="restore-preview-title" id="restorePreviewTitle">Load this bunny?</div>
+        <div class="restore-preview-stats" id="restorePreviewStats"></div>
+        <div class="restore-preview-actions">
+          <button class="btn-primary" id="confirmRestoreBtn" type="button" style="min-height:44px;padding:8px 14px;">Yes, Load!</button>
+          <button class="btn-soft" id="cancelRestoreBtn" type="button" style="min-height:44px;padding:8px 14px;">Cancel</button>
         </div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;"><button class="btn-soft" id="openInstallBtn" type="button">Install App</button><button class="btn-soft" id="replayTutBtn" type="button">Guide</button><button class="btn-danger" id="openResetBtn" type="button">Reset</button></div>
+      </div>
+      <button class="code-toggle-link" id="toggleCodeBackupBtn" type="button" aria-expanded="false">Or use a text code ▾</button>
+      <div class="code-drawer" id="codeDrawer">
+        <textarea class="backup-code" id="backupInput" placeholder="Tap Copy Code to save, or paste a friend's code here..." aria-label="Bunny text code"></textarea>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-soft" id="exportSaveBtn" type="button" style="min-height:44px;flex:1;">Copy Code</button>
+          <button class="btn-soft" id="importSaveBtn" type="button" style="min-height:44px;flex:1;">Restore from Code</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px;">
+        <button class="btn-soft" id="openInstallBtn" type="button">Install App</button>
+        <button class="btn-soft" id="replayTutBtn" type="button">Guide</button>
+        <button class="btn-danger" id="openResetBtn" type="button">Reset</button>
       </div>
       <div class="backup-msg" id="backupMsg" role="status" aria-live="polite"></div>
     </div>
@@ -1159,7 +1189,7 @@
   const OVERSTIM_BREATHER_S = 2.0;
   const MAX_SCRITCH_BURST = 5;
   const GENTLE_REWARD_INTERVAL_S = 0.9;
-  const DAILY_PET_XP_CAP = 120;
+  const DAILY_PET_XP_CAP = 500;
 
   const catchGame = { score: 0, hearts: 3, timeLeft: 30, bunnyX: 0.5, targetX: 0.5, facing: 1, items: [], spawnTimer: 0, hurtTimer: 0, combo: 0, feverTimer: 0, goldStars: 0, hintShown: false, keys: { left: false, right: false } };
   const hopGame = { score: 0, hearts: 3, timeLeft: 32, dist: 0, speed: 210, y: 0, vy: 0, jumpsUsed: 0, flipAngle: 0, hurtTimer: 0, obstacles: [], collectibles: [], spawnObs: 1.0, spawnCol: 0.6, bonusStars: 0, hintShown: false };
@@ -1927,24 +1957,26 @@
     else if (zone === 'cheeks') { setExpr('happy', 1.9); if (!quiet) spawnBurst(px, py - 10, 'heart', 4); msg = 'Squishy cheek rubs! So blushy♡'; }
     else if (zone === 'belly') { setExpr('surprised', 0.9); if (!quiet) triggerHop(0.85); if (!quiet) spawnBurst(px, py - 12, 'music', 3); msg = 'Eep! Belly tickle binky hop!'; }
     else { setExpr('happy', 1.8); if (!quiet) triggerHop(0.42); if (!quiet) spawnBurst(px, py - 12, 'heart', 3); }
+    // Petting stars ALWAYS flow cleanly (never blocked by daily Bond XP cap!)
+    let finalMsg = msg;
+    if (isQuickScritch) {
+      state.stars += 2;
+      addPopup(px, py - 24, 'Quick Scritch! +2★', '#d97a00');
+      finalMsg = 'Ooh! Cute quick scritches!! ✨';
+    } else {
+      state.stars += 1;
+      addPopup(px, py - 24, '+1 ★', '#cf8400');
+    }
     resetPetDailyCapIfNeeded();
     if (state.petXpToday < DAILY_PET_XP_CAP) {
       const xpGain = isQuickScritch ? 3 : 2;
-      state.petXpToday += xpGain; gainXp(xpGain);
-      if (isQuickScritch) {
-        state.stars += 2;
-        addPopup(px, py - 24, 'Quick Scritch! +2★', '#d97a00');
-        showSpeech('Ooh! Cute quick scritches!! ✨', 1400);
-      } else if (quiet) {
-        state.stars += 1; addPopup(px, py - 24, '+1 ★', '#cf8400');
-      } else if (anim.petStreak % 2 === 0) {
-        state.stars += 1; addPopup(px, py - 24, '+1 ★', '#cf8400');
-      }
+      state.petXpToday += xpGain;
+      gainXp(xpGain);
     } else if (petState.capNotifiedDate !== todayKey()) {
       petState.capNotifiedDate = todayKey();
-      showSpeech(`${state.name} is sleepy from cuddles! (Daily XP cap reached)`, 2600);
+      finalMsg = `${state.name} is sleepy from cuddles! (Daily Bond XP cap reached — still giving ★!)`;
     }
-    showSpeech(msg, 1700); checkTutorialEvent('pet'); updateUI(); saveState();
+    showSpeech(finalMsg, 1700); checkTutorialEvent('pet'); updateUI(); saveState();
   }
 
   function doClean() {
@@ -2777,13 +2809,119 @@
     renderCoatSwatches(); if (typeof updateNameInstallHint === 'function') updateNameInstallHint(); nameModal.classList.add('open'); resizeCanvas();
   }
 
+  const saveFileBtn = document.getElementById('saveFileBtn');
+  const loadFileBtn = document.getElementById('loadFileBtn');
+  const loadFileInput = document.getElementById('loadFileInput');
+  const restorePreview = document.getElementById('restorePreview');
+  const restorePreviewTitle = document.getElementById('restorePreviewTitle');
+  const restorePreviewStats = document.getElementById('restorePreviewStats');
+  const confirmRestoreBtn = document.getElementById('confirmRestoreBtn');
+  const cancelRestoreBtn = document.getElementById('cancelRestoreBtn');
+  const toggleCodeBackupBtn = document.getElementById('toggleCodeBackupBtn');
+  const codeDrawer = document.getElementById('codeDrawer');
+  let pendingRestoreState = null;
+
+  function parseBunnySaveText(rawText) {
+    const clean = String(rawText || '').trim();
+    if (!clean) throw new Error('Empty save');
+    if (clean.startsWith(BACKUP_PREFIX) || clean.startsWith(LEGACY_BACKUP_PREFIX)) {
+      return decodeSave(clean);
+    }
+    const parsed = JSON.parse(clean);
+    if (!parsed || typeof parsed !== 'object' || !parsed.name) throw new Error('Not a bunny save');
+    return migrateState(parsed);
+  }
+  function queueRestorePreview(candidate) {
+    pendingRestoreState = candidate;
+    const bi = getBondInfo(candidate.xp);
+    if (restorePreviewTitle) restorePreviewTitle.textContent = `Load ${candidate.name}?`;
+    if (restorePreviewStats) restorePreviewStats.textContent = `Bond Lv.${bi.level}  •  ★ ${candidate.stars}`;
+    if (restorePreview) restorePreview.classList.add('show');
+    if (backupMsg) backupMsg.textContent = 'Tap "Yes, Load!" to switch to this bunny.';
+  }
+  function clearRestorePreview() {
+    pendingRestoreState = null;
+    if (restorePreview) restorePreview.classList.remove('show');
+  }
+  if (saveFileBtn) saveFileBtn.addEventListener('click', () => {
+    try {
+      const slug = (state.name || 'mochi').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'mochi';
+      const content = JSON.stringify(state, null, 2);
+      const blob = new Blob([content], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `${slug}-bunny-save.mochi`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+      backupMsg.textContent = 'Saved! Keep this file safe to move your bunny!';
+      sfx.buy();
+    } catch (_) {
+      backupMsg.textContent = 'Hmm, could not save the file right now.';
+    }
+  });
+  if (loadFileBtn && loadFileInput) loadFileBtn.addEventListener('click', () => {
+    clearRestorePreview();
+    loadFileInput.value = '';
+    loadFileInput.click();
+  });
+  if (loadFileInput) loadFileInput.addEventListener('change', (e) => {
+    const file = e && e.target && e.target.files ? e.target.files[0] : null;
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const candidate = parseBunnySaveText(reader.result);
+        queueRestorePreview(candidate);
+        sfx.click();
+      } catch (_) {
+        clearRestorePreview();
+        backupMsg.textContent = "Hmm, that file isn't a bunny save yet!";
+      }
+    };
+    reader.onerror = () => {
+      clearRestorePreview();
+      backupMsg.textContent = "Hmm, that file isn't a bunny save yet!";
+    };
+    reader.readAsText(file);
+  });
+  if (confirmRestoreBtn) confirmRestoreBtn.addEventListener('click', () => {
+    if (!pendingRestoreState) return;
+    state = pendingRestoreState;
+    state.initialized = true;
+    clearRestorePreview();
+    saveState(); updateUI(); renderShop(); renderAlbum();
+    sfx.fanfare(); spawnBurst(canvasW * 0.5, canvasH * 0.45, 'sparkle', 14);
+    nameModal.classList.remove('open');
+    showSpeech(`Welcome back, ${state.name}!`, 2800);
+    backupMsg.textContent = `Welcome back, ${state.name}!`;
+  });
+  if (cancelRestoreBtn) cancelRestoreBtn.addEventListener('click', () => {
+    clearRestorePreview();
+    backupMsg.textContent = 'Kept your current bunny safe!';
+    sfx.click();
+  });
+  if (toggleCodeBackupBtn && codeDrawer) toggleCodeBackupBtn.addEventListener('click', () => {
+    const open = codeDrawer.classList.toggle('open');
+    toggleCodeBackupBtn.setAttribute('aria-expanded', String(open));
+    toggleCodeBackupBtn.textContent = open ? 'Or use a text code ▴' : 'Or use a text code ▾';
+    sfx.click();
+  });
   exportSaveBtn.addEventListener('click', () => {
-    try { const code = encodeSave(state); backupInput.value = code; backupInput.select(); try { navigator.clipboard.writeText(code).catch(() => document.execCommand('copy')); } catch (_) { try { document.execCommand('copy'); } catch (__) {} } backupMsg.textContent = 'MOCHI4 backup code copied!'; }
-    catch (_) { backupMsg.textContent = 'Could not generate backup code.'; }
+    try {
+      const code = encodeSave(state); backupInput.value = code; backupInput.select();
+      try { navigator.clipboard.writeText(code).catch(() => document.execCommand('copy')); } catch (_) { try { document.execCommand('copy'); } catch (__) {} }
+      backupMsg.textContent = 'Text code copied! Keep it somewhere safe!';
+    } catch (_) { backupMsg.textContent = 'Could not make a text code right now.'; }
   });
   importSaveBtn.addEventListener('click', () => {
-    try { state = decodeSave(backupInput.value); state.initialized = true; saveState(); updateUI(); renderShop(); renderAlbum(); backupMsg.textContent = `Restored ${state.name}!`; sfx.buy(); }
-    catch (_) { backupMsg.textContent = 'Invalid code — paste a MOCHI4: or MOCHI3: string.'; }
+    try {
+      const candidate = parseBunnySaveText(backupInput.value);
+      queueRestorePreview(candidate);
+      sfx.click();
+    } catch (_) {
+      clearRestorePreview();
+      backupMsg.textContent = "Hmm, that text code isn't a bunny save yet!";
+    }
   });
   downloadPolaroidBtn.addEventListener('click', () => {
     try {
