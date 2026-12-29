@@ -1111,10 +1111,15 @@
   const petState = {
     active: false, pointerId: null, x: 0, y: 0, lastX: 0, lastY: 0, lastT: 0,
     zone: 'head', distAccum: 0, emitTimer: 0, soundTimer: 0,
-    gentleXpTimer: 0, roughTime: 0, roughPenaltyTimer: 0, isRough: false,
+    gentleXpTimer: 0, roughTime: 0, roughPenaltyTimer: 0, roughWarn: false, isRough: false,
+    smoothSpeed: 0, capNotifiedDate: '',
     trail: []
   };
-  const ROUGH_SPEED_PX_S = 420;
+  const ROUGH_SPEED_PX_S = 950;
+  const ROUGH_WARN_S = 0.25;
+  const ROUGH_TRIGGER_S = 0.55;
+  const ROUGH_PENALTY_INTERVAL_S = 1.2;
+  const GENTLE_REWARD_INTERVAL_S = 0.9;
   const DAILY_PET_XP_CAP = 120;
 
   const catchGame = { score: 0, hearts: 3, timeLeft: 30, bunnyX: 0.5, targetX: 0.5, facing: 1, items: [], spawnTimer: 0, hurtTimer: 0, combo: 0, feverTimer: 0, goldStars: 0, hintShown: false, keys: { left: false, right: false } };
@@ -1751,25 +1756,34 @@
     const t = todayKey();
     if (state.petXpDate !== t) { state.petXpDate = t; state.petXpToday = 0; }
   }
-  function applyPetRub(px, py, zone, isContinuous, speedPxPerSec = 0) {
+  function applyPetRub(px, py, zone, isContinuous, speedPxPerSec = 0, dtS = 0.016) {
     if (mode !== 'hutch') return;
+    const safeDt = clamp(dtS || 0.016, 0.016, 0.25);
     const normSpeed = speedPxPerSec * (390 / Math.max(240, canvasW));
+    if (isContinuous) {
+      petState.smoothSpeed = petState.smoothSpeed > 0
+        ? petState.smoothSpeed * 0.72 + normSpeed * 0.28
+        : normSpeed;
+    } else {
+      petState.smoothSpeed = 0;
+    }
     const m = getHutchBunnyMetrics();
     const nx = clamp((px - m.cx) / (56 * m.s), -1, 1);
 
-    if (isContinuous && normSpeed >= ROUGH_SPEED_PX_S) {
-      petState.roughTime += 0.08;
-      if (petState.roughTime >= 0.25) {
+    if (isContinuous && petState.smoothSpeed >= ROUGH_SPEED_PX_S) {
+      petState.roughTime += safeDt;
+      if (petState.roughTime >= ROUGH_TRIGGER_S) {
         petState.isRough = true;
+        petState.roughWarn = false;
         anim.earFlop = 0.42; anim.leanX = -nx * 0.12; anim.petSquish = 0.90;
         setExpr('dizzy', 0.9);
         if (petState.soundTimer <= 0) {
-          petState.soundTimer = 0.52;
+          petState.soundTimer = 0.65;
           sfx.grumpy(); haptic(14);
-          showSpeech('Whoa, too fast! Gentle please!', 1600);
+          showSpeech('Too fast! Gentle please!', 1600);
         }
         if (petState.roughPenaltyTimer <= 0) {
-          petState.roughPenaltyTimer = 0.9;
+          petState.roughPenaltyTimer = ROUGH_PENALTY_INTERVAL_S;
           if (state.stars > 0) {
             state.stars = Math.max(0, state.stars - 1);
             addPopup(px, py - 24, '-1 ★', '#d94862');
@@ -1777,12 +1791,20 @@
           state.happy = clamp(state.happy - 1, 0, 100);
           updateUI(); saveState();
         }
-        petState.trail.push({ x: px, y: py, life: 0.28, maxLife: 0.28, sz: 9, rough: true });
+        petState.trail.push({ x: px, y: py, life: 0.30, maxLife: 0.30, sz: 10, rough: true, warn: false });
+        if (petState.trail.length > 26) petState.trail.shift();
+        return;
+      } else if (petState.roughTime >= ROUGH_WARN_S) {
+        petState.roughWarn = true;
+        petState.isRough = false;
+        anim.earFlop = 0.28; anim.leanX = nx * 0.05; anim.petSquish = 0.93;
+        petState.trail.push({ x: px, y: py, life: 0.34, maxLife: 0.34, sz: 11, rough: false, warn: true });
         if (petState.trail.length > 26) petState.trail.shift();
         return;
       }
     } else {
-      petState.roughTime = Math.max(0, petState.roughTime - 0.12);
+      petState.roughTime = Math.max(0, petState.roughTime - safeDt * 1.8);
+      petState.roughWarn = false;
       petState.isRough = false;
     }
 
@@ -1795,7 +1817,7 @@
     else if (zone === 'belly' && !isContinuous) { setExpr('surprised', 0.85); triggerHop(0.88); }
     else { setExpr('happy', 1.4); if (zone === 'ears') anim.earWiggle = Math.max(anim.earWiggle, 1.0); }
 
-    petState.trail.push({ x: px, y: py, life: 0.42, maxLife: 0.42, sz: 10 + Math.random() * 5, rough: false });
+    petState.trail.push({ x: px, y: py, life: 0.42, maxLife: 0.42, sz: 10 + Math.random() * 5, rough: false, warn: false });
     if (petState.trail.length > 26) petState.trail.shift();
 
     if (petState.emitTimer <= 0) {
@@ -1808,8 +1830,8 @@
       if (isContinuous) sfx.purr(zone === 'ears' ? 1.15 : zone === 'belly' ? 1.25 : 1.0);
       else sfx.pet();
     }
-    if (!isContinuous || (petState.distAccum >= 48 && petState.gentleXpTimer <= 0)) {
-      if (isContinuous) { petState.distAccum = 0; petState.gentleXpTimer = 1.2; }
+    if (!isContinuous || (petState.gentleXpTimer <= 0 && petState.smoothSpeed < ROUGH_SPEED_PX_S)) {
+      if (isContinuous) { petState.distAccum = 0; petState.gentleXpTimer = GENTLE_REWARD_INTERVAL_S; }
       doPetAt(px, py, zone, isContinuous);
     }
   }
@@ -1829,9 +1851,16 @@
     else { setExpr('happy', 1.8); if (!quiet) triggerHop(0.42); if (!quiet) spawnBurst(px, py - 12, 'heart', 3); }
     resetPetDailyCapIfNeeded();
     if (state.petXpToday < DAILY_PET_XP_CAP) {
-      const xpGain = quiet ? 1 : 2;
+      const xpGain = 2;
       state.petXpToday += xpGain; gainXp(xpGain);
-      if (!quiet && anim.petStreak % 4 === 0) { state.stars += 1; addPopup(px, py - 24, '+1 ★', '#cf8400'); }
+      if (quiet) {
+        state.stars += 1; addPopup(px, py - 24, '+1 ★', '#cf8400');
+      } else if (anim.petStreak % 2 === 0) {
+        state.stars += 1; addPopup(px, py - 24, '+1 ★', '#cf8400');
+      }
+    } else if (petState.capNotifiedDate !== todayKey()) {
+      petState.capNotifiedDate = todayKey();
+      showSpeech(`${state.name} is sleepy from cuddles! (Daily XP cap reached)`, 2600);
     }
     showSpeech(msg, 1700); checkTutorialEvent('pet'); updateUI(); saveState();
   }
@@ -2501,9 +2530,19 @@
         const a = clamp(tr.life / tr.maxLife, 0, 1);
         ctx.save(); ctx.globalAlpha = a * 0.6;
         const glow = ctx.createRadialGradient(tr.x, tr.y, 1, tr.x, tr.y, tr.sz * 1.45);
-        glow.addColorStop(0, 'rgba(255,244,210,0.95)');
-        glow.addColorStop(0.55, 'rgba(255,180,210,0.55)');
-        glow.addColorStop(1, 'rgba(255,180,210,0)');
+        if (tr.rough) {
+          glow.addColorStop(0, 'rgba(255,130,145,0.95)');
+          glow.addColorStop(0.55, 'rgba(235,80,105,0.55)');
+          glow.addColorStop(1, 'rgba(235,80,105,0)');
+        } else if (tr.warn) {
+          glow.addColorStop(0, 'rgba(255,242,150,0.95)');
+          glow.addColorStop(0.55, 'rgba(255,208,70,0.58)');
+          glow.addColorStop(1, 'rgba(255,208,70,0)');
+        } else {
+          glow.addColorStop(0, 'rgba(225,255,235,0.92)');
+          glow.addColorStop(0.55, 'rgba(255,175,212,0.58)');
+          glow.addColorStop(1, 'rgba(255,175,212,0)');
+        }
         ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(tr.x, tr.y, tr.sz * 1.45, 0, 6.28); ctx.fill();
         ctx.restore();
       });
@@ -2512,6 +2551,7 @@
         const wobble = reducedMotion ? 0 : Math.sin(anim.time * 14) * 0.14;
         ctx.translate(petState.x, petState.y - 6); ctx.rotate(-0.18 + wobble);
         ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🤚', 0, 8);
+        if (petState.isRough) { ctx.font = '15px sans-serif'; ctx.fillText('💦', 16, -6); }
         ctx.restore();
       }
     }
@@ -2553,7 +2593,7 @@
     if (petState.active && canvas.releasePointerCapture && e && e.pointerId !== undefined) {
       try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
     }
-    petState.active = false; petState.pointerId = null; petState.isRough = false; petState.roughTime = 0;
+    petState.active = false; petState.pointerId = null; petState.isRough = false; petState.roughWarn = false; petState.roughTime = 0; petState.smoothSpeed = 0;
   }
   const blockCanvasScroll = (e) => { if (e && e.cancelable !== false && e.preventDefault) e.preventDefault(); };
   canvas.addEventListener('touchstart', blockCanvasScroll, { passive: false });
@@ -2576,7 +2616,7 @@
         const zone = getPetZone(x, y);
         if (zone) {
           petState.active = true; petState.pointerId = e.pointerId;
-          petState.x = x; petState.y = y; petState.lastX = x; petState.lastY = y; petState.lastT = Date.now(); petState.roughTime = 0; petState.isRough = false;
+          petState.x = x; petState.y = y; petState.lastX = x; petState.lastY = y; petState.lastT = Date.now(); petState.roughTime = 0; petState.roughWarn = false; petState.isRough = false; petState.smoothSpeed = 0;
           petState.zone = zone; petState.distAccum = 0; petState.emitTimer = 0; petState.soundTimer = 0;
           if (canvas.setPointerCapture && e.pointerId !== undefined) {
             try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
@@ -2596,12 +2636,12 @@
       const zone = getPetZone(x, y);
       if (zone) {
         const nowT = Date.now();
-        const dtS = Math.max(0.012, (nowT - (petState.lastT || nowT)) / 1000);
+        const dtS = clamp((nowT - (petState.lastT || nowT)) / 1000, 0.016, 0.25);
         const dist = petState.active ? Math.hypot(x - petState.lastX, y - petState.lastY) : 0;
         const speed = dist / dtS;
         petState.active = true; petState.x = x; petState.y = y; petState.lastX = x; petState.lastY = y; petState.lastT = nowT;
         petState.zone = zone; petState.distAccum += dist;
-        applyPetRub(x, y, zone, true, speed);
+        applyPetRub(x, y, zone, true, speed, dtS);
       } else if (petState.active) {
         petState.x = x; petState.y = y;
         petState.trail.push({ x, y, life: 0.28, maxLife: 0.28, sz: 8 });
