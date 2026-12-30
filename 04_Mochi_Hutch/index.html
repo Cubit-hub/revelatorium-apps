@@ -19,7 +19,7 @@
 <meta name="twitter:description" content="Raise, pet, dress up, and explore Whispering Meadow with your own cozy anime bunny!" />
 <meta name="twitter:image" content="https://cubit-hub.github.io/revelatorium-apps/04_Mochi_Hutch/icon-512.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23ffe5ee'/%3E%3Cellipse cx='22' cy='20' rx='7' ry='15' transform='rotate(-12 22 20)' fill='%23fff6ea' stroke='%237a595e' stroke-width='3'/%3E%3Cellipse cx='42' cy='20' rx='7' ry='15' transform='rotate(12 42 20)' fill='%23fff6ea' stroke='%237a595e' stroke-width='3'/%3E%3Cellipse cx='32' cy='40' rx='19' ry='16' fill='%23fff6ea' stroke='%237a595e' stroke-width='3'/%3E%3Ccircle cx='25' cy='39' r='3' fill='%234a3240'/%3E%3Ccircle cx='39' cy='39' r='3' fill='%234a3240'/%3E%3Cellipse cx='19' cy='44' rx='4' ry='2.4' fill='%23ff9fb4'/%3E%3Cellipse cx='45' cy='44' rx='4' ry='2.4' fill='%23ff9fb4'/%3E%3Ccircle cx='32' cy='42' r='2' fill='%23f28da7'/%3E%3C/svg%3E" />
-<title>Mochi Hutch v4.4 — Anime Bunny Life Sim</title>
+<title>Mochi Hutch v5.2 — Anime Bunny Life Sim</title>
 <style>
   :root {
     --bg-outer-day: linear-gradient(160deg, #ffeef4 0%, #f5efff 45%, #e8f7f2 100%);
@@ -201,6 +201,60 @@
   .cam-flash.fire { animation: camFlash 0.38s ease-out forwards; }
   .pwa-update-pill { display: none; width: 100%; align-items: center; justify-content: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1.5px solid #f0c766; background: linear-gradient(135deg, #fff6db, #ffe8f1); color: #6b3c4f; font: inherit; font-size: 0.76rem; font-weight: 800; cursor: pointer; box-shadow: 0 3px 10px rgba(130, 82, 108, 0.12); }
   .pwa-update-pill.show { display: inline-flex; }
+  /* v5.0 Overworld JRPG Dialogue, Puzzles, Toy Pill, Medals & Stickers */
+  .jrpg-box { background: linear-gradient(180deg, #fffaf6, #fff0f6); border: 2.5px solid #e6a8c0; border-radius: 16px; padding: 9px 11px; margin-top: 8px; box-shadow: inset 0 0 0 2px #fff, 0 4px 10px rgba(130, 82, 108, 0.12); cursor: pointer; }
+  body.night .jrpg-box { background: linear-gradient(180deg, #352f54, #2b2546); border-color: #7c6ba6; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+  .jrpg-head { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
+  .jrpg-portrait { width: 28px; height: 28px; border-radius: 9px; background: var(--pink-soft); border: 1.5px solid var(--shell-border); display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+  .jrpg-speaker { font-size: 0.78rem; font-weight: 800; color: var(--pink-dark); }
+  .jrpg-text { font-size: 0.8rem; line-height: 1.4; font-weight: 700; color: var(--text-main); min-height: 2.4em; }
+  .jrpg-next { font-size: 0.68rem; font-weight: 800; color: var(--pink-dark); text-align: right; margin-top: 2px; }
+  .adv-map-legend { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; font-size: 0.68rem; font-weight: 700; color: var(--text-muted); }
+  .key-item-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+  .key-chip { display: inline-flex; align-items: center; gap: 3px; font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--pill-bg); border: 1.5px solid var(--shell-border); color: var(--text-main); }
+  .key-chip.owned { background: linear-gradient(135deg, #fff6db, #ffe8f1); border-color: #f0c766; color: #6e4709; }
+  .puzzle-row { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  .puzzle-btn { min-width: 56px; min-height: 46px; border-radius: 14px; border: 2px solid var(--shell-border); background: var(--card-bg); color: var(--text-main); font: inherit; font-weight: 800; font-size: 0.84rem; cursor: pointer; padding: 6px 10px; box-shadow: 0 3px 8px rgba(130, 82, 108, 0.1); }
+  .puzzle-btn.lit { background: linear-gradient(135deg, #fff2a8, #ffd26d); border-color: #e6a92e; color: #5c3a00; }
+  .puzzle-btn.solved { background: linear-gradient(135deg, #b8f2dc, #d9f9eb); border-color: #49b38b; color: #1c5741; }
+  /* v5.1 Trail Elevation */
+  .party-strip { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  .party-label { font-size: 0.66rem; font-weight: 800; color: var(--text-muted); margin-right: 2px; }
+  .party-chip { display: inline-flex; align-items: center; gap: 3px; min-height: 30px; padding: 3px 8px; border-radius: 999px; border: 1.5px solid var(--shell-border); background: var(--card-bg); color: var(--text-main); font-size: 0.69rem; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+  .party-chip:active { transform: scale(0.95); }
+  .trail-util-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+  .trail-util-btn { flex: 1 1 46%; min-height: 38px; border-radius: 13px; border: 2px solid var(--shell-border); background: linear-gradient(135deg, #fffaf0, #fff0f6); color: var(--text-main); font-size: 0.74rem; font-weight: 800; cursor: pointer; padding: 6px 8px; touch-action: manipulation; }
+  .trail-util-btn.festival { background: linear-gradient(135deg, #3b2a73, #7c4d9e); border-color: #ffd875; color: #fff8df; box-shadow: 0 3px 10px rgba(67,44,122,0.28); }
+  .trail-util-btn.nook { background: linear-gradient(135deg, #f3ffe8, #ffeaf4); border-color: #8cc992; color: #285735; }
+  .trail-util-btn.sing { background: linear-gradient(135deg, #ffe3f1, #fff4d6); border-color: #f08cb6; color: #7d2f56; box-shadow: 0 3px 8px rgba(235,120,168,0.22); }
+  body.night .trail-util-btn.sing { background: linear-gradient(135deg, #5c3360, #4d3c73); border-color: #ff9ec9; color: #fff2f8; }
+  /* v5.2 Play Hub Expansion */
+  .play-submeta { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 12px; }
+  .mem-card { aspect-ratio: 1 / 1; min-height: 58px; border-radius: 14px; border: 2.5px solid var(--shell-border); background: linear-gradient(135deg, #ffeaf3, #fff8dc); font-size: 1.55rem; display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; transition: transform 0.14s ease, background 0.18s ease; }
+  .mem-card:active { transform: scale(0.93); }
+  .mem-card.revealed { background: #fffdf9; border-color: #f08cb6; }
+  .mem-card.matched { background: linear-gradient(135deg, #d7faec, #fff6c9); border-color: #54bd95; }
+  body.night .mem-card { background: #362f57; border-color: #7c6ba6; color: #fff5fa; }
+  body.night .mem-card.revealed { background: #4a3f73; border-color: #ff9ec9; }
+  body.night .mem-card.matched { background: #264a3e; border-color: #65d6a9; }
+  .chime-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+  .chime-pad { min-height: 76px; border-radius: 18px; border: 3px solid rgba(255,255,255,0.85); font-size: 1.6rem; font-weight: 800; color: #fff; cursor: pointer; touch-action: manipulation; transition: transform 0.1s ease, filter 0.12s ease; box-shadow: 0 5px 12px rgba(70,40,70,0.16); }
+  .chime-pad:active, .chime-pad.lit { transform: scale(0.95); filter: brightness(1.28); box-shadow: 0 0 18px rgba(255,240,160,0.9); }
+  .chime-pad.p0 { background: linear-gradient(135deg, #ff7aa8, #f25c8f); }
+  .chime-pad.p1 { background: linear-gradient(135deg, #52c99e, #33a87e); }
+  .chime-pad.p2 { background: linear-gradient(135deg, #6ab8ff, #4793e8); }
+  .chime-pad.p3 { background: linear-gradient(135deg, #ffd159, #f0a82b); }
+  body.night .trail-util-btn:not(.festival):not(.nook) { background: #312c4d; color: #fff2f8; }
+  body.night .trail-util-btn.nook { background: #263f34; border-color: #65b58a; color: #dffce9; }
+  .toy-pill { position: absolute; left: 9px; bottom: 9px; z-index: 6; display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; border: 1.5px solid var(--shell-border); background: rgba(255,255,255,0.88); color: #573f4b; font: inherit; font-size: 0.72rem; font-weight: 800; cursor: pointer; box-shadow: 0 3px 9px rgba(100,60,80,0.14); }
+  body.night .toy-pill { background: rgba(45,38,74,0.86); color: #f5effa; }
+  .sticker-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+  .sticker-pill { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 7px 4px; border-radius: 13px; background: var(--pill-bg); border: 1.5px solid var(--shell-border); text-align: center; }
+  .sticker-pill.owned { background: linear-gradient(135deg, #fff8e2, #fff0f6); border-color: #f0b5cc; }
+  .sticker-pill.locked { opacity: 0.48; }
+  .sticker-ico { font-size: 1.15rem; line-height: 1; }
+  .sticker-lbl { font-size: 0.6rem; font-weight: 800; color: var(--text-main); line-height: 1.15; }
 
   .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .stat-pill { background: var(--card-bg); border: 1.5px solid var(--shell-border); border-radius: 15px; padding: 6px 7px; display: flex; flex-direction: column; gap: 4px; }
@@ -474,7 +528,7 @@
 </head>
 <body>
 <div class="app-wrap">
-  <main class="shell" aria-label="Mochi Hutch v4.4 Anime Bunny Life Sim">
+  <main class="shell" aria-label="Mochi Hutch v5.2 Anime Bunny Life Sim">
     <header class="topbar">
       <div>
         <h1 class="bunny-name" id="bunnyNameDisplay">Mochi</h1>
@@ -494,6 +548,7 @@
       <button class="weather-chip" id="weatherChip" type="button" title="Cycle Hutch weather">🌤 Auto</button>
       <div class="mg-hint-banner" id="mgHintBanner"></div>
       <div class="cam-flash" id="camFlash" aria-hidden="true"></div>
+      <button class="toy-pill" id="toyPillBtn" type="button" title="Toggle cozy Hutch toy">🧶 Yarn</button>
 
       <div class="mg-hud" id="mgHud">
         <div class="mg-top">
@@ -609,6 +664,10 @@
             <button class="speed-btn" id="speedBouncyBtn" type="button">Bouncy</button>
           </div>
         </div>
+        <div class="play-submeta">
+          <span class="tiny-badge" id="playMedalsBadge">🏅 0/6 medals</span>
+          <span style="font-size:0.7rem;color:var(--text-muted);font-weight:700;">Zero penalties • Stars always flow!</span>
+        </div>
         <div class="play-grid">
           <div class="play-card">
             <div class="play-info"><div class="play-icon">🥕</div><div><div class="play-name">Carrot Catch</div><div class="play-desc" id="bestCatchText">Combos &amp; Gold Fever • Best: 0</div></div></div>
@@ -622,7 +681,20 @@
             <div class="play-info"><div class="play-icon">🎵</div><div><div class="play-name">Binky Rhythm</div><div class="play-desc" id="bestRhythmText">Glowing beat ring • Best: 0</div></div></div>
             <button class="play-go-btn" id="startRhythmBtn" type="button">Play</button>
           </div>
+          <div class="play-card">
+            <div class="play-info"><div class="play-icon">🍵</div><div><div class="play-name">Tea Party Match</div><div class="play-desc" id="bestMemoryText">Flip &amp; match treats • Best: —</div></div></div>
+            <button class="play-go-btn" id="startMemoryBtn" type="button">Play</button>
+          </div>
+          <div class="play-card">
+            <div class="play-info"><div class="play-icon">✨</div><div><div class="play-name">Firefly Catch</div><div class="play-desc" id="bestFireflyText">Tap glowing dusk lights • Best: 0</div></div></div>
+            <button class="play-go-btn" id="startFireflyBtn" type="button">Play</button>
+          </div>
+          <div class="play-card">
+            <div class="play-info"><div class="play-icon">🎐</div><div><div class="play-name">Shrine Chime Duet</div><div class="play-desc" id="bestChimeText">Repeat melody chimes • Best: 0</div></div></div>
+            <button class="play-go-btn" id="startChimeBtn" type="button">Play</button>
+          </div>
         </div>
+        <button class="btn-soft" id="playBackHutchBtn" type="button" style="width:100%;margin-top:9px;">← Back to Hutch</button>
       </div>
     </section>
 
@@ -634,10 +706,11 @@
           <span class="tiny-badge" id="advProgress">0 trips</span>
         </div>
         <div id="advBody" style="font-size:0.8rem;line-height:1.4;color:var(--text-muted);font-weight:600;">
-          Stroll through 4 cozy woodland stops—with a rare Golden Firefly secret shrine—to befriend woodland pals who visit your Hutch!
+          Explore 5 scenic regions on the Meadow Overworld! Befriend woodland pals, open treasure chests, solve gentle puzzles, and reach the Starlight Festival!
         </div>
+        <div class="key-item-row" id="keyItemsRow"></div>
         <div id="advActions" style="margin-top:9px;">
-          <button class="btn-primary" id="startAdvBtn" type="button" style="width:100%;">Start Meadow Trail</button>
+          <button class="btn-primary" id="startAdvBtn" type="button" style="width:100%;">Open Meadow Map</button>
         </div>
       </div>
     </section>
@@ -661,6 +734,8 @@
           <span class="tiny-badge" id="albumMeta">Day 1 • Fav: —</span>
         </div>
         <div class="coll-grid" id="collGrid"></div>
+        <span class="coat-label" style="text-align:left;margin:4px 0 2px;">Sticker Badges</span>
+        <div class="sticker-grid" id="stickerGrid"></div>
         <div class="album-grid" id="albumGrid"></div>
       </div>
     </section>
@@ -690,6 +765,60 @@
     <div class="modal-footer">
       <button class="btn-primary" id="downloadPolaroidBtn" type="button">Download PNG</button>
       <button class="btn-soft" id="closePolaroidBtn" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cozy Accessory Purchase Confirmation Modal -->
+<div class="modal-backdrop" id="buyConfirmModal" role="dialog" aria-modal="true" aria-labelledby="buyConfirmTitle">
+  <div class="modal-card" style="max-width:320px;text-align:center;">
+    <div id="buyConfirmIcon" style="font-size:2.7rem;line-height:1.1;margin-bottom:4px;">🎀</div>
+    <h2 id="buyConfirmTitle">Get Accessory?</h2>
+    <p class="modal-sub" id="buyConfirmSub">Tap Buy to unlock this cozy item!</p>
+    <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0 12px;">
+      <span class="tiny-badge" id="buyConfirmCost">Cost: 0 ★</span>
+      <span class="tiny-badge" id="buyConfirmBal">You have: 0 ★</span>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-soft" id="buyCancelBtn" type="button">Not yet</button>
+      <button class="btn-primary" id="buyConfirmBtn" type="button">Buy!</button>
+    </div>
+  </div>
+</div>
+
+<!-- Berry Tea Party Memory Match Modal -->
+<div class="modal-backdrop" id="memoryModal" role="dialog" aria-modal="true" aria-labelledby="memoryTitle">
+  <div class="modal-card" style="max-width:348px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 id="memoryTitle" style="margin:0;">🍵 Tea Party Match</h2>
+      <span class="tiny-badge" id="memoryMovesBadge">0 moves</span>
+    </div>
+    <p class="modal-sub" id="memorySub">Flip two cards to match all 6 cozy bunny treats!</p>
+    <div class="mem-grid" id="memoryGrid"></div>
+    <div class="modal-footer">
+      <button class="btn-soft" id="memoryRestartBtn" type="button">Restart</button>
+      <button class="btn-primary" id="memoryCloseBtn" type="button">Back to Hutch</button>
+    </div>
+  </div>
+</div>
+
+<!-- Shrine Chime Duet Modal -->
+<div class="modal-backdrop" id="chimeModal" role="dialog" aria-modal="true" aria-labelledby="chimeTitle">
+  <div class="modal-card" style="max-width:336px;text-align:center;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 id="chimeTitle" style="margin:0;">🎐 Chime Duet</h2>
+      <span class="tiny-badge" id="chimeRoundBadge">Round 1</span>
+    </div>
+    <p class="modal-sub" id="chimeStatus">Watch &amp; listen, then repeat the shrine melody!</p>
+    <div class="chime-grid">
+      <button class="chime-pad p0" id="chimePad0" type="button" aria-label="Rose chime">🌸</button>
+      <button class="chime-pad p1" id="chimePad1" type="button" aria-label="Mint chime">🍀</button>
+      <button class="chime-pad p2" id="chimePad2" type="button" aria-label="Sky chime">💧</button>
+      <button class="chime-pad p3" id="chimePad3" type="button" aria-label="Gold chime">⭐</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-soft" id="chimeRestartBtn" type="button">Restart</button>
+      <button class="btn-primary" id="chimeCloseBtn" type="button">Back to Hutch</button>
     </div>
   </div>
 </div>
@@ -789,7 +918,7 @@
   'use strict';
 
   const STORAGE_KEY = 'mochi_hutch_bunny_v1';
-  const SCHEMA_VERSION = 4;
+  const SCHEMA_VERSION = 5;
   const BACKUP_PREFIX = 'MOCHI4:';
   const LEGACY_BACKUP_PREFIX = 'MOCHI3:';
   const RANDOM_NAMES = ['Mochi', 'Yuki', 'Hina', 'Sora', 'Koko', 'Usagi', 'Momo', 'Luna', 'Pudding', 'Kira', 'Haru', 'Bisco'];
@@ -883,6 +1012,52 @@
     asleep: { hunger: 0.06, happy: 0.02, energy: -0.95, clean: 0.02 }
   };
 
+  const MEDAL_ICON = { none: '', bronze: '🥉', silver: '🥈', gold: '🥇', crown: '👑' };
+  const MEDAL_RANK = { none: 0, bronze: 1, silver: 2, gold: 3, crown: 4 };
+  function calcMedal(kind, score) {
+    if (kind === 'memory') {
+      if (score <= 0) return 'none';
+      if (score <= 7) return 'crown';
+      if (score <= 9) return 'gold';
+      if (score <= 12) return 'silver';
+      if (score <= 16) return 'bronze';
+      return 'none';
+    }
+    const t = kind === 'catch' ? [30, 70, 100, 150]
+      : kind === 'hop' ? [35, 80, 120, 180]
+      : kind === 'firefly' ? [40, 90, 150, 220]
+      : kind === 'chime' ? [2, 4, 6, 9]
+      : [60, 140, 220, 320];
+    if (score >= t[3]) return 'crown';
+    if (score >= t[2]) return 'gold';
+    if (score >= t[1]) return 'silver';
+    if (score >= t[0]) return 'bronze';
+    return 'none';
+  }
+  const STICKERS = [
+    { id: 'first_binky',     icon: '🐇', title: 'First Binky' },
+    { id: 'quick_scritcher', icon: '✨', title: 'Quick Scritcher' },
+    { id: 'sweet_tooth',     icon: '🍰', title: 'Sweet Tooth' },
+    { id: 'golden_catch',    icon: '🥕', title: 'Golden Catch' },
+    { id: 'trail_explorer',  icon: '🗺️', title: 'Trail Explorer' },
+    { id: 'shrine_musician', icon: '🎐', title: 'Shrine Musician' },
+    { id: 'festival_star',   icon: '🌟', title: 'Festival Star' },
+    { id: 'best_friends',    icon: '💖', title: 'Best Friends' }
+  ];
+  const KEY_ITEMS = [
+    { id: 'clover_compass',   icon: '🧭', name: 'Clover Compass' },
+    { id: 'berry_basket',     icon: '🧺', name: 'Berry Basket' },
+    { id: 'wind_chime',       icon: '🎐', name: 'Wind Chime' },
+    { id: 'starlight_lantern',icon: '🏮', name: 'Starlight Lantern' }
+  ];
+  const OVERWORLD_REGIONS = [
+    { id: 'village',  idx: 0, name: 'Clover Village',    x: 0.14, y: 0.72, icon: '🏡', friend: 'hedgehog',    theme: 'clover', keyItem: 'clover_compass',    chestId: 'chest_village',  chestStars: 5,  ability: 'Pip spots hidden berry chests!' },
+    { id: 'woods',    idx: 1, name: 'Berry Woods',       x: 0.31, y: 0.44, icon: '🫐', friend: 'sparrow',     theme: 'berry',  keyItem: 'berry_basket',      chestId: 'chest_woods',    chestStars: 8,  ability: 'Bramble clears shortcut vines!' },
+    { id: 'bridge',   idx: 2, name: 'Firefly Bridge',    x: 0.50, y: 0.66, icon: '🌉', friend: 'frog',        theme: 'bridge', keyItem: null,                chestId: 'chest_bridge',   chestStars: 10, ability: 'Nori sings open the Shrine gate!' },
+    { id: 'shrine',   idx: 3, name: 'Moonlit Shrine',    x: 0.69, y: 0.38, icon: '⛩️', friend: 'firefly',     theme: 'shrine', keyItem: 'wind_chime',        chestId: 'chest_shrine',   chestStars: 12, ability: 'Luma lights the dusk lantern path!' },
+    { id: 'peaks',    idx: 4, name: 'Whispering Peaks',  x: 0.86, y: 0.24, icon: '🌟', friend: 'goldfirefly', theme: 'shrine', keyItem: 'starlight_lantern', chestId: 'chest_peaks',    chestStars: 18, ability: 'Starlight Festival overlook!' }
+  ];
+  const CHIME_SEQ = [0, 2, 1, 3]; // Gentle 4-stone pentatonic order
   const FRIENDS = {
     hedgehog:    { name: 'Pip the Hedgehog', gift: 4 },
     sparrow:     { name: 'Bramble the Sparrow', gift: 4 },
@@ -1012,7 +1187,7 @@
       unlockedThemes: ['meadow'], theme: 'meadow',
       weatherMode: 'auto', gameSpeed: 'cozy',
       lightsOff: false, messes: [],
-      bestScore: 0, bestHopScore: 0, bestRhythmScore: 0,
+      bestScore: 0, bestHopScore: 0, bestRhythmScore: 0, bestMemoryMoves: 0, bestFireflyScore: 0, bestChimeScore: 0,
       cravingFood: 'carrot', cravingHour: Math.floor(now / 3600000),
       keepsakes: [], friendsMet: [], completedCategories: [],
       adventuresCompleted: 0,
@@ -1023,6 +1198,16 @@
       reduceMotionPref: false, sleepHintPref: true,
       bondMilestonesClaimed: [], petXpDate: todayKey(), petXpToday: 0,
       fullUiUnlocked: false, lastFood: '', albumSeenCount: 0,
+      medals: { catch: 'none', hop: 'none', rhythm: 'none', memory: 'none', firefly: 'none', chime: 'none' },
+      stickers: [],
+      keyItems: [],
+      overworldUnlocked: 0,
+      chestsOpened: [],
+      puzzlesSolved: [],
+      festivalsSeen: 0,
+      nookClaimedDay: '',
+      quickScritchCount: 0,
+      activeToy: 'off',
       createdAt: now, lastSavedAt: now, muted: false
     };
   }
@@ -1132,8 +1317,22 @@
     m.bestScore = Math.max(0, Math.floor(Number(m.bestScore) || 0));
     m.bestHopScore = Math.max(0, Math.floor(Number(m.bestHopScore) || 0));
     m.bestRhythmScore = Math.max(0, Math.floor(Number(m.bestRhythmScore) || 0));
+    m.bestMemoryMoves = Math.max(0, Math.floor(Number(m.bestMemoryMoves) || 0));
+    m.bestFireflyScore = Math.max(0, Math.floor(Number(m.bestFireflyScore) || 0));
+    m.bestChimeScore = Math.max(0, Math.floor(Number(m.bestChimeScore) || 0));
     m.adventuresCompleted = Math.max(0, Math.floor(Number(m.adventuresCompleted) || 0));
     if (!FOODS[m.cravingFood]) m.cravingFood = 'carrot';
+    // v5 lossless fields
+    m.medals = Object.assign({ catch: 'none', hop: 'none', rhythm: 'none', memory: 'none', firefly: 'none', chime: 'none' }, (m.medals && typeof m.medals === 'object') ? m.medals : {});
+    if (!Array.isArray(m.stickers)) m.stickers = [];
+    if (!Array.isArray(m.keyItems)) m.keyItems = [];
+    if (!Array.isArray(m.chestsOpened)) m.chestsOpened = [];
+    if (!Array.isArray(m.puzzlesSolved)) m.puzzlesSolved = [];
+    m.overworldUnlocked = clamp(Math.floor(Number(m.overworldUnlocked) || 0), 0, 4);
+    m.festivalsSeen = Math.max(0, Math.floor(Number(m.festivalsSeen) || 0));
+    m.nookClaimedDay = typeof m.nookClaimedDay === 'string' ? m.nookClaimedDay : '';
+    m.quickScritchCount = Math.max(0, Math.floor(Number(m.quickScritchCount) || 0));
+    if (!['off', 'yarn', 'bubble'].includes(m.activeToy)) m.activeToy = 'off';
     m.name = String(m.name || 'Mochi').trim().slice(0, 14) || 'Mochi';
     return m;
   }
@@ -1306,6 +1505,121 @@
       osc.start(t); osc.stop(t + dur + 0.03);
     } catch (_) {}
   }
+  function bunnyVocalNote(fStart, fEnd, dur, delay = 0, vowel = 'la', peak = 0.16) {
+    if (state.muted) return;
+    const ac = ensureAudio(); if (!ac) return;
+    try {
+      const dest = audioMaster || ac.destination;
+      const t = ac.currentTime + delay;
+      const osc = ac.createOscillator();
+      const harm = ac.createOscillator();
+      const filter = ac.createBiquadFilter ? ac.createBiquadFilter() : null;
+      const env = ac.createGain();
+      const harmGain = ac.createGain();
+      const vib = ac.createOscillator();
+      const vibGain = ac.createGain();
+
+      osc.type = 'triangle';
+      harm.type = 'sine';
+      osc.frequency.setValueAtTime(Math.max(120, fStart), t);
+      harm.frequency.setValueAtTime(Math.max(240, fStart * 2), t);
+      if (fEnd !== fStart) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(120, fEnd), t + Math.min(0.08, dur * 0.45));
+        harm.frequency.exponentialRampToValueAtTime(Math.max(240, fEnd * 2), t + Math.min(0.08, dur * 0.45));
+      }
+
+      // Gentle vibrato for cute bunny singing
+      vib.type = 'sine';
+      vib.frequency.setValueAtTime(5.6, t);
+      vibGain.gain.setValueAtTime(Math.max(3, fEnd * 0.014), t);
+      vib.connect(vibGain);
+      vibGain.connect(osc.frequency);
+
+      // Soft formant-style vowel filter ("la" / "mew" / "hum")
+      if (filter) {
+        filter.type = 'lowpass';
+        const fA = vowel === 'mew' ? 1480 : vowel === 'hum' ? 760 : 1220;
+        const fB = vowel === 'mew' ? 920 : vowel === 'hum' ? 620 : 960;
+        filter.frequency.setValueAtTime(fA, t);
+        filter.frequency.exponentialRampToValueAtTime(fB, t + dur);
+        if (filter.Q && filter.Q.setValueAtTime) filter.Q.setValueAtTime(2.6, t);
+      }
+
+      harmGain.gain.setValueAtTime(0.24, t);
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.linearRampToValueAtTime(peak, t + Math.min(0.032, dur * 0.25));
+      env.gain.exponentialRampToValueAtTime(peak * 0.72, t + dur * 0.65);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+      osc.connect(filter || env);
+      harm.connect(harmGain);
+      harmGain.connect(filter || env);
+      if (filter) filter.connect(env);
+      env.connect(dest);
+
+      osc.onended = () => {
+        try { osc.disconnect(); harm.disconnect(); harmGain.disconnect(); if (filter) filter.disconnect(); env.disconnect(); vib.disconnect(); vibGain.disconnect(); } catch (_) {}
+      };
+      osc.start(t); harm.start(t); vib.start(t);
+      const stopAt = t + dur + 0.04;
+      osc.stop(stopAt); harm.stop(stopAt); vib.stop(stopAt);
+    } catch (_) {}
+  }
+  const BUNNY_SONGS = {
+    village: {
+      title: 'Clover Tea Song',
+      lyric: 'la la~ tea! ♪',
+      notes: [
+        [523.25, 587.33, 0.24, 0.00, 'la'],
+        [587.33, 659.25, 0.24, 0.25, 'la'],
+        [659.25, 783.99, 0.28, 0.50, 'mew'],
+        [783.99, 659.25, 0.22, 0.80, 'la'],
+        [659.25, 523.25, 0.34, 1.04, 'hum']
+      ]
+    },
+    woods: {
+      title: 'Berry Bounce',
+      lyric: 'hop-hop-hum~ 🍓',
+      notes: [
+        [587.33, 659.25, 0.20, 0.00, 'la'],
+        [783.99, 880.00, 0.20, 0.21, 'mew'],
+        [659.25, 783.99, 0.22, 0.43, 'la'],
+        [587.33, 523.25, 0.26, 0.67, 'hum'],
+        [783.99, 1046.5, 0.36, 0.95, 'mew']
+      ]
+    },
+    bridge: {
+      title: 'Firefly Lullaby',
+      lyric: 'glow, glow, mew~ ✨',
+      notes: [
+        [659.25, 783.99, 0.30, 0.00, 'hum'],
+        [783.99, 659.25, 0.26, 0.33, 'la'],
+        [587.33, 659.25, 0.30, 0.62, 'mew'],
+        [523.25, 523.25, 0.42, 0.95, 'hum']
+      ]
+    },
+    shrine: {
+      title: 'Moonlit Duet',
+      lyric: 'la~ chime~ la~ 🎐',
+      notes: [
+        [523.25, 659.25, 0.28, 0.00, 'la'],
+        [783.99, 783.99, 0.28, 0.30, 'mew'],
+        [659.25, 587.33, 0.28, 0.60, 'hum'],
+        [1046.5, 1046.5, 0.42, 0.90, 'mew']
+      ]
+    },
+    peaks: {
+      title: 'Starlight Anthem',
+      lyric: 'starlight~ la la! 🌟',
+      notes: [
+        [523.25, 659.25, 0.22, 0.00, 'la'],
+        [659.25, 783.99, 0.22, 0.23, 'la'],
+        [783.99, 1046.5, 0.30, 0.47, 'mew'],
+        [880.00, 1046.5, 0.26, 0.79, 'la'],
+        [1046.5, 1174.66, 0.44, 1.07, 'mew']
+      ]
+    }
+  };
   const sfx = {
     toggleOn: () => { tone(523.25, 659.25, 0.10, 'sine', 0.20, 0, true); tone(659.25, 783.99, 0.12, 'sine', 0.20, 0.07, true); tone(783.99, 1046.5, 0.20, 'triangle', 0.22, 0.14, true); },
     click: () => tone(620, 760, 0.06, 'sine', 0.14),
@@ -1337,7 +1651,20 @@
     },
     sleep: (n) => n ? (tone(523, 523, 0.22, 'sine', 0.16, 0), tone(392, 392, 0.28, 'sine', 0.15, 0.17)) : (tone(440, 523, 0.13, 'sine', 0.17, 0), tone(523, 659, 0.18, 'sine', 0.18, 0.09)),
     buy: () => { tone(587.33, 740, 0.09, 'sine', 0.19, 0); tone(740, 880, 0.09, 'sine', 0.19, 0.07); tone(880, 1174.66, 0.18, 'triangle', 0.22, 0.14); },
-    fanfare: () => [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => tone(n, n, 0.20, 'triangle', 0.22, i * 0.085))
+    fanfare: () => [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => tone(n, n, 0.20, 'triangle', 0.22, i * 0.085)),
+    chimeStone: (idx = 0) => { const f = [523.25, 659.25, 783.99, 1046.5][idx % 4]; tone(f, f * 1.01, 0.46, 'sine', 0.20, 0); tone(f * 2, f * 2, 0.26, 'triangle', 0.09, 0.02); },
+    kettle: () => { tone(880, 1180, 0.16, 'sine', 0.11, 0); tone(1180, 1320, 0.20, 'triangle', 0.09, 0.14); },
+    bushPop: () => { tone(360, 620, 0.08, 'triangle', 0.15, 0); tone(540, 820, 0.10, 'sine', 0.14, 0.06); },
+    ripple: () => { tone(680, 420, 0.18, 'sine', 0.10, 0); tone(920, 640, 0.14, 'sine', 0.06, 0.07); },
+    fireflyPop: () => { tone(1046.5, 1396.9, 0.10, 'sine', 0.14, 0); tone(1568, 2093, 0.14, 'triangle', 0.10, 0.05); },
+    singSong: (regionId = 'village') => {
+      const song = BUNNY_SONGS[regionId] || BUNNY_SONGS.village;
+      song.notes.forEach(([f1, f2, dur, delay, vowel], i) => {
+        bunnyVocalNote(f1, f2, dur, delay, vowel, 0.17);
+        if (i % 2 === 0) tone(f2 * 1.5, f2 * 1.5, 0.16, 'sine', 0.055, delay + 0.05); // sparkly chime echo
+      });
+      return song;
+    }
   };
   function haptic(ms = 12) { try { if (navigator.vibrate && !reducedMotion) navigator.vibrate(ms); } catch (_) {} }
 
@@ -1363,6 +1690,22 @@
         showSpeech(`100% ${msg} +15★`, 3600);
       }
     });
+  }
+  function awardSticker(id) {
+    if (!state.stickers) state.stickers = [];
+    if (state.stickers.includes(id)) return false;
+    state.stickers.push(id);
+    const st = STICKERS.find(s => s.id === id);
+    if (st) { showSpeech(`New Sticker: ${st.icon} ${st.title}!`, 2400); sfx.buy(); }
+    return true;
+  }
+  function awardKeyItem(id) {
+    if (!state.keyItems) state.keyItems = [];
+    if (state.keyItems.includes(id)) return false;
+    state.keyItems.push(id);
+    const ki = KEY_ITEMS.find(k => k.id === id);
+    if (ki) showSpeech(`Found Key Item: ${ki.icon} ${ki.name}!`, 2600);
+    return true;
   }
   function awardKeepsake(id) {
     if (!id || state.keepsakes.includes(id)) return false;
@@ -1424,7 +1767,7 @@
     if (nextLv >= 2) state.fullUiUnlocked = true;
     if (nextLv > prevLv) {
       checkBondMilestones();
-      if (nextLv >= 15) awardKeepsake('royal_bond');
+      if (nextLv >= 15) { awardKeepsake('royal_bond'); awardSticker('best_friends'); }
     }
     if (next.id !== prev.id) {
       sfx.fanfare(); haptic(25); spawnBurst(canvasW * 0.5, canvasH * 0.45, 'sparkle', 14);
@@ -1678,9 +2021,31 @@
 
     speedCozyBtn.classList.toggle('active', state.gameSpeed === 'cozy');
     speedBouncyBtn.classList.toggle('active', state.gameSpeed === 'bouncy');
-    bestCatchText.textContent = `Combos & Gold Fever • Best: ${state.bestScore}`;
-    bestHopText.textContent = `Double-hop flip • Best: ${state.bestHopScore}`;
-    bestRhythmText.textContent = `Glowing beat ring • Best: ${state.bestRhythmScore}`;
+    const mc = MEDAL_ICON[(state.medals && state.medals.catch) || 'none'] || '';
+    const mh = MEDAL_ICON[(state.medals && state.medals.hop) || 'none'] || '';
+    const mr = MEDAL_ICON[(state.medals && state.medals.rhythm) || 'none'] || '';
+    bestCatchText.textContent = `Combos & Gold Fever • Best: ${state.bestScore} ${mc}`;
+    bestHopText.textContent = `Double-hop flip • Best: ${state.bestHopScore} ${mh}`;
+    bestRhythmText.textContent = `Glowing beat ring • Best: ${state.bestRhythmScore} ${mr}`;
+    const mm = MEDAL_ICON[state.medals.memory] || '';
+    const mf = MEDAL_ICON[state.medals.firefly] || '';
+    const mch = MEDAL_ICON[state.medals.chime] || '';
+    const bmEl = document.getElementById('bestMemoryText');
+    if (bmEl) bmEl.textContent = `Flip & match treats • Best: ${state.bestMemoryMoves > 0 ? state.bestMemoryMoves + ' moves' : '—'} ${mm}`;
+    const bfEl = document.getElementById('bestFireflyText');
+    if (bfEl) bfEl.textContent = `Tap glowing dusk lights • Best: ${state.bestFireflyScore} ${mf}`;
+    const bcEl = document.getElementById('bestChimeText');
+    if (bcEl) bcEl.textContent = `Repeat melody chimes • Best: ${state.bestChimeScore} ${mch}`;
+    const pmEl = document.getElementById('playMedalsBadge');
+    if (pmEl) {
+      const earned = ['catch','hop','rhythm','memory','firefly','chime'].filter(k => state.medals[k] && state.medals[k] !== 'none').length;
+      pmEl.textContent = `🏅 ${earned}/6 medals`;
+    }
+    const toyBtn = document.getElementById('toyPillBtn');
+    if (toyBtn) {
+      toyBtn.style.display = mode === 'hutch' ? 'inline-flex' : 'none';
+      toyBtn.textContent = state.activeToy === 'yarn' ? '🧶 Yarn' : state.activeToy === 'bubble' ? '🫧 Bubbles' : '🧸 Toys';
+    }
 
     const inMini = ['catch', 'hop', 'rhythm'].includes(mode);
     navBtns.forEach(b => b.disabled = inMini);
@@ -1701,6 +2066,44 @@
     albumMeta.textContent = `Day ${getCareDays()} • Fav: ${getFavoriteGame()}`;
   }
 
+  const buyConfirmModal = document.getElementById('buyConfirmModal');
+  const buyConfirmIcon = document.getElementById('buyConfirmIcon');
+  const buyConfirmTitle = document.getElementById('buyConfirmTitle');
+  const buyConfirmSub = document.getElementById('buyConfirmSub');
+  const buyConfirmCost = document.getElementById('buyConfirmCost');
+  const buyConfirmBal = document.getElementById('buyConfirmBal');
+  const buyConfirmBtn = document.getElementById('buyConfirmBtn');
+  const buyCancelBtn = document.getElementById('buyCancelBtn');
+  let pendingBuyAcc = null;
+  function closeBuyConfirm() {
+    pendingBuyAcc = null;
+    if (buyConfirmModal) buyConfirmModal.classList.remove('open');
+  }
+  function openBuyConfirm(acc) {
+    if (!acc || !buyConfirmModal) return;
+    pendingBuyAcc = acc;
+    if (buyConfirmIcon) buyConfirmIcon.textContent = acc.icon;
+    if (buyConfirmTitle) buyConfirmTitle.textContent = `Get ${acc.name}?`;
+    const after = Math.max(0, state.stars - acc.cost);
+    if (buyConfirmSub) buyConfirmSub.textContent = `After buying, you'll have ${after} ★ left.`;
+    if (buyConfirmCost) buyConfirmCost.textContent = `Cost: ${acc.cost} ★`;
+    if (buyConfirmBal) buyConfirmBal.textContent = `You have: ${state.stars} ★`;
+    sfx.click();
+    buyConfirmModal.classList.add('open');
+  }
+  function confirmBuyAccessory() {
+    const acc = pendingBuyAcc;
+    if (!acc) { closeBuyConfirm(); return; }
+    if (state.unlocked.includes(acc.id) || state.stars < acc.cost) { closeBuyConfirm(); return; }
+    state.stars -= acc.cost; state.unlocked.push(acc.id); state.equipped.push(acc.id);
+    checkCollectionMilestones(); sfx.buy(); haptic(16); gainXp(8); showSpeech(`Unlocked ${acc.name}!`);
+    closeBuyConfirm();
+    renderShop(); updateUI(); saveState();
+  }
+  if (buyCancelBtn) buyCancelBtn.addEventListener('click', () => { sfx.click(); closeBuyConfirm(); });
+  if (buyConfirmBtn) buyConfirmBtn.addEventListener('click', confirmBuyAccessory);
+  if (buyConfirmModal) buyConfirmModal.addEventListener('click', (e) => { if (e.target === buyConfirmModal) closeBuyConfirm(); });
+
   function renderShop() {
     shopAccTab.classList.toggle('active', shopSub === 'acc');
     shopThemeTab.classList.toggle('active', shopSub === 'theme');
@@ -1715,9 +2118,10 @@
         btn.addEventListener('click', () => {
           if (!unlocked) {
             if (state.stars < acc.cost) return;
-            state.stars -= acc.cost; state.unlocked.push(acc.id); state.equipped.push(acc.id);
-            checkCollectionMilestones(); sfx.buy(); haptic(16); gainXp(8); showSpeech(`Unlocked ${acc.name}!`);
-          } else if (equipped) { state.equipped = state.equipped.filter(id => id !== acc.id); sfx.click(); }
+            openBuyConfirm(acc);
+            return;
+          }
+          if (equipped) { state.equipped = state.equipped.filter(id => id !== acc.id); sfx.click(); }
           else { state.equipped.push(acc.id); sfx.pet(); triggerHop(0.5); }
           renderShop(); updateUI(); saveState();
         });
@@ -1750,6 +2154,17 @@
       ['Friends', state.friendsMet.length, Object.keys(FRIENDS).length]
     ];
     collGrid.innerHTML = cats.map(([label, n, max]) => `<div class="coll-pill${n >= max ? ' full' : ''}"><b>${n}/${max}</b><span>${label}</span></div>`).join('');
+    const sg = document.getElementById('stickerGrid');
+    if (sg) {
+      sg.innerHTML = '';
+      STICKERS.forEach(st => {
+        const owned = (state.stickers || []).includes(st.id);
+        const pill = document.createElement('div');
+        pill.className = 'sticker-pill ' + (owned ? 'owned' : 'locked');
+        pill.innerHTML = `<span class="sticker-ico">${owned ? st.icon : '🔒'}</span><span class="sticker-lbl">${st.title}</span>`;
+        sg.appendChild(pill);
+      });
+    }
     albumGrid.innerHTML = '';
     KEEPSAKES.forEach(k => {
       const owned = state.keepsakes.includes(k.id);
@@ -1817,6 +2232,7 @@
     state.habits.feeds = (state.habits.feeds || 0) + 1;
     state.lastFood = foodId;
     state.fullUiUnlocked = true;
+    if (foodId === 'cake') awardSticker('sweet_tooth');
     bumpWish('feeds');
     anim.awayPout = false; anim.blushBoost = 0.8; setExpr('chew', 1.4); triggerHop(0.6);
     sfx.nibble(foodId); haptic(12); spawnBurst(canvasW * 0.5, canvasH * 0.46, 'heart', isCrave ? 6 : 3);
@@ -1976,12 +2392,14 @@
     if (state.lightsOff) { setExpr('sleepy', 1.5); if (!quiet) spawnBurst(px, py - 10, 'heart', 2); msg = 'Mmm... cozy night pets...'; }
     else if (zone === 'ears') { anim.earWiggle = 1.25; anim.earLag = -0.25; setExpr('happy', 1.8); if (!quiet) spawnBurst(px, py - 8, 'sparkle', 4); msg = 'Ear rubs make them twitch~'; }
     else if (zone === 'cheeks') { setExpr('happy', 1.9); if (!quiet) spawnBurst(px, py - 10, 'heart', 4); msg = 'Squishy cheek rubs! So blushy♡'; }
-    else if (zone === 'belly') { setExpr('surprised', 0.9); if (!quiet) triggerHop(0.85); if (!quiet) spawnBurst(px, py - 12, 'music', 3); msg = 'Eep! Belly tickle binky hop!'; }
+    else if (zone === 'belly') { awardSticker('first_binky'); setExpr('surprised', 0.9); if (!quiet) triggerHop(0.85); if (!quiet) spawnBurst(px, py - 12, 'music', 3); msg = 'Eep! Belly tickle binky hop!'; }
     else { setExpr('happy', 1.8); if (!quiet) triggerHop(0.42); if (!quiet) spawnBurst(px, py - 12, 'heart', 3); }
     // Petting stars ALWAYS flow cleanly (never blocked by daily Bond XP cap!)
     let finalMsg = msg;
     if (isQuickScritch) {
       state.stars += 2;
+      state.quickScritchCount = (state.quickScritchCount || 0) + 1;
+      if (state.quickScritchCount >= 3) awardSticker('quick_scritcher');
       addPopup(px, py - 24, 'Quick Scritch! +2★', '#d97a00');
       finalMsg = 'Ooh! Cute quick scritches!! ✨';
     } else {
@@ -2174,11 +2592,12 @@
     paused = false; pauseOverlay.classList.remove('active'); mgHud.classList.remove('active'); hideHint(); mode = 'hutch';
     let score = 0, best = 0, isNewBest = false, starsEarned = 0, xpEarned = 0, title = 'Round Complete!', sub = '';
     state.habits.games = (state.habits.games || 0) + 1; bumpWish('games');
+    if (!state.medals) state.medals = { catch: 'none', hop: 'none', rhythm: 'none' };
     if (kind === 'catch') {
       score = catchGame.score; starsEarned = Math.min(20, Math.floor(score / 18) + catchGame.goldStars + 2); xpEarned = Math.min(34, Math.floor(score / 8) + 6);
       if (score > state.bestScore) { state.bestScore = score; isNewBest = score > 0; } best = state.bestScore;
       title = 'Carrot Catch Complete!'; sub = score >= 100 ? 'Unlocked Golden Basket postcard!' : 'Hit 5 in a row for Gold Fever!';
-      if (score >= 100) awardKeepsake('catch_pro');
+      if (score >= 100) { awardKeepsake('catch_pro'); awardSticker('golden_catch'); }
     } else if (kind === 'hop') {
       score = hopGame.score; starsEarned = Math.min(20, Math.floor(score / 16) + hopGame.bonusStars + 2); xpEarned = Math.min(34, Math.floor(score / 8) + 6);
       if (score > state.bestHopScore) { state.bestHopScore = score; isNewBest = score > 0; } best = state.bestHopScore;
@@ -2190,48 +2609,740 @@
       title = 'Binky Rhythm Encore!'; sub = score >= 220 ? 'Unlocked Binky Virtuoso postcard!' : `Best streak: ${rhythmGame.maxCombo}`;
       if (score >= 220) awardKeepsake('rhythm_heart');
     }
+    const newMedal = calcMedal(kind, score);
+    const oldMedal = state.medals[kind] || 'none';
+    if (MEDAL_RANK[newMedal] > MEDAL_RANK[oldMedal]) {
+      state.medals[kind] = newMedal;
+      sub = `${MEDAL_ICON[newMedal]} New ${newMedal.toUpperCase()} Medal! • ` + sub;
+      spawnBurst(canvasW * 0.5, canvasH * 0.42, 'sparkle', 14);
+    }
     state.stars += starsEarned; state.happy = clamp(state.happy + 14, 0, 100); state.energy = clamp(state.energy - 8, 10, 100);
     gainXp(xpEarned); sfx.fanfare(); updateUI(); saveState();
     showResult(title, sub, [['Score', score], ['Best', best], ['Love Stars', `+${starsEarned} ★`], ['Bond XP', `+${xpEarned}`]], isNewBest, 'Play Again',
       () => { if (kind === 'catch') startCatch(); else if (kind === 'hop') startHop(); else startRhythm(); }, () => switchTab('play'));
   }
 
-  // ---------- Adventure ----------
+
+  // ---------- v5.2 Play Hub Expansion: 3 New Cozy Mini-Games ----------
+  const MEMORY_ICONS = ['🍓', '🍵', '🥕', '🌸', '🍪', '✨'];
+  const memGame = { deck: [], flipped: [], matched: [], moves: 0, lock: false };
+  const chimeGame = { seq: [], input: 0, round: 1, playing: false, active: false };
+  const ffGame = { timeLeft: 20, score: 0, combo: 0, maxCombo: 0, bugs: [], spawnT: 0 };
+
+  function awardMiniMedal(kind, score) {
+    const nm = calcMedal(kind, score);
+    const om = (state.medals && state.medals[kind]) || 'none';
+    if (MEDAL_RANK[nm] > MEDAL_RANK[om]) {
+      state.medals[kind] = nm;
+      return nm;
+    }
+    return null;
+  }
+
+  function startMemoryGame() {
+    const pairs = MEMORY_ICONS.concat(MEMORY_ICONS).slice();
+    for (let i = pairs.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+    }
+    memGame.deck = pairs; memGame.flipped = []; memGame.matched = []; memGame.moves = 0; memGame.lock = false;
+    const modal = document.getElementById('memoryModal');
+    if (modal) modal.classList.add('open');
+    renderMemoryBoard(); sfx.click();
+  }
+  function renderMemoryBoard() {
+    const grid = document.getElementById('memoryGrid'), badge = document.getElementById('memoryMovesBadge'), sub = document.getElementById('memorySub');
+    if (badge) badge.textContent = `${memGame.moves} moves`;
+    if (sub && memGame.matched.length < memGame.deck.length) sub.textContent = 'Flip two cards to match all 6 cozy bunny treats!';
+    if (!grid) return;
+    grid.innerHTML = '';
+    memGame.deck.forEach((icon, idx) => {
+      const isMatch = memGame.matched.includes(idx), isFlip = memGame.flipped.includes(idx);
+      const b = document.createElement('button'); b.type = 'button';
+      b.className = 'mem-card' + (isMatch ? ' matched' : isFlip ? ' revealed' : '');
+      b.textContent = (isMatch || isFlip) ? icon : '💌'; b.disabled = isMatch;
+      b.addEventListener('click', () => flipMemoryCard(idx));
+      grid.appendChild(b);
+    });
+  }
+  function flipMemoryCard(idx) {
+    if (memGame.lock || memGame.matched.includes(idx) || memGame.flipped.includes(idx)) return;
+    memGame.flipped.push(idx); sfx.click();
+    if (memGame.flipped.length === 2) {
+      memGame.moves += 1;
+      const [a, b] = memGame.flipped;
+      if (memGame.deck[a] === memGame.deck[b]) {
+        memGame.matched.push(a, b); memGame.flipped = [];
+        sfx.catch(true, Math.min(5, memGame.matched.length / 2));
+        renderMemoryBoard();
+        if (memGame.matched.length === memGame.deck.length) finishMemoryGame();
+      } else {
+        memGame.lock = true; renderMemoryBoard();
+        setTimeout(() => { memGame.flipped = []; memGame.lock = false; renderMemoryBoard(); }, 550);
+      }
+    } else renderMemoryBoard();
+  }
+  function finishMemoryGame() {
+    const stars = Math.max(6, Math.min(16, 18 - Math.floor(memGame.moves * 0.5))), xp = 16;
+    const isNewBest = state.bestMemoryMoves === 0 || memGame.moves < state.bestMemoryMoves;
+    if (isNewBest) state.bestMemoryMoves = memGame.moves;
+    const newMedal = awardMiniMedal('memory', memGame.moves);
+    state.stars += stars; state.happy = clamp(state.happy + 12, 0, 100);
+    state.habits.games = (state.habits.games || 0) + 1; bumpWish('games');
+    gainXp(xp); sfx.fanfare();
+    const mEl = document.getElementById('memoryModal'); if (mEl) mEl.classList.remove('open');
+    updateUI(); saveState();
+    showResult('Tea Party Matched!', `${newMedal ? MEDAL_ICON[newMedal] + ' New ' + newMedal.toUpperCase() + ' Medal! • ' : ''}All 6 cozy treats paired!`,
+      [['Moves', memGame.moves], ['Best', state.bestMemoryMoves], ['Love Stars', `+${stars} ★`], ['Bond XP', `+${xp}`]],
+      isNewBest, 'Play Again', startMemoryGame, () => switchTab('hutch'));
+  }
+
+  function startFireflyGame() {
+    if (state.lightsOff) { state.lightsOff = false; sfx.sleep(false); }
+    mode = 'firefly'; paused = false;
+    ffGame.timeLeft = 20; ffGame.score = 0; ffGame.combo = 0; ffGame.maxCombo = 0; ffGame.bugs = []; ffGame.spawnT = 0;
+    for (let i = 0; i < 4; i++) spawnFireflyBug();
+    sfx.hop(); updateUI();
+  }
+  function spawnFireflyBug() {
+    const rare = Math.random() < 0.18, lantern = !rare && Math.random() < 0.25;
+    ffGame.bugs.push({
+      x: 0.12 + Math.random() * 0.76, y: 0.18 + Math.random() * 0.62,
+      vx: (Math.random() - 0.5) * 0.14, vy: (Math.random() - 0.5) * 0.12,
+      r: rare ? 20 : 24, kind: rare ? 'star' : lantern ? 'lantern' : 'firefly',
+      pts: rare ? 25 : lantern ? 15 : 10, ph: Math.random() * 6.28, life: rare ? 2.6 : 4.2
+    });
+  }
+  function tapFireflyCanvas(x, y) {
+    const bi = ffGame.bugs.findIndex(b => Math.hypot(x - b.x * canvasW, y - b.y * canvasH) < b.r + 12);
+    if (bi < 0) return false;
+    const bug = ffGame.bugs.splice(bi, 1)[0];
+    ffGame.combo += 1; if (ffGame.combo > ffGame.maxCombo) ffGame.maxCombo = ffGame.combo;
+    const mult = ffGame.combo >= 5 ? 2 : 1, gain = bug.pts * mult;
+    ffGame.score += gain;
+    sfx.catch(bug.kind !== 'firefly', Math.min(6, ffGame.combo));
+    spawnBurst(bug.x * canvasW, bug.y * canvasH, 'sparkle', bug.kind === 'star' ? 12 : 7);
+    addPopup(bug.x * canvasW, bug.y * canvasH - 10, `+${gain}${mult > 1 ? ' ×2!' : ''}`, bug.kind === 'star' ? '#ffe066' : '#fff7b0');
+    return true;
+  }
+  function updateFirefly(dt) {
+    if (paused) return;
+    ffGame.timeLeft = Math.max(0, ffGame.timeLeft - dt);
+    ffGame.spawnT += dt;
+    if (ffGame.spawnT >= 0.72 && ffGame.bugs.length < 7) { ffGame.spawnT = 0; spawnFireflyBug(); }
+    for (let i = ffGame.bugs.length - 1; i >= 0; i--) {
+      const b = ffGame.bugs[i];
+      b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+      if (b.x < 0.08 || b.x > 0.92) b.vx *= -1;
+      if (b.y < 0.14 || b.y > 0.84) b.vy *= -1;
+      if (b.life <= 0) ffGame.bugs.splice(i, 1);
+    }
+    if (ffGame.timeLeft <= 0) finishFireflyGame();
+  }
+  function finishFireflyGame() {
+    mode = 'hutch';
+    const score = ffGame.score, stars = Math.min(22, Math.max(4, Math.floor(score / 12) + 4)), xp = Math.min(30, Math.floor(score / 10) + 8);
+    const isNewBest = score > state.bestFireflyScore; if (isNewBest) state.bestFireflyScore = score;
+    const newMedal = awardMiniMedal('firefly', score);
+    state.stars += stars; state.happy = clamp(state.happy + 12, 0, 100);
+    state.habits.games = (state.habits.games || 0) + 1; bumpWish('games');
+    gainXp(xp); sfx.fanfare(); updateUI(); saveState();
+    showResult('Firefly Catch Complete!', `${newMedal ? MEDAL_ICON[newMedal] + ' New ' + newMedal.toUpperCase() + ' Medal! • ' : ''}Max streak: ${ffGame.maxCombo}`,
+      [['Score', score], ['Best', state.bestFireflyScore], ['Love Stars', `+${stars} ★`], ['Bond XP', `+${xp}`]],
+      isNewBest, 'Play Again', startFireflyGame, () => switchTab('hutch'));
+  }
+
+  function flashChimePad(padIdx, playSound = true) {
+    const el = document.getElementById(`chimePad${padIdx}`);
+    if (el) { el.classList.add('lit'); setTimeout(() => el.classList.remove('lit'), 260); }
+    if (playSound) sfx.chimeStone(padIdx);
+  }
+  function startChimeGame() {
+    chimeGame.seq = []; chimeGame.input = 0; chimeGame.round = 1; chimeGame.playing = false; chimeGame.active = true;
+    const modal = document.getElementById('chimeModal'); if (modal) modal.classList.add('open');
+    nextChimeRound();
+  }
+  function nextChimeRound() {
+    chimeGame.seq.push(Math.floor(Math.random() * 4)); chimeGame.input = 0; chimeGame.playing = true;
+    const rb = document.getElementById('chimeRoundBadge'), st = document.getElementById('chimeStatus');
+    if (rb) rb.textContent = `Round ${chimeGame.round}`;
+    if (st) st.textContent = 'Listen to the shrine melody...';
+    chimeGame.seq.forEach((pad, idx) => {
+      setTimeout(() => {
+        if (!chimeGame.active) return;
+        flashChimePad(pad, true);
+        if (idx === chimeGame.seq.length - 1) setTimeout(() => { chimeGame.playing = false; const st2 = document.getElementById('chimeStatus'); if (st2 && chimeGame.active) st2.textContent = 'Your turn! Repeat the chimes!'; }, 340);
+      }, 360 + idx * 460);
+    });
+  }
+  function pressChimePad(padIdx) {
+    if (!chimeGame.active || chimeGame.playing) return;
+    flashChimePad(padIdx, true);
+    if (padIdx === chimeGame.seq[chimeGame.input]) {
+      chimeGame.input += 1;
+      if (chimeGame.input >= chimeGame.seq.length) {
+        chimeGame.round += 1; const st = document.getElementById('chimeStatus'); if (st) st.textContent = 'Lovely harmony! Next melody...';
+        setTimeout(() => { if (chimeGame.active) nextChimeRound(); }, 520);
+      }
+    } else finishChimeGame();
+  }
+  function finishChimeGame() {
+    if (!chimeGame.active) return;
+    chimeGame.active = false;
+    const cleared = Math.max(0, chimeGame.round - 1), stars = Math.min(20, cleared * 2 + 4), xp = Math.min(28, cleared * 3 + 6);
+    const isNewBest = cleared > state.bestChimeScore; if (isNewBest) state.bestChimeScore = cleared;
+    const newMedal = awardMiniMedal('chime', cleared);
+    state.stars += stars; state.happy = clamp(state.happy + 10, 0, 100);
+    state.habits.games = (state.habits.games || 0) + 1; bumpWish('games');
+    gainXp(xp); sfx.fanfare();
+    const cm = document.getElementById('chimeModal'); if (cm) cm.classList.remove('open');
+    updateUI(); saveState();
+    showResult('Sweet Shrine Duet!', `${newMedal ? MEDAL_ICON[newMedal] + ' New ' + newMedal.toUpperCase() + ' Medal! • ' : ''}You echoed ${cleared} round${cleared === 1 ? '' : 's'}!`,
+      [['Rounds', cleared], ['Best', state.bestChimeScore], ['Love Stars', `+${stars} ★`], ['Bond XP', `+${xp}`]],
+      isNewBest, 'Play Again', startChimeGame, () => switchTab('hutch'));
+  }
+
+  // ---------- v5.0 Cozy JRPG Overworld State & Toy Box State ----------
+  const toyState = {
+    yarn: { x: 0.76, y: 0.78, vx: 0, vy: 0, rot: 0 },
+    bubbles: []
+  };
+  const REGION_MOODS = [
+    { top: [200, 239, 255], mid: [217, 246, 223], bot: [142, 211, 155], text: '#42333e', dark: false }, // Clover Village
+    { top: [198, 235, 215], mid: [184, 227, 197], bot: [118, 190, 138], text: '#314438', dark: false }, // Berry Woods
+    { top: [110, 120, 184], mid: [217, 167, 199], bot: [95, 154, 136],  text: '#fff6fa', dark: true  }, // Firefly Bridge
+    { top: [43, 53, 99],    mid: [84, 98, 154],   bot: [58, 96, 108],   text: '#f5f2ff', dark: true  }, // Moonlit Shrine
+    { top: [28, 24, 71],    mid: [71, 50, 117],   bot: [60, 84, 114],   text: '#fff8e1', dark: true  }  // Whispering Peaks
+  ];
+  const TEA_INN_LINES = [
+    'Everyone shares strawberry tea!',
+    'Pip pours honey-clover cups for the whole party!',
+    'Warm muffins by the glowing hearth—toasty paws!',
+    'Bramble hums a cozy kettle tune while you rest!'
+  ];
+  const FRIEND_EMOJIS = { hedgehog: '🦔', sparrow: '🐦', frog: '🐸', firefly: '✨', goldfirefly: '🌟' };
+  const PARTY_BANTER = {
+    hedgehog: {
+      village: ['🦔', 'Pip checks the teapot—still steaming warm!'],
+      woods:   ['👃', 'Pip sniffs the sweet blackberries by the stump!'],
+      bridge:  ['🏮', 'Pip waves at the golden reflections in the creek!'],
+      shrine:  ['🍀', 'Pip leaves a lucky clover at the shrine steps.'],
+      peaks:   ['🌟', 'Pip gasps as the sky lanterns float upward!']
+    },
+    sparrow: {
+      village: ['🎵', 'Bramble chirps happily on the cottage roof!'],
+      woods:   ['💪', 'Bramble flexes tiny wings near the thorny vines!'],
+      bridge:  ['💧', 'Bramble skips right over the rippling stream!'],
+      shrine:  ['🎶', 'Bramble echoes the silver shrine chime!'],
+      peaks:   ['✨', 'Bramble dances between glowing sky lanterns!']
+    },
+    frog: {
+      village: ['☕', 'Nori asks if there is tadpole-size chamomile tea.'],
+      woods:   ['🫐', 'Nori hops onto a mossy berry leaf—boing!'],
+      bridge:  ['🐸', 'Nori leads a gentle twilight lilypad chorus!'],
+      shrine:  ['🫧', 'Nori softly puffs misty rings in the moonlight.'],
+      peaks:   ['🌙', 'Nori beams proudly under the starlight arch!']
+    },
+    firefly: {
+      village: ['✨', 'Luma sprinkles warm sparkles on the Tea Inn sign.'],
+      woods:   ['🌟', 'Luma lights up the secret nook berry bushes!'],
+      bridge:  ['💫', 'Luma races firefly twins across the wooden arch!'],
+      shrine:  ['🎐', 'Luma hums softly beside the glowing chime stones.'],
+      peaks:   ['🏮', 'Luma marvels at all the rising festival lanterns!']
+    },
+    goldfirefly: {
+      village: ['🌟', 'Elder Firefly blesses Clover Village with soft glow.'],
+      woods:   ['✨', 'Elder Firefly smiles—the woods feel safe & cozy.'],
+      bridge:  ['🌙', 'Elder Firefly traces ribbons of light on the creek.'],
+      shrine:  ['👑', 'Elder Firefly remembers ancient chime melodies.'],
+      peaks:   ['🎉', 'Elder Firefly cheers: Happy Starlight Festival!']
+    }
+  };
+  const ow = {
+    currIdx: 0, targetIdx: 0,
+    x: OVERWORLD_REGIONS[0].x, y: OVERWORLD_REGIONS[0].y,
+    walking: false, walkProg: 0, startX: 0, startY: 0,
+    trail: [],
+    footprints: [],
+    footTimer: 0,
+    lanterns: [],
+    emote: null, // { friend, emoji, timer }
+    teaTimer: 0,
+    teaIdx: 0,
+    moodRGB: { top: [200,239,255], mid: [217,246,223], bot: [142,211,155] },
+    dlgQueue: [], dlgSpeaker: '', dlgPortrait: '🐰', dlgFull: '', dlgShown: 0, dlgTimer: 0, dlgOpen: false, dlgOnDone: null,
+    puzzle: null, // { type: 'chime'|'lantern', step: 0, lit: [false,false,false] }
+    festivalTimer: 0,
+    singTimer: 0,
+    singLyric: '',
+    singNoteTimer: 0,
+    lastSingBonusAt: 0,
+    bushShake: 0,
+    bushDrops: [],
+    lastBushBonusAt: 0,
+    lastKettleBonusAt: 0,
+    fireflies: [
+      { x: 0.44, y: 0.54, ph: 0.2 },
+      { x: 0.51, y: 0.49, ph: 1.4 },
+      { x: 0.57, y: 0.58, ph: 2.5 },
+      { x: 0.47, y: 0.69, ph: 3.7 },
+      { x: 0.56, y: 0.44, ph: 5.0 }
+    ],
+    fireflyTaps: 0,
+    ripples: [],
+    chimeGlow: [0, 0, 0, 0],
+    petals: Array.from({ length: 10 }, (_, i) => ({ x: (i * 0.11) % 1, y: (i * 0.17) % 1, ph: i * 0.8, spd: 0.03 + (i % 3) * 0.015 }))
+  };
+  function triggerTrailSing() {
+    const reg = OVERWORLD_REGIONS[ow.currIdx] || OVERWORLD_REGIONS[0];
+    const song = sfx.singSong(reg.id);
+    ow.singTimer = 2.4;
+    ow.singLyric = song.lyric;
+    ow.singNoteTimer = 0;
+    const bx = ow.x * canvasW, by = ow.y * canvasH;
+    spawnBurst(bx, by - 14, 'music', 7);
+    spawnBurst(bx, by - 22, 'sparkle', 5);
+    // Nearby party companions harmonize & emote!
+    const party = (state.friendsMet || []).filter(f => FRIENDS[f]).slice(0, 3);
+    if (party.length > 0) {
+      ow.emote = { friend: party[0], emoji: '♪', timer: 2.2 };
+      tone(659.25, 783.99, 0.22, 'sine', 0.08, 0.35);
+    }
+    const now = Date.now();
+    if (now - ow.lastSingBonusAt > 4000) {
+      ow.lastSingBonusAt = now;
+      state.stars += 1;
+      state.happy = clamp(state.happy + 3, 0, 100);
+      gainXp(3);
+      addPopup(bx, by - 36, '+1 ★ ♪', '#d45a90');
+      updateUI(); saveState();
+    }
+    showSpeech(`${state.name} sings "${song.title}"! ${song.lyric}`, 2200);
+    return song;
+  }
+  function lerpRgb(curr, target, a) {
+    return [curr[0] + (target[0] - curr[0]) * a, curr[1] + (target[1] - curr[1]) * a, curr[2] + (target[2] - curr[2]) * a];
+  }
+  function rgbStr(c) { return `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`; }
+  function getNextTrailTargetIdx() {
+    const maxOpen = state.overworldUnlocked || 0;
+    for (let i = 0; i <= Math.min(maxOpen, OVERWORLD_REGIONS.length - 1); i++) {
+      const r = OVERWORLD_REGIONS[i];
+      if (i === 2 && !(state.puzzlesSolved || []).includes('lanterns')) return i;
+      if (i === 3 && !(state.puzzlesSolved || []).includes('chime')) return i;
+      if (!(state.chestsOpened || []).includes(r.chestId)) return i;
+    }
+    return Math.min(4, maxOpen);
+  }
+  function getBerryNookPos(w, h) {
+    const woods = OVERWORLD_REGIONS[1];
+    return { x: clamp(woods.x * w - 28, 28, w - 28), y: clamp(woods.y * h - 34, 28, h - 42) };
+  }
+  function isBerryNookRevealed() {
+    return (state.overworldUnlocked || 0) >= 1 || (state.friendsMet || []).includes('hedgehog');
+  }
+  function isBerryNookClaimedToday() {
+    return state.nookClaimedDay === todayKey();
+  }
+  function spawnSkyLanterns(count = 10) {
+    if (ow.lanterns.length >= 16) return;
+    for (let i = 0; i < count; i++) {
+      ow.lanterns.push({
+        x: 0.08 + Math.random() * 0.84,
+        y: 0.88 + Math.random() * 0.35,
+        vy: 0.06 + Math.random() * 0.065,
+        sway: Math.random() * 6.28,
+        sz: 7 + Math.random() * 6
+      });
+    }
+  }
+  function claimBerryNook() {
+    if (!isBerryNookRevealed()) {
+      showSpeech('Visit Berry Woods with Pip to uncover this nook!', 1900);
+      return false;
+    }
+    if (isBerryNookClaimedToday()) {
+      sfx.click();
+      queueDialogue([{ speaker: 'Pip the Hedgehog', portrait: '🫐', text: 'You already gathered today’s secret berries! Check back tomorrow.' }]);
+      return false;
+    }
+    state.nookClaimedDay = todayKey();
+    const reward = 6;
+    state.stars += reward;
+    state.happy = clamp(state.happy + 8, 0, 100);
+    gainXp(10);
+    sfx.fanfare(); haptic(14);
+    const pos = getBerryNookPos(canvasW, canvasH);
+    spawnBurst(pos.x, pos.y, 'sparkle', 14);
+    addPopup(pos.x, pos.y - 14, `+${reward} ★`, '#cf8400');
+    showSpeech('Secret Berry Nook! +6★', 2200);
+    queueDialogue([{ speaker: 'Secret Berry Nook', portrait: '🫐', text: `You found a sparkling tart hidden in the mossy stump! +${reward}★ & +10 XP!` }], () => { updateUI(); saveState(); });
+    updateUI(); saveState();
+    return true;
+  }
+  function triggerPartyBanter(friendType) {
+    const reg = OVERWORLD_REGIONS[ow.currIdx] || OVERWORLD_REGIONS[0];
+    const bank = PARTY_BANTER[friendType] || PARTY_BANTER.hedgehog;
+    const pick = bank[reg.id] || bank.village;
+    ow.emote = { friend: friendType, emoji: pick[0], timer: 2.2 };
+    sfx.beat('great', 2);
+    spawnBurst(ow.x * canvasW, ow.y * canvasH - 8, 'sparkle', 5);
+    queueDialogue([{ speaker: FRIENDS[friendType] ? FRIENDS[friendType].name : 'Friend', portrait: FRIEND_EMOJIS[friendType] || '✨', text: pick[1] }]);
+  }
+  function restAtTeaInn() {
+    state.energy = 100;
+    state.happy = clamp(state.happy + 12, 0, 100);
+    ow.teaTimer = 2.8;
+    const line = TEA_INN_LINES[ow.teaIdx % TEA_INN_LINES.length];
+    ow.teaIdx += 1;
+    sfx.buy();
+    const v = OVERWORLD_REGIONS[0];
+    spawnBurst(v.x * canvasW, v.y * canvasH - 18, 'heart', 8);
+    showSpeech('Energy 100%! Cozy tea rest!', 1800);
+    queueDialogue([{ speaker: 'Clover Tea Inn', portrait: '🍵', text: `${line} (Energy restored to 100%!)` }], () => { updateUI(); saveState(); });
+    updateUI(); saveState();
+  }
+  function snapFestivalPolaroid() {
+    const cf = document.getElementById('camFlash');
+    if (cf && !reducedMotion) { cf.classList.remove('fire'); void cf.offsetWidth; cf.classList.add('fire'); }
+    try {
+      const off = document.createElement('canvas');
+      off.width = 640; off.height = 760;
+      const g = off.getContext('2d');
+      g.fillStyle = '#fffdf9'; g.fillRect(0, 0, 640, 760);
+      const px = 40, py = 40, pw = 560, ph = 520;
+      g.save(); roundRectPath(g, px, py, pw, ph, 14); g.clip();
+      g.translate(px, py);
+      drawOverworldScene(g, pw, ph, anim.time, { forceFestival: true, hideHints: true });
+      // Showcase bunny & party big near the bottom overlook
+      const party = (state.friendsMet || []).filter(f => FRIENDS[f]).slice(0, 3);
+      party.forEach((ft, idx) => {
+        drawFriend(g, ft, pw * (0.24 + idx * 0.26) - (idx === 1 ? 65 : -20), ph * 0.78, anim.time, 0.92);
+      });
+      drawBunny(g, pw * 0.5, ph * 0.85, 1.48, { expr: 'happy', sleeping: false, blushBoost: 0.95, earWiggle: 0.45, night: true });
+      g.restore();
+      g.strokeStyle = 'rgba(255,216,117,0.65)'; g.lineWidth = 4;
+      roundRectPath(g, px, py, pw, ph, 14); g.stroke();
+      g.fillStyle = '#4a3742'; g.textAlign = 'center';
+      g.font = '800 32px ui-rounded, system-ui, sans-serif';
+      g.fillText('Starlight Festival', 320, 624);
+      g.fillStyle = '#7c5385'; g.font = '700 20px ui-rounded, system-ui, sans-serif';
+      g.fillText(`${state.name || 'Mochi'} & Friends • Whispering Peaks`, 320, 662);
+      g.fillStyle = '#8b6f7d'; g.font = '600 17px ui-rounded, system-ui, sans-serif';
+      g.fillText(new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }), 320, 702);
+      latestPolaroidUrl = off.toDataURL('image/png');
+      polaroidImg.src = latestPolaroidUrl;
+      const pTitle = document.getElementById('polaroidTitle'); if (pTitle) pTitle.textContent = 'Festival Polaroid!';
+      polaroidStatus.textContent = 'Your Starlight Festival memory is ready to save!';
+      polaroidModal.classList.add('open');
+      sfx.fanfare();
+      return true;
+    } catch (_) {
+      showSpeech('Could not snap festival photo right now.', 1800);
+      return false;
+    }
+  }
+  function queueDialogue(lines, onDone = null) {
+    ow.dlgQueue = lines.slice();
+    ow.dlgOnDone = onDone;
+    ow.dlgOpen = true;
+    advanceDialogueLine();
+  }
+  function advanceDialogueLine() {
+    if (!ow.dlgQueue.length) {
+      ow.dlgOpen = false;
+      const cb = ow.dlgOnDone; ow.dlgOnDone = null;
+      renderAdventurePanel();
+      if (cb) cb();
+      return;
+    }
+    const line = ow.dlgQueue.shift();
+    ow.dlgSpeaker = line.speaker || state.name;
+    ow.dlgPortrait = line.portrait || '🐰';
+    ow.dlgFull = line.text || '';
+    ow.dlgShown = reducedMotion ? ow.dlgFull.length : 0;
+    ow.dlgTimer = 0;
+    renderAdventurePanel();
+  }
+  function tapDialogueBox() {
+    if (!ow.dlgOpen) return;
+    if (ow.dlgShown < ow.dlgFull.length) {
+      ow.dlgShown = ow.dlgFull.length;
+      renderAdventurePanel();
+    } else {
+      sfx.click();
+      advanceDialogueLine();
+    }
+  }
+  function renderKeyItemsRow() {
+    const el = document.getElementById('keyItemsRow');
+    if (!el) return;
+    el.innerHTML = KEY_ITEMS.map(k => {
+      const owned = (state.keyItems || []).includes(k.id);
+      return `<span class="key-chip${owned ? ' owned' : ''}">${owned ? k.icon : '❔'} ${k.name}</span>`;
+    }).join('');
+  }
   function startAdventure() {
     if (state.lightsOff) { state.lightsOff = false; sfx.sleep(false); }
-    const nodes = ADVENTURE_NODES.slice();
-    if (Math.random() < 0.28 || (state.adventuresCompleted >= 2 && !state.keepsakes.includes('secret_shrine'))) nodes.push(SECRET_NODE);
-    mode = 'adventure'; Object.assign(adv, { active: true, nodes, nodeIndex: 0, phase: 'walk', walkProg: 0, totalStars: 0, totalXp: 0, newKeepsakes: [], lastOutcome: '', promptText: '' });
-    sfx.hop(); renderAdventurePanel(); updateUI();
+    mode = 'adventure';
+    adv.active = true;
+    ow.walking = false;
+    ow.puzzle = null;
+    const startNode = OVERWORLD_REGIONS[ow.currIdx] || OVERWORLD_REGIONS[0];
+    ow.x = startNode.x; ow.y = startNode.y;
+    sfx.hop();
+    renderKeyItemsRow();
+    renderAdventurePanel();
+    updateUI();
+  }
+  function travelToRegion(idx) {
+    if (ow.walking || idx < 0 || idx >= OVERWORLD_REGIONS.length) return;
+    if (idx > (state.overworldUnlocked || 0)) {
+      sfx.click();
+      showSpeech('Solve the previous stop first to light the path!', 2000);
+      return;
+    }
+    const dest = OVERWORLD_REGIONS[idx];
+    if (idx === ow.currIdx) { openRegionInteraction(dest); return; }
+    ow.startX = ow.x; ow.startY = ow.y;
+    ow.targetIdx = idx; ow.walkProg = 0; ow.walking = true; ow.puzzle = null;
+    sfx.hop();
+    renderAdventurePanel();
+  }
+  function openRegionChest(reg) {
+    if ((state.chestsOpened || []).includes(reg.chestId)) return false;
+    state.chestsOpened.push(reg.chestId);
+    const mult = getTrailStarMult();
+    const reward = Math.round(reg.chestStars * mult);
+    state.stars += reward; gainXp(12);
+    if (reg.keyItem) awardKeyItem(reg.keyItem);
+    sfx.fanfare(); haptic(14);
+    spawnBurst(reg.x * canvasW, reg.y * canvasH - 12, 'sparkle', 14);
+    addPopup(reg.x * canvasW, reg.y * canvasH - 24, `+${reward} ★`, '#cf8400');
+    updateUI(); saveState();
+    return reward;
+  }
+  function openRegionInteraction(reg) {
+    befriend(reg.friend);
+    awardSticker('trail_explorer');
+    if (reg.id === 'village') {
+      state.energy = 100; state.happy = clamp(state.happy + 12, 0, 100);
+      ow.teaTimer = 2.8;
+      const teaLine = TEA_INN_LINES[ow.teaIdx % TEA_INN_LINES.length]; ow.teaIdx += 1;
+      state.overworldUnlocked = Math.max(state.overworldUnlocked || 0, 1);
+      const chest = openRegionChest(reg);
+      queueDialogue([
+        { speaker: 'Pip the Hedgehog', portrait: '🍵', text: `${teaLine} Welcome to Clover Village, ${state.name}!` },
+        { speaker: 'Pip the Hedgehog', portrait: '🦔', text: chest ? `My Field Ability spotted a treasure chest (+${chest}★) & a Clover Compass! Off to Berry Woods!` : 'Energy restored to 100%! Tap Berry Woods anytime.' }
+      ], () => { updateUI(); saveState(); });
+    } else if (reg.id === 'woods') {
+      state.overworldUnlocked = Math.max(state.overworldUnlocked || 0, 2);
+      const chest = openRegionChest(reg);
+      queueDialogue([
+        { speaker: 'Bramble the Sparrow', portrait: '🐦', text: `Chirp! I cleared the bramble shortcut for you!` },
+        { speaker: 'Bramble the Sparrow', portrait: '🐦', text: chest ? `Look—a hidden Berry Basket & +${chest}★! Firefly Bridge is now open!` : 'The shortcut path to Firefly Bridge is wide open!' }
+      ], () => { updateUI(); saveState(); });
+    } else if (reg.id === 'bridge') {
+      const solved = (state.puzzlesSolved || []).includes('lanterns');
+      if (!solved) {
+        ow.puzzle = { type: 'lantern', lit: [false, false, false] };
+        queueDialogue([
+          { speaker: 'Nori the Frog', portrait: '🐸', text: 'Ribbit~ Tap all 3 dim lanterns to wake Firefly Bridge!' }
+        ]);
+      } else {
+        openRegionChest(reg);
+        queueDialogue([
+          { speaker: 'Nori the Frog', portrait: '🐸', text: 'Firefly Bridge glows brightly! My singing opens Moonlit Shrine.' }
+        ]);
+      }
+    } else if (reg.id === 'shrine') {
+      const solved = (state.puzzlesSolved || []).includes('chime');
+      if (!solved) {
+        ow.puzzle = { type: 'chime', step: 0, flashIdx: -1 };
+        queueDialogue([
+          { speaker: 'Luma the Firefly', portrait: '✨', text: 'Tap the 4 chime stones in order (1 → 3 → 2 → 4) to light the dusk trail!' }
+        ]);
+      } else {
+        openRegionChest(reg);
+        queueDialogue([
+          { speaker: 'Luma the Firefly', portrait: '✨', text: 'The Wind Chime sings! Whispering Peaks awaits above.' }
+        ]);
+      }
+    } else if (reg.id === 'peaks') {
+      const chest = openRegionChest(reg);
+      state.festivalsSeen = (state.festivalsSeen || 0) + 1;
+      state.adventuresCompleted += 1;
+      state.habits.adventures = (state.habits.adventures || 0) + 1;
+      bumpWish('trails');
+      awardKeepsake('secret_shrine');
+      awardKeepsake('trail_explorer');
+      awardSticker('festival_star');
+      ow.festivalTimer = 8.0;
+      spawnSkyLanterns(12);
+      const bonus = Math.round(15 * getTrailStarMult());
+      state.stars += bonus; gainXp(30); sfx.fanfare();
+      spawnBurst(canvasW * 0.5, canvasH * 0.35, 'sparkle', 20);
+      queueDialogue([
+        { speaker: 'Elder Golden Firefly', portrait: '🌟', text: `Happy Starlight Festival, ${state.name}! Every friend gathered to celebrate your kindness.` },
+        { speaker: 'All Friends', portrait: '💖', text: `You earned +${(chest || 0) + bonus}★ and the Festival Star sticker! Replay the map anytime.` }
+      ], () => { updateUI(); saveState(); });
+    }
+    renderKeyItemsRow();
+    renderAdventurePanel();
+    updateUI(); saveState();
   }
   function renderAdventurePanel() {
+    renderKeyItemsRow();
     if (mode !== 'adventure' || !adv.active) {
-      advTitle.textContent = 'Whispering Meadow Trail'; advProgress.textContent = `${state.adventuresCompleted} trips`;
-      advBody.textContent = 'Stroll through 4 cozy woodland stops—with a rare Golden Firefly secret shrine—to befriend woodland pals who visit your Hutch!';
-      advActions.innerHTML = `<button class="btn-primary" id="startAdvBtnDyn" type="button" style="width:100%;">Start Meadow Trail</button>`;
-      document.getElementById('startAdvBtnDyn').addEventListener('click', startAdventure); return;
+      advTitle.textContent = 'Whispering Meadow Overworld';
+      advProgress.textContent = `${state.festivalsSeen || 0} festivals`;
+      advBody.textContent = 'Explore 5 scenic regions with your woodland party! Open chests, solve cozy chime & lantern puzzles, and celebrate at the Starlight Festival.';
+      advActions.innerHTML = `<button class="btn-primary" id="startAdvBtnDyn" type="button" style="width:100%;">Open Meadow Map</button>`;
+      document.getElementById('startAdvBtnDyn').addEventListener('click', startAdventure);
+      return;
     }
-    const node = adv.nodes[adv.nodeIndex];
-    advTitle.textContent = node.name; advProgress.textContent = `Stop ${adv.nodeIndex + 1} / ${adv.nodes.length}`;
-    if (adv.phase === 'walk') { advBody.textContent = `${state.name} hops happily toward ${node.name}...`; advActions.innerHTML = ''; }
-    else if (adv.phase === 'encounter') {
-      advBody.textContent = adv.promptText || node.prompts[0];
-      const wrap = document.createElement('div'); wrap.className = 'adv-choices';
-      node.choices.forEach(ch => {
-        const hasBonus = ch.bonusCheck(state);
-        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'choice-btn' + (hasBonus ? ' bonus' : '');
-        btn.innerHTML = `<span>${ch.label}</span>${hasBonus ? `<span class="bonus-pill">${ch.bonusTag}</span>` : `<span style="font-size:0.62rem;color:var(--text-muted);">${ch.bonusTag}</span>`}`;
-        btn.addEventListener('click', () => resolveAdventureChoice(node, ch, hasBonus));
-        wrap.appendChild(btn);
+    const curr = OVERWORLD_REGIONS[ow.currIdx] || OVERWORLD_REGIONS[0];
+    advTitle.textContent = `${curr.icon} ${curr.name}`;
+    advProgress.textContent = `${Math.min(5, (state.overworldUnlocked || 0) + 1)}/5 open`;
+    if (ow.walking) {
+      const dest = OVERWORLD_REGIONS[ow.targetIdx];
+      advBody.textContent = `${state.name} and party hop toward ${dest.name}...`;
+      advActions.innerHTML = '';
+      return;
+    }
+    advBody.textContent = `Field Ability: ${curr.ability} Tap any glowing map stop above or below!`;
+    advActions.innerHTML = '';
+
+    // Region quick-tap pills
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:5px;flex-wrap:wrap;';
+    OVERWORLD_REGIONS.forEach(reg => {
+      const unlocked = reg.idx <= (state.overworldUnlocked || 0);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'choice-btn' + (reg.idx === ow.currIdx ? ' bonus' : '');
+      b.style.cssText = 'padding:6px 9px;font-size:0.7rem;flex:1 1 30%;justify-content:center;';
+      b.disabled = !unlocked;
+      b.textContent = unlocked ? `${reg.icon} ${reg.name.split(' ')[0]}` : '🔒';
+      b.addEventListener('click', () => travelToRegion(reg.idx));
+      row.appendChild(b);
+    });
+    advActions.appendChild(row);
+
+    // Bite-sized Non-Combat Puzzles
+    if (ow.puzzle && ow.puzzle.type === 'lantern') {
+      const pWrap = document.createElement('div'); pWrap.className = 'puzzle-row';
+      ow.puzzle.lit.forEach((isLit, i) => {
+        const pb = document.createElement('button');
+        pb.type = 'button'; pb.className = 'puzzle-btn' + (isLit ? ' lit' : '');
+        pb.textContent = isLit ? '🏮 Lit!' : `🕯️ #${i + 1}`;
+        pb.addEventListener('click', () => {
+          ow.puzzle.lit[i] = true; sfx.beat('perfect', i); spawnBurst(canvasW * (0.35 + i * 0.15), canvasH * 0.55, 'sparkle', 6);
+          if (ow.puzzle.lit.every(Boolean)) {
+            if (!state.puzzlesSolved.includes('lanterns')) state.puzzlesSolved.push('lanterns');
+            state.overworldUnlocked = Math.max(state.overworldUnlocked || 0, 3);
+            const chest = openRegionChest(OVERWORLD_REGIONS[2]);
+            ow.puzzle = null;
+            queueDialogue([{ speaker: 'Nori the Frog', portrait: '🐸', text: `All lanterns glow!${chest ? ` Found +${chest}★!` : ''} Moonlit Shrine is now open!` }]);
+          } else { renderAdventurePanel(); }
+        });
+        pWrap.appendChild(pb);
       });
-      advActions.innerHTML = ''; advActions.appendChild(wrap);
-    } else if (adv.phase === 'resolved') {
-      advBody.textContent = adv.lastOutcome; const isLast = adv.nodeIndex >= adv.nodes.length - 1;
-      advActions.innerHTML = `<button class="btn-primary" id="advNextBtn" type="button" style="width:100%;">${isLast ? 'Finish Trail & Collect' : 'Hop to Next Stop →'}</button>`;
-      document.getElementById('advNextBtn').addEventListener('click', () => { if (isLast) finishAdventure(); else { adv.nodeIndex += 1; adv.phase = 'walk'; adv.walkProg = 0; sfx.hop(); renderAdventurePanel(); } });
+      advActions.appendChild(pWrap);
+    } else if (ow.puzzle && ow.puzzle.type === 'chime') {
+      const pWrap = document.createElement('div'); pWrap.className = 'puzzle-row';
+      [0, 1, 2, 3].forEach(i => {
+        const done = CHIME_SEQ.slice(0, ow.puzzle.step).includes(i);
+        const pb = document.createElement('button');
+        pb.type = 'button'; pb.className = 'puzzle-btn' + (done ? ' solved' : '');
+        pb.textContent = done ? `🎶 ${i + 1}` : `Stone ${i + 1}`;
+        pb.addEventListener('click', () => {
+          const expected = CHIME_SEQ[ow.puzzle.step];
+          if (i === expected) {
+            sfx.beat('perfect', ow.puzzle.step + 1);
+            ow.puzzle.step += 1;
+            if (ow.puzzle.step >= CHIME_SEQ.length) {
+              if (!state.puzzlesSolved.includes('chime')) state.puzzlesSolved.push('chime');
+              state.overworldUnlocked = Math.max(state.overworldUnlocked || 0, 4);
+              awardSticker('shrine_musician');
+              const chest = openRegionChest(OVERWORLD_REGIONS[3]);
+              ow.puzzle = null;
+              queueDialogue([{ speaker: 'Luma the Firefly', portrait: '✨', text: `Lovely melody!${chest ? ` Earned Wind Chime & +${chest}★!` : ''} Whispering Peaks awaits!` }]);
+            } else { renderAdventurePanel(); }
+          } else {
+            ow.puzzle.step = 0; sfx.click();
+            showSpeech('Oops, gentle retry! Order: 1 → 3 → 2 → 4', 1800);
+            renderAdventurePanel();
+          }
+        });
+        pWrap.appendChild(pb);
+      });
+      advActions.appendChild(pWrap);
+    }
+
+    // Contextual v5.1 Trail Activities (Sing / Tea Inn / Secret Berry Nook / Festival Polaroid)
+    const utilRow = document.createElement('div');
+    utilRow.className = 'trail-util-row';
+    const singBtn = document.createElement('button');
+    singBtn.type = 'button'; singBtn.className = 'trail-util-btn sing';
+    singBtn.id = 'trailSingBtn';
+    singBtn.textContent = '🎵 Sing!';
+    singBtn.addEventListener('click', triggerTrailSing);
+    utilRow.appendChild(singBtn);
+    if (curr.id === 'village') {
+      const tb = document.createElement('button');
+      tb.type = 'button'; tb.className = 'trail-util-btn';
+      tb.textContent = '🍵 Cozy Tea Rest (100% Energy)';
+      tb.addEventListener('click', restAtTeaInn);
+      utilRow.appendChild(tb);
+    }
+    if (curr.id === 'woods' && isBerryNookRevealed()) {
+      const nb = document.createElement('button');
+      nb.type = 'button'; nb.className = 'trail-util-btn nook';
+      nb.textContent = isBerryNookClaimedToday() ? '🫐 Nook Found Today' : '✨ Search Berry Nook (+6★)';
+      nb.addEventListener('click', claimBerryNook);
+      utilRow.appendChild(nb);
+    }
+    if (curr.id === 'peaks' || ow.festivalTimer > 0) {
+      const fb = document.createElement('button');
+      fb.type = 'button'; fb.className = 'trail-util-btn festival';
+      fb.id = 'snapFestivalBtn';
+      fb.textContent = '📸 Snap Festival Polaroid!';
+      fb.addEventListener('click', snapFestivalPolaroid);
+      utilRow.appendChild(fb);
+    }
+    if (utilRow.children.length > 0) advActions.appendChild(utilRow);
+
+    // Interactive Party Banter Strip
+    const metFriends = (state.friendsMet || []).filter(f => FRIENDS[f]).slice(0, 4);
+    if (metFriends.length > 0) {
+      const pStrip = document.createElement('div');
+      pStrip.className = 'party-strip';
+      const lbl = document.createElement('span');
+      lbl.className = 'party-label'; lbl.textContent = 'Party:';
+      pStrip.appendChild(lbl);
+      metFriends.forEach(ft => {
+        const pc = document.createElement('button');
+        pc.type = 'button'; pc.className = 'party-chip';
+        pc.textContent = `${FRIEND_EMOJIS[ft] || '✨'} ${FRIENDS[ft].name.split(' ')[0]}`;
+        pc.addEventListener('click', () => triggerPartyBanter(ft));
+        pStrip.appendChild(pc);
+      });
+      advActions.appendChild(pStrip);
+    }
+
+    // Framed Anime JRPG Dialogue Box with Typewriter text
+    if (ow.dlgOpen) {
+      const box = document.createElement('div');
+      box.className = 'jrpg-box';
+      const shownText = ow.dlgFull.slice(0, ow.dlgShown);
+      const isDone = ow.dlgShown >= ow.dlgFull.length;
+      box.innerHTML = `<div class="jrpg-head"><span class="jrpg-portrait">${ow.dlgPortrait}</span><span class="jrpg-speaker">${ow.dlgSpeaker}</span></div><div class="jrpg-text" id="jrpgTextLive">${shownText}</div><div class="jrpg-next">${isDone ? 'Tap to continue ▸' : 'Tap to finish'}</div>`;
+      box.addEventListener('click', tapDialogueBox);
+      advActions.appendChild(box);
     }
   }
-  function resolveAdventureChoice(node, ch, hasBonus) {
+    function resolveAdventureChoice(node, ch, hasBonus) {
     const out = hasBonus ? ch.bonus : ch.base;
     adv.totalStars += out.stars; adv.totalXp += out.xp;
     if (out.energy) state.energy = clamp(state.energy + out.energy, 0, 100);
@@ -2608,12 +3719,343 @@
     if (mode === 'catch') updateCatch(dt);
     else if (mode === 'hop') updateHop(dt);
     else if (mode === 'rhythm') updateRhythm(dt);
-    else if (mode === 'adventure' && adv.active && adv.phase === 'walk') {
-      adv.walkProg += dt * 0.85;
-      if (adv.walkProg >= 1) { adv.walkProg = 1; adv.phase = 'encounter'; const node = adv.nodes[adv.nodeIndex]; adv.promptText = node.prompts[Math.floor(Math.random() * node.prompts.length)]; renderAdventurePanel(); }
+    else if (mode === 'firefly') updateFirefly(dt);
+    else if (mode === 'adventure' && adv.active) {
+      const targetMood = ow.festivalTimer > 0 ? REGION_MOODS[4] : (REGION_MOODS[ow.walking ? ow.targetIdx : ow.currIdx] || REGION_MOODS[0]);
+      const ml = Math.min(1, dt * 2.4);
+      ow.moodRGB.top = lerpRgb(ow.moodRGB.top, targetMood.top, ml);
+      ow.moodRGB.mid = lerpRgb(ow.moodRGB.mid, targetMood.mid, ml);
+      ow.moodRGB.bot = lerpRgb(ow.moodRGB.bot, targetMood.bot, ml);
+      if (ow.walking) {
+        ow.walkProg += dt * 1.15;
+        const dest = OVERWORLD_REGIONS[ow.targetIdx];
+        const p = Math.min(1, ow.walkProg);
+        ow.x = ow.startX + (dest.x - ow.startX) * p;
+        ow.y = ow.startY + (dest.y - ow.startY) * p;
+        ow.trail.unshift({ x: ow.x, y: ow.y });
+        if (ow.trail.length > 48) ow.trail.pop();
+        ow.footTimer += dt;
+        if (ow.footTimer >= 0.085) {
+          ow.footTimer = 0;
+          ow.footprints.push({ x: ow.x, y: ow.y + 0.025, life: 1.0, maxLife: 1.0, sparkle: Math.random() < 0.45 });
+          if (ow.footprints.length > 24) ow.footprints.shift();
+        }
+        if (p >= 1) {
+          ow.walking = false; ow.currIdx = ow.targetIdx;
+          openRegionInteraction(dest);
+        }
+      }
+      for (let i = ow.footprints.length - 1; i >= 0; i--) {
+        ow.footprints[i].life -= dt * 0.9;
+        if (ow.footprints[i].life <= 0) ow.footprints.splice(i, 1);
+      }
+      if (ow.lanterns.length > 0) {
+        for (let i = ow.lanterns.length - 1; i >= 0; i--) {
+          const l = ow.lanterns[i];
+          l.y -= l.vy * dt;
+          l.x += Math.sin(anim.time * 1.6 + l.sway) * 0.015 * dt;
+          if (l.y < -0.14) {
+            if (ow.festivalTimer > 0) { l.y = 1.08; l.x = 0.08 + Math.random() * 0.84; }
+            else ow.lanterns.splice(i, 1);
+          }
+        }
+      }
+      if (ow.emote) { ow.emote.timer -= dt; if (ow.emote.timer <= 0) ow.emote = null; }
+      if (ow.teaTimer > 0) ow.teaTimer = Math.max(0, ow.teaTimer - dt);
+      if (ow.singTimer > 0) {
+        ow.singTimer = Math.max(0, ow.singTimer - dt);
+        ow.singNoteTimer += dt;
+        if (ow.singNoteTimer >= 0.34) {
+          ow.singNoteTimer = 0;
+          spawnBurst(ow.x * canvasW + (Math.random() - 0.5) * 26, ow.y * canvasH - 12, 'music', 1);
+        }
+      }
+      if (ow.bushShake > 0) ow.bushShake = Math.max(0, ow.bushShake - dt * 3.5);
+      for (let i = ow.bushDrops.length - 1; i >= 0; i--) {
+        const d = ow.bushDrops[i];
+        d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 120 * dt; d.life -= dt;
+        if (d.life <= 0) ow.bushDrops.splice(i, 1);
+      }
+      for (let i = ow.ripples.length - 1; i >= 0; i--) {
+        ow.ripples[i].r += dt * 44; ow.ripples[i].life -= dt * 1.15;
+        if (ow.ripples[i].life <= 0) ow.ripples.splice(i, 1);
+      }
+      for (let i = 0; i < 4; i++) if (ow.chimeGlow[i] > 0) ow.chimeGlow[i] = Math.max(0, ow.chimeGlow[i] - dt * 1.6);
+      ow.petals.forEach(p => {
+        p.x += (p.spd * 0.65) * dt; p.y += p.spd * dt;
+        if (p.x > 1.05) p.x = -0.05;
+        if (p.y > 1.05) p.y = -0.05;
+      });
+      if (ow.dlgOpen && ow.dlgShown < ow.dlgFull.length) {
+        ow.dlgTimer += dt;
+        const step = Math.floor(ow.dlgTimer * 42);
+        if (step > 0) {
+          ow.dlgTimer = 0;
+          ow.dlgShown = Math.min(ow.dlgFull.length, ow.dlgShown + step);
+          const txEl = document.getElementById('jrpgTextLive');
+          if (txEl) txEl.textContent = ow.dlgFull.slice(0, ow.dlgShown);
+        }
+      }
+      if (ow.festivalTimer > 0) ow.festivalTimer = Math.max(0, ow.festivalTimer - dt);
+    }
+    if (mode === 'hutch' && state.activeToy === 'yarn') {
+      const y = toyState.yarn;
+      y.x += y.vx * dt; y.y += y.vy * dt; y.vy += 1.6 * dt; y.rot += y.vx * 6 * dt;
+      if (y.y > 0.80) { y.y = 0.80; y.vy = -Math.abs(y.vy) * 0.55; y.vx *= 0.88; if (Math.abs(y.vy) < 0.08) y.vy = 0; }
+      if (y.x < 0.10 || y.x > 0.90) { y.x = clamp(y.x, 0.10, 0.90); y.vx = -y.vx * 0.75; }
+    } else if (mode === 'hutch' && state.activeToy === 'bubble') {
+      for (let i = toyState.bubbles.length - 1; i >= 0; i--) {
+        const b = toyState.bubbles[i];
+        b.y -= b.vy * dt; b.x += Math.sin(anim.time * 2 + b.ph) * 0.04 * dt; b.life -= dt;
+        if (b.life <= 0 || b.y < 0.08) toyState.bubbles.splice(i, 1);
+      }
     }
     if (mode === 'hutch' && state.initialized) { applyDecayMinutes(dt / 60); if (!state.lightsOff && Math.random() < dt * 0.002) addMess(true); }
     saveAccum += dt; if (saveAccum >= 12) { saveAccum = 0; if (state.initialized) saveState(); }
+  }
+
+  function drawOverworldScene(g, w, h, t, opts = {}) {
+    const forceFest = Boolean(opts.forceFestival);
+    const hideHints = Boolean(opts.hideHints);
+    const mood = forceFest ? REGION_MOODS[4] : (REGION_MOODS[ow.currIdx] || REGION_MOODS[0]);
+    const isDark = forceFest || ow.festivalTimer > 0 || mood.dark;
+    const sky = g.createLinearGradient(0, 0, 0, h);
+    if (forceFest) {
+      sky.addColorStop(0, '#1c1847'); sky.addColorStop(0.55, '#473275'); sky.addColorStop(1, '#3c5472');
+    } else {
+      sky.addColorStop(0, rgbStr(ow.moodRGB.top)); sky.addColorStop(0.55, rgbStr(ow.moodRGB.mid)); sky.addColorStop(1, rgbStr(ow.moodRGB.bot));
+    }
+    g.fillStyle = sky; g.fillRect(0, 0, w, h);
+
+    // Stars / Moon for twilight, shrine & peaks
+    if (isDark) {
+      g.save();
+      for (let i = 0; i < 18; i++) {
+        const sx = ((i * 67 + 19) % 100) / 100 * w;
+        const sy = ((i * 37 + 11) % 48) / 100 * h;
+        const tw = 0.45 + 0.55 * Math.sin(t * 2.5 + i);
+        g.fillStyle = `rgba(255,248,200,${tw.toFixed(2)})`;
+        g.beginPath(); g.arc(sx, sy, 1.3 + (i % 2) * 0.8, 0, 6.28); g.fill();
+      }
+      g.fillStyle = '#fff5cc'; g.beginPath(); g.arc(w * 0.82, h * 0.14, 15, 0, 6.28); g.fill();
+      g.fillStyle = forceFest ? '#1f1b4c' : rgbStr(ow.moodRGB.top);
+      g.beginPath(); g.arc(w * 0.82 + 6, h * 0.14 - 4, 12, 0, 6.28); g.fill();
+      g.restore();
+    } else {
+      // Soft sunbeams
+      g.save();
+      g.fillStyle = 'rgba(255,252,220,0.22)';
+      g.beginPath(); g.moveTo(w * 0.18, 0); g.lineTo(w * 0.36, 0); g.lineTo(w * 0.54, h); g.lineTo(w * 0.32, h); g.closePath(); g.fill();
+      g.restore();
+    }
+
+    // Layered rolling hills
+    g.fillStyle = isDark ? 'rgba(42, 62, 78, 0.55)' : 'rgba(130, 198, 145, 0.45)';
+    g.beginPath(); g.arc(w * 0.24, h * 0.90, w * 0.44, Math.PI, 0); g.fill();
+    g.fillStyle = isDark ? 'rgba(54, 72, 92, 0.52)' : 'rgba(104, 174, 126, 0.44)';
+    g.beginPath(); g.arc(w * 0.78, h * 0.84, w * 0.40, Math.PI, 0); g.fill();
+
+    // REGION 3 Landmark: Shimmering stream beneath Firefly Bridge
+    const br = OVERWORLD_REGIONS[2];
+    const brx = br.x * w, bry = br.y * h;
+    g.save();
+    g.strokeStyle = isDark ? 'rgba(110, 185, 225, 0.62)' : 'rgba(115, 200, 238, 0.68)';
+    g.lineWidth = Math.max(14, w * 0.048); g.lineCap = 'round';
+    g.beginPath(); g.moveTo(brx + 12, bry + h * 0.35); g.quadraticCurveTo(brx - 16, bry + 8, brx + 28, bry - h * 0.22); g.stroke();
+    // Ripples
+    g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 1.6;
+    for (let k = 0; k < 3; k++) {
+      const ry = bry + 4 + ((t * 14 + k * 14) % 36);
+      g.beginPath(); g.moveTo(brx - 8 + Math.sin(t * 2 + k) * 4, ry); g.lineTo(brx + 10 + Math.sin(t * 2 + k) * 4, ry); g.stroke();
+    }
+    // Curved wooden bridge arch + warm lantern reflections + ripples
+    g.strokeStyle = '#9c6644'; g.lineWidth = 5;
+    g.beginPath(); g.arc(brx, bry + 10, 24, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
+    g.fillStyle = 'rgba(255, 220, 120, 0.48)';
+    g.beginPath(); g.ellipse(brx, bry + 22, 16, 4.5, 0, 0, 6.28); g.fill();
+    ow.ripples.forEach(rp => {
+      g.strokeStyle = `rgba(255,255,255,${clamp(rp.life, 0, 0.8).toFixed(2)})`; g.lineWidth = 1.6;
+      g.beginPath(); g.ellipse(rp.x, rp.y, rp.r, rp.r * 0.42, 0, 0, 6.28); g.stroke();
+    });
+    // Interactive glowing fireflies drifting over bridge
+    if (!hideHints) {
+      ow.fireflies.forEach((f, idx) => {
+        const fx = (f.x + Math.sin(t * 1.5 + f.ph) * 0.028) * w;
+        const fy = (f.y + Math.cos(t * 2.1 + f.ph) * 0.022) * h;
+        const fg = g.createRadialGradient(fx, fy, 1, fx, fy, 9);
+        fg.addColorStop(0, 'rgba(255,250,180,0.95)');
+        fg.addColorStop(1, 'rgba(255,220,100,0)');
+        g.fillStyle = fg; g.beginPath(); g.arc(fx, fy, 9, 0, 6.28); g.fill();
+        g.fillStyle = '#fff9c4'; g.beginPath(); g.arc(fx, fy, 2.2 + Math.sin(t * 5 + idx) * 0.5, 0, 6.28); g.fill();
+      });
+    }
+    g.restore();
+
+    // REGION 1 Landmark: Clover Village Tea Inn cottage + chimney smoke + swaying clovers
+    const vl = OVERWORLD_REGIONS[0];
+    const vlx = vl.x * w, vly = vl.y * h;
+    g.save();
+    g.fillStyle = '#fff3e2'; g.fillRect(vlx - 24, vly - 30, 26, 18);
+    g.fillStyle = '#e07a96'; g.beginPath(); g.moveTo(vlx - 28, vly - 30); g.lineTo(vlx - 11, vly - 44); g.lineTo(vlx + 6, vly - 30); g.closePath(); g.fill();
+    g.fillStyle = '#ffd66b'; g.fillRect(vlx - 18, vly - 24, 9, 8); // glowing window
+    // Chimney smoke wisps
+    for (let s = 0; s < 3; s++) {
+      const sp = (t * 0.55 + s * 0.33) % 1;
+      g.fillStyle = `rgba(255,255,255,${(1 - sp) * 0.55})`;
+      g.beginPath(); g.arc(vlx - 4 + Math.sin(t * 2 + s) * 4, vly - 45 - sp * 16, 3 + sp * 4, 0, 6.28); g.fill();
+    }
+    // Swaying clover patches
+    for (let c = 0; c < 3; c++) {
+      const sw = Math.sin(t * 2.4 + c) * 2;
+      g.fillStyle = '#5bb872';
+      g.beginPath(); g.arc(vlx - 26 + c * 11 + sw, vly + 24, 4, 0, 6.28); g.fill();
+    }
+    // Steaming teacup / warm fire glow while resting at Tea Inn
+    if (ow.teaTimer > 0) {
+      g.font = '18px sans-serif'; g.textAlign = 'center';
+      g.fillText('🍵', vlx - 11, vly - 48 - (Math.sin(t * 5) * 3));
+    }
+    g.restore();
+
+    // REGION 2 Landmark: Berry Woods layered bouncy bushes + tumbling berries + Secret Berry Nook
+    const wd = OVERWORLD_REGIONS[1];
+    const wdx = wd.x * w + (ow.bushShake > 0 ? Math.sin(t * 48) * 3.5 * ow.bushShake : 0);
+    const wdy = wd.y * h;
+    g.save();
+    g.fillStyle = isDark ? '#2d634d' : '#65b878';
+    g.beginPath(); g.arc(wdx - 22, wdy - 14, 15, 0, 6.28); g.arc(wdx - 8, wdy - 20, 14, 0, 6.28); g.arc(wdx + 16, wdy - 12, 13, 0, 6.28); g.fill();
+    g.fillStyle = '#f06292';
+    [[-26,-16],[-14,-22],[14,-15],[20,-10]].forEach(([dx,dy]) => { g.beginPath(); g.arc(wdx + dx, wdy + dy, 2.3, 0, 6.28); g.fill(); });
+    ow.bushDrops.forEach(d => { g.font = '12px sans-serif'; g.textAlign = 'center'; g.fillText('🍓', d.x, d.y); });
+    // Secret sparkling berry nook stump
+    if (!hideHints && isBerryNookRevealed()) {
+      const nk = getBerryNookPos(w, h);
+      const claimed = isBerryNookClaimedToday();
+      g.fillStyle = '#8b5e3c'; roundRectPath(g, nk.x - 9, nk.y - 5, 18, 11, 4); g.fill();
+      g.fillStyle = claimed ? '#7fb888' : '#ffd54f';
+      g.beginPath(); g.arc(nk.x, nk.y - 5, 8, Math.PI, 0); g.fill();
+      g.font = '13px sans-serif'; g.textAlign = 'center';
+      g.fillText(claimed ? '🫐' : '✨', nk.x, nk.y - 10 + (reducedMotion ? 0 : Math.sin(t * 4) * 2.5));
+    }
+    g.restore();
+
+    // REGION 4 Landmark: Moonlit Shrine torii arch + chime stones + soft moon mist
+    const sh = OVERWORLD_REGIONS[3];
+    const shx = sh.x * w, shy = sh.y * h;
+    g.save();
+    g.fillStyle = '#d96b7c';
+    g.fillRect(shx - 20, shy - 34, 4, 24); g.fillRect(shx + 16, shy - 34, 4, 24);
+    g.fillRect(shx - 25, shy - 37, 50, 5); g.fillRect(shx - 22, shy - 28, 44, 3);
+    // Playable glowing chime stones
+    [0, 1, 2, 3].forEach(i => {
+      const gx = shx - 16 + i * 10.5, gy = shy - 18, glow = ow.chimeGlow[i] || 0;
+      if (glow > 0) {
+        g.fillStyle = `rgba(170,255,230,${(glow * 0.65).toFixed(2)})`;
+        g.beginPath(); g.arc(gx, gy, 7 + (1 - glow) * 4, 0, 6.28); g.fill();
+      }
+      g.fillStyle = glow > 0 ? '#fff6a8' : ((state.puzzlesSolved || []).includes('chime') ? '#9fffe0' : '#c8d6ff');
+      g.beginPath(); g.arc(gx, gy, 3 + Math.sin(t * 3 + i) * 0.6 + glow * 1.5, 0, 6.28); g.fill();
+    });
+    // Soft floating moon mist
+    g.fillStyle = 'rgba(230, 238, 255, 0.22)';
+    g.beginPath(); g.ellipse(shx + Math.sin(t * 0.9) * 8, shy + 10, 32, 7, 0, 0, 6.28); g.fill();
+    g.restore();
+
+    // REGION 5 Landmark: Whispering Peaks festival arch
+    const pk = OVERWORLD_REGIONS[4];
+    const pkx = pk.x * w, pky = pk.y * h;
+    g.save();
+    g.strokeStyle = '#ffd875'; g.lineWidth = 3.5;
+    g.beginPath(); g.arc(pkx, pky - 6, 22, Math.PI, 0); g.stroke();
+    g.fillStyle = '#ffec99';
+    [-16, 0, 16].forEach((dx, i) => {
+      g.beginPath(); g.arc(pkx + dx, pky - 20 + (i === 1 ? -6 : 0), 3.2, 0, 6.28); g.fill();
+    });
+    g.restore();
+
+    // Winding trail connecting all 5 regions
+    g.save();
+    g.strokeStyle = isDark ? 'rgba(255, 240, 200, 0.48)' : 'rgba(255, 245, 214, 0.92)';
+    g.lineWidth = 8; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath();
+    OVERWORLD_REGIONS.forEach((r, i) => { if (i === 0) g.moveTo(r.x * w, r.y * h); else g.lineTo(r.x * w, r.y * h); });
+    g.stroke();
+    // Stitched stepping stones
+    g.strokeStyle = 'rgba(214, 155, 118, 0.55)'; g.lineWidth = 2;
+    if (g.setLineDash) g.setLineDash([4, 8]);
+    g.stroke();
+    g.restore();
+
+    // Cute hopping trail dust / sparkle footprints
+    if (!hideHints) {
+      ow.footprints.forEach(fp => {
+        const a = clamp(fp.life / fp.maxLife, 0, 1);
+        g.save(); g.globalAlpha = a * 0.85;
+        g.fillStyle = fp.sparkle ? '#ffe680' : '#fff5f8';
+        g.beginPath(); g.arc(fp.x * w, fp.y * h, fp.sparkle ? 3.2 : 2.6, 0, 6.28); g.fill();
+        g.restore();
+      });
+    }
+
+    // Nodes + twinkling chests + pulsing "Tap to go!" breadcrumb
+    if (!hideHints) {
+      const nextIdx = getNextTrailTargetIdx();
+      OVERWORLD_REGIONS.forEach(r => {
+        const unlocked = r.idx <= (state.overworldUnlocked || 0);
+        const nx = r.x * w, ny = r.y * h;
+        const pulse = unlocked && !reducedMotion ? Math.sin(t * 4 + r.idx) * 2.5 : 0;
+        g.save();
+        if (unlocked && r.idx === nextIdx && !ow.walking) {
+          g.save();
+          g.strokeStyle = 'rgba(255, 210, 77, 0.92)'; g.lineWidth = 2.6;
+          if (g.setLineDash) g.setLineDash([5, 4]);
+          g.beginPath(); g.arc(nx, ny, 23 + pulse * 0.7, 0, 6.28); g.stroke();
+          g.restore();
+          if (r.idx !== ow.currIdx || !(state.chestsOpened || []).includes(r.chestId)) {
+            g.font = '800 9px ui-rounded, sans-serif'; g.textAlign = 'center';
+            g.fillStyle = '#fff5fa'; roundRectPath(g, nx - 26, ny - 37 + pulse * 0.4, 52, 14, 7); g.fill();
+            g.strokeStyle = '#d67da2'; g.lineWidth = 1.5; g.stroke();
+            g.fillStyle = '#8b3a62'; g.fillText('Tap to go!', nx, ny - 27 + pulse * 0.4);
+          }
+        }
+        g.fillStyle = r.idx === ow.currIdx ? '#ffd24d' : unlocked ? '#fff7fb' : 'rgba(220,220,230,0.75)';
+        g.strokeStyle = unlocked ? '#d67da2' : '#9ca3af'; g.lineWidth = 3;
+        g.beginPath(); g.arc(nx, ny, 16 + pulse * 0.3, 0, 6.28); g.fill(); g.stroke();
+        g.font = '16px sans-serif'; g.textAlign = 'center'; g.fillText(unlocked ? r.icon : '🔒', nx, ny + 6);
+        if (unlocked && !(state.chestsOpened || []).includes(r.chestId)) {
+          g.font = '12px sans-serif'; g.fillText('🎁', nx + 15, ny - 13 + pulse * 0.5);
+        }
+        g.font = '800 10px ui-rounded, sans-serif'; g.fillStyle = isDark ? '#fff5fa' : '#4a3742';
+        g.fillText(r.name.split(' ')[0], nx, ny + 28);
+        g.restore();
+      });
+    }
+
+    // Wind-swept pastel petals / sparkles
+    if (!hideHints) {
+      ow.petals.forEach((p, i) => {
+        g.save();
+        g.fillStyle = isDark ? 'rgba(235,245,255,0.65)' : 'rgba(255,195,220,0.78)';
+        g.beginPath(); g.ellipse(p.x * w + Math.sin(t * 2 + p.ph) * 8, p.y * h, i % 2 ? 2.8 : 2.1, 1.5, t + p.ph, 0, 6.28); g.fill();
+        g.restore();
+      });
+    }
+
+    // Rising glowing sky lanterns (during Starlight Festival or Polaroid)
+    const activeLanterns = forceFest
+      ? [0.12, 0.24, 0.38, 0.54, 0.68, 0.80, 0.90].map((lx, i) => ({ x: lx, y: 0.14 + (i % 3) * 0.16, sz: 11 + (i % 2) * 4 }))
+      : ow.lanterns;
+    activeLanterns.forEach(l => {
+      const lx = l.x * w, ly = l.y * h;
+      g.save();
+      const lg = g.createRadialGradient(lx, ly, 1, lx, ly, l.sz * 1.9);
+      lg.addColorStop(0, 'rgba(255, 244, 180, 0.95)');
+      lg.addColorStop(0.5, 'rgba(255, 182, 95, 0.45)');
+      lg.addColorStop(1, 'rgba(255, 160, 80, 0)');
+      g.fillStyle = lg; g.beginPath(); g.arc(lx, ly, l.sz * 1.9, 0, 6.28); g.fill();
+      g.fillStyle = '#ffdf8c'; roundRectPath(g, lx - l.sz * 0.45, ly - l.sz * 0.6, l.sz * 0.9, l.sz * 1.1, 4); g.fill();
+      g.restore();
+    });
   }
 
   function render() {
@@ -2623,6 +4065,24 @@
       hopGame.obstacles.forEach(o => { const gy = canvasH * 0.79; if (o.kind === 'puddle') { ctx.fillStyle = '#78c5f0'; ctx.beginPath(); ctx.ellipse(o.x, gy + 3, 20, 7, 0, 0, 6.28); ctx.fill(); } else { ctx.fillStyle = '#9e6b46'; roundRectPath(ctx, o.x - 16, gy - 18, 32, 22, 6); ctx.fill(); ctx.fillStyle = '#77c77a'; ctx.beginPath(); ctx.arc(o.x - 6, gy - 18, 6, 0, 6.28); ctx.fill(); } });
       hopGame.collectibles.forEach(c => { ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(c.kind === 'berry' ? '🍓' : '🍀', c.x, canvasH * 0.79 + c.yOff + 8); });
       drawBunny(ctx, canvasW * 0.24, canvasH * 0.79, baseScale * 0.86, { expr: hopGame.hurtTimer > 0.7 ? 'dizzy' : 'happy', hopY: hopGame.y, rot: hopGame.flipAngle, flash: hopGame.hurtTimer > 0, facing: 1 });
+    } else if (mode === 'firefly') {
+      const fsky = ctx.createLinearGradient(0, 0, 0, canvasH);
+      fsky.addColorStop(0, '#1e1b4b'); fsky.addColorStop(0.6, '#3d2f6e'); fsky.addColorStop(1, '#26444d');
+      ctx.fillStyle = fsky; ctx.fillRect(0, 0, canvasW, canvasH);
+      ctx.fillStyle = 'rgba(30,62,72,0.55)'; ctx.beginPath(); ctx.arc(canvasW * 0.25, canvasH * 0.92, canvasW * 0.45, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = 'rgba(38,72,82,0.55)'; ctx.beginPath(); ctx.arc(canvasW * 0.80, canvasH * 0.88, canvasW * 0.40, Math.PI, 0); ctx.fill();
+      drawBunny(ctx, canvasW * 0.5, canvasH * 0.86, baseScale * 0.65, { expr: 'happy', night: true, blushBoost: 0.7 });
+      ffGame.bugs.forEach(b => {
+        const bx = b.x * canvasW, by = b.y * canvasH + Math.sin(anim.time * 4 + b.ph) * 4;
+        const glow = ctx.createRadialGradient(bx, by, 2, bx, by, b.r * 1.45);
+        glow.addColorStop(0, b.kind === 'star' ? 'rgba(255,250,210,0.95)' : b.kind === 'lantern' ? 'rgba(255,195,120,0.9)' : 'rgba(255,244,140,0.9)');
+        glow.addColorStop(1, 'rgba(255,220,100,0)');
+        ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(bx, by, b.r * 1.45, 0, 6.28); ctx.fill();
+        ctx.font = b.kind === 'star' ? '26px sans-serif' : '24px sans-serif';
+        ctx.textAlign = 'center'; ctx.fillText(b.kind === 'star' ? '🌟' : b.kind === 'lantern' ? '🏮' : '✨', bx, by + 8);
+      });
+      ctx.fillStyle = '#fff8db'; ctx.font = '800 14px ui-rounded, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`Score: ${ffGame.score}   ⏱ ${Math.ceil(ffGame.timeLeft)}s${ffGame.combo >= 5 ? '  🔥 ×2!' : ''}`, canvasW * 0.5, 24);
     } else if (mode === 'rhythm') {
       drawMeadowBg(ctx, canvasW, canvasH, anim.time * 40, 'berry');
       const cx = canvasW * 0.5, cy = canvasH * 0.37, targetR = 38, ringR = 110 - rhythmGame.beatProg * 86;
@@ -2630,11 +4090,50 @@
       ctx.strokeStyle = Math.abs(rhythmGame.beatProg - 0.85) < 0.12 ? '#ffd24d' : '#ff7da8'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(cx, cy, Math.max(16, ringR), 0, 6.28); ctx.stroke();
       drawBunny(ctx, canvasW * 0.5, canvasH * 0.83, baseScale * 0.94, { expr: 'happy', hopY: anim.hopY, rot: anim.spinAngle, earWiggle: 0.7 });
     } else if (mode === 'adventure' && adv.active) {
-      const node = adv.nodes[adv.nodeIndex], scroll = adv.phase === 'walk' ? (adv.nodeIndex * 220 + adv.walkProg * 220) : (adv.nodeIndex + 1) * 220;
-      drawMeadowBg(ctx, canvasW, canvasH, scroll, node.theme);
-      adv.nodes.forEach((n, idx) => { ctx.fillStyle = idx < adv.nodeIndex ? '#7fd4b8' : idx === adv.nodeIndex ? '#ffd24d' : 'rgba(255,255,255,0.65)'; ctx.beginPath(); ctx.arc(canvasW * (0.2 + idx * (0.6 / Math.max(1, adv.nodes.length - 1))), 28, idx === adv.nodeIndex ? 7 : 5, 0, 6.28); ctx.fill(); });
-      drawBunny(ctx, adv.phase === 'walk' ? canvasW * (0.22 + adv.walkProg * 0.16) : canvasW * 0.36, canvasH * 0.81, baseScale * 0.88, { expr: anim.expr, hopY: adv.phase === 'walk' ? -Math.abs(Math.sin(anim.time * 9)) * 18 : anim.hopY, night: ['shrine', 'bridge'].includes(node.theme) });
-      if (adv.phase !== 'walk') drawFriend(ctx, node.friendType, canvasW * 0.68, canvasH * 0.81, anim.time);
+      drawOverworldScene(ctx, canvasW, canvasH, anim.time, {});
+      // Classic JRPG Party Line trailing behind bunny
+      const party = (state.friendsMet || []).filter(f => FRIENDS[f]).slice(0, 3);
+      party.forEach((ft, idx) => {
+        const pt = ow.trail[Math.min(ow.trail.length - 1, (idx + 1) * 10)];
+        const px = pt ? pt.x * canvasW : (ow.x * canvasW - (idx + 1) * 20);
+        const py = pt ? pt.y * canvasH : (ow.y * canvasH + 4);
+        drawFriend(ctx, ft, px, py + 4, anim.time, 0.44);
+        if (ow.emote && ow.emote.friend === ft) {
+          ctx.save(); ctx.font = '15px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(ow.emote.emoji, px, py - 18 + Math.sin(anim.time * 8) * 2);
+          ctx.restore();
+        }
+      });
+      // Player bunny on overworld (with singing animation & lyric bubble!)
+      const isSinging = ow.singTimer > 0;
+      const hopOff = ow.walking && !reducedMotion
+        ? -Math.abs(Math.sin(anim.time * 11)) * 12
+        : (isSinging && !reducedMotion ? -Math.abs(Math.sin(anim.time * 8.5)) * 7 : 0);
+      drawBunny(ctx, ow.x * canvasW, ow.y * canvasH + 10, baseScale * 0.48, {
+        expr: 'happy',
+        hopY: hopOff,
+        earWiggle: isSinging ? 0.9 : 0.15,
+        blushBoost: isSinging ? 1.0 : 0.3,
+        blink: isSinging ? true : false,
+        night: ow.festivalTimer > 0
+      });
+      if (isSinging && ow.singLyric) {
+        const bx = clamp(ow.x * canvasW, 56, canvasW - 56), by = ow.y * canvasH - 38 + hopOff * 0.4;
+        ctx.save();
+        ctx.font = '800 10px ui-rounded, sans-serif'; ctx.textAlign = 'center';
+        const tw = Math.max(74, Math.min(130, ow.singLyric.length * 6.8 + 18));
+        ctx.fillStyle = 'rgba(255,250,253,0.95)';
+        roundRectPath(ctx, bx - tw / 2, by - 14, tw, 20, 10); ctx.fill();
+        ctx.strokeStyle = '#ee8eb8'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#7d2f56'; ctx.fillText(ow.singLyric, bx, by);
+        ctx.restore();
+      }
+      if (ow.festivalTimer > 0) {
+        for (let i = 0; i < 6; i++) {
+          ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('✨', canvasW * (0.14 + i * 0.14), 24 + Math.sin(anim.time * 3 + i) * 8);
+        }
+      }
     } else {
       drawHutchRoom(ctx, canvasW, canvasH, state.lightsOff && mode === 'hutch', anim.time);
       drawWeather(ctx, canvasW, canvasH, getEffectiveWeather(), anim.time, true, lastDt);
@@ -2658,6 +4157,17 @@
       });
       if (mode === 'catch') {
         catchGame.items.forEach(it => { ctx.save(); ctx.translate(it.x * canvasW, it.y * canvasH); ctx.rotate(it.rot); ctx.font = it.type === 'gold' ? '26px sans-serif' : '22px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(it.type === 'pebble' ? '🪨' : '🥕', 0, 8); if (it.type === 'gold') { ctx.strokeStyle = '#ffda59'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, 15, 0, 6.28); ctx.stroke(); } ctx.restore(); });
+      }
+      if (mode === 'hutch' && state.activeToy === 'yarn') {
+        const yx = toyState.yarn.x * canvasW, yy = toyState.yarn.y * canvasH;
+        ctx.save(); ctx.translate(yx, yy); ctx.rotate(toyState.yarn.rot);
+        ctx.font = '28px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🧶', 0, 10); ctx.restore();
+      } else if (mode === 'hutch' && state.activeToy === 'bubble') {
+        toyState.bubbles.forEach(b => {
+          ctx.save(); ctx.globalAlpha = clamp(b.life / 3, 0, 0.9);
+          ctx.fillStyle = 'rgba(210, 240, 255, 0.55)'; ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(b.x * canvasW, b.y * canvasH, b.r, 0, 6.28); ctx.fill(); ctx.stroke(); ctx.restore();
+        });
       }
       if (anim.broomTimer > 0) { const p = 1 - anim.broomTimer / 1.1; ctx.save(); ctx.translate(canvasW * (0.12 + p * 0.76), canvasH * 0.73); ctx.rotate(-0.35 + Math.sin(p * 18) * 0.25); ctx.fillStyle = '#d49a6a'; ctx.fillRect(-4, -68, 8, 56); ctx.fillStyle = '#f6d88c'; ctx.beginPath(); ctx.moveTo(-12, -12); ctx.lineTo(12, -12); ctx.lineTo(19, 18); ctx.lineTo(-19, 18); ctx.closePath(); ctx.fill(); ctx.restore(); }
     }
@@ -2746,7 +4256,90 @@
     if (mode === 'catch' && !paused) { hideHint(); catchGame.targetX = clamp(x / canvasW, 0.1, 0.9); }
     else if (mode === 'hop') doMeadowJump();
     else if (mode === 'rhythm') judgeRhythmTap();
+    else if (mode === 'firefly') tapFireflyCanvas(x, y);
+    else if (mode === 'adventure' && adv.active && !ow.walking) {
+      // Tap your bunny on the trail -> sing a cute vocal song!
+      if (Math.hypot(x - ow.x * canvasW, y - (ow.y * canvasH + 4)) < 18) { triggerTrailSing(); return; }
+      // Secret Berry Nook
+      if (isBerryNookRevealed()) {
+        const nk = getBerryNookPos(canvasW, canvasH);
+        if (Math.hypot(x - nk.x, y - nk.y) < 17) { claimBerryNook(); return; }
+      }
+      // Party companion banter
+      const party = (state.friendsMet || []).filter(f => FRIENDS[f]).slice(0, 3);
+      for (let idx = 0; idx < party.length; idx++) {
+        const pt = ow.trail[Math.min(ow.trail.length - 1, (idx + 1) * 10)];
+        const px = pt ? pt.x * canvasW : (ow.x * canvasW - (idx + 1) * 20);
+        const py = pt ? pt.y * canvasH : (ow.y * canvasH + 4);
+        if (Math.hypot(x - px, y - py) < 22) { triggerPartyBanter(party[idx]); return; }
+      }
+      // Moonlit Shrine playable chime stones (works even outside the puzzle!)
+      const sh = OVERWORLD_REGIONS[3];
+      for (let ci = 0; ci < 4; ci++) {
+        const gx = sh.x * canvasW - 16 + ci * 10.5, gy = sh.y * canvasH - 18;
+        if (Math.hypot(x - gx, y - gy) < 11) {
+          ow.chimeGlow[ci] = 1.0; sfx.chimeStone(ci);
+          spawnBurst(gx, gy, 'music', 2); return;
+        }
+      }
+      // Firefly Bridge tappable glowing fireflies
+      for (let fi = 0; fi < ow.fireflies.length; fi++) {
+        const f = ow.fireflies[fi];
+        const fx = (f.x + Math.sin(anim.time * 1.5 + f.ph) * 0.028) * canvasW;
+        const fy = (f.y + Math.cos(anim.time * 2.1 + f.ph) * 0.022) * canvasH;
+        if (Math.hypot(x - fx, y - fy) < 16) {
+          f.x = 0.42 + Math.random() * 0.18; f.y = 0.46 + Math.random() * 0.24;
+          sfx.fireflyPop(); spawnBurst(fx, fy, 'sparkle', 6);
+          ow.fireflyTaps += 1;
+          if (ow.fireflyTaps % 3 === 0) { state.stars += 1; addPopup(fx, fy - 12, '+1 ★', '#cf8400'); updateUI(); }
+          return;
+        }
+      }
+      // Clover Village Tea Inn cottage / kettle tap
+      const vl = OVERWORLD_REGIONS[0];
+      if (Math.hypot(x - (vl.x * canvasW - 11), y - (vl.y * canvasH - 22)) < 22) {
+        ow.teaTimer = 2.2; sfx.kettle(); spawnBurst(vl.x * canvasW - 11, vl.y * canvasH - 34, 'heart', 4);
+        const now = Date.now();
+        if (now - ow.lastKettleBonusAt > 5000) {
+          ow.lastKettleBonusAt = now; state.stars += 1; addPopup(vl.x * canvasW - 11, vl.y * canvasH - 46, '+1 ★ ☕', '#cf8400'); updateUI();
+        }
+        showSpeech('Clink! Warm tea & fresh biscuits! ☕', 1800); return;
+      }
+      // Berry Woods bouncy bush shake
+      const wd = OVERWORLD_REGIONS[1];
+      if (Math.hypot(x - (wd.x * canvasW - 8), y - (wd.y * canvasH - 16)) < 22) {
+        ow.bushShake = 1.0; sfx.bushPop();
+        for (let b = 0; b < 3; b++) ow.bushDrops.push({ x: wd.x * canvasW - 8 + (b - 1) * 8, y: wd.y * canvasH - 18, vx: (b - 1) * 24, vy: -52 - Math.random() * 18, life: 0.9 });
+        const now = Date.now();
+        if (now - ow.lastBushBonusAt > 4000) {
+          ow.lastBushBonusAt = now; state.stars += 1; addPopup(wd.x * canvasW - 8, wd.y * canvasH - 32, '+1 ★ 🍓', '#cf8400'); updateUI();
+        }
+        showSpeech('Plop! Fresh ripe berries! 🍓', 1600); return;
+      }
+      // Region travel nodes
+      const hit = OVERWORLD_REGIONS.find(r => Math.hypot(x - r.x * canvasW, y - r.y * canvasH) < 28);
+      if (hit) { travelToRegion(hit.idx); return; }
+      // Firefly Bridge stream ripple tap
+      const br = OVERWORLD_REGIONS[2];
+      if (Math.abs(x - br.x * canvasW) < 42 && Math.abs(y - (br.y * canvasH + 14)) < 38) {
+        ow.ripples.push({ x, y, r: 4, life: 1.0 }); sfx.ripple(); return;
+      }
+      // Whispering Peaks / festival sky tap -> launch an extra glowing sky lantern!
+      if (ow.currIdx === 4 || ow.festivalTimer > 0) {
+        ow.lanterns.push({ x: clamp(x / canvasW, 0.08, 0.92), y: clamp(y / canvasH, 0.2, 0.92), vy: 0.08, sway: Math.random() * 6, sz: 10 });
+        sfx.chimeStone(Math.floor(Math.random() * 4)); spawnBurst(x, y, 'sparkle', 5); return;
+      }
+    }
     else if (mode === 'hutch') {
+      if (state.activeToy === 'yarn' && Math.hypot(x - toyState.yarn.x * canvasW, y - toyState.yarn.y * canvasH) < 34) {
+        toyState.yarn.vx = (Math.random() - 0.5) * 1.1; toyState.yarn.vy = -0.85;
+        triggerHop(0.7); sfx.hop(); spawnBurst(x, y, 'sparkle', 5); state.happy = clamp(state.happy + 2, 0, 100); updateUI(); return;
+      }
+      if (state.activeToy === 'bubble') {
+        const bi = toyState.bubbles.findIndex(b => Math.hypot(x - b.x * canvasW, y - b.y * canvasH) < b.r + 14);
+        if (bi >= 0) { toyState.bubbles.splice(bi, 1); sfx.beat('great', 2); spawnBurst(x, y, 'sparkle', 6); triggerHop(0.45); state.happy = clamp(state.happy + 1, 0, 100); updateUI(); return; }
+        for (let k = 0; k < 2; k++) toyState.bubbles.push({ x: clamp(x / canvasW + (Math.random() - 0.5) * 0.08, 0.1, 0.9), y: clamp(y / canvasH, 0.25, 0.8), vy: 0.08 + Math.random() * 0.06, r: 12 + Math.random() * 6, ph: Math.random() * 6, life: 4.5 });
+      }
       if (visitor && !visitor.giftClaimed && Math.hypot(x - canvasW * 0.71, y - canvasH * 0.42) < 38) {
         visitor.giftClaimed = true; const gift = FRIENDS[visitor.type].gift;
         state.stars += gift; gainXp(6); sfx.buy(); haptic(14);
@@ -3137,10 +4730,32 @@
   document.querySelectorAll('.food-btn').forEach(b => b.addEventListener('click', () => doFeed(b.dataset.food)));
   btnPet.addEventListener('click', () => doPetAt(canvasW * 0.5, canvasH * 0.48));
   btnClean.addEventListener('click', doClean);
+  const toyPillBtn = document.getElementById('toyPillBtn');
+  if (toyPillBtn) toyPillBtn.addEventListener('click', () => {
+    const order = ['off', 'yarn', 'bubble'];
+    state.activeToy = order[(order.indexOf(state.activeToy || 'off') + 1) % order.length];
+    if (state.activeToy === 'bubble') {
+      toyState.bubbles = [{ x: 0.35, y: 0.55, vy: 0.09, r: 14, ph: 1, life: 4.5 }, { x: 0.65, y: 0.48, vy: 0.08, r: 16, ph: 3, life: 4.5 }];
+      showSpeech('Bubble Wand! Tap bubbles to pop!', 2000);
+    } else if (state.activeToy === 'yarn') {
+      toyState.yarn = { x: 0.74, y: 0.76, vx: -0.25, vy: -0.5, rot: 0 };
+      showSpeech('Yarn Ball! Tap it to bounce!', 2000);
+    }
+    sfx.click(); updateUI(); saveState();
+  });
   btnSleep.addEventListener('click', doToggleSleep);
   startCatchBtn.addEventListener('click', startCatch);
   startHopBtn.addEventListener('click', startHop);
   startRhythmBtn.addEventListener('click', startRhythm);
+  const smBtn = document.getElementById('startMemoryBtn'); if (smBtn) smBtn.addEventListener('click', startMemoryGame);
+  const sfBtn = document.getElementById('startFireflyBtn'); if (sfBtn) sfBtn.addEventListener('click', startFireflyGame);
+  const scBtn = document.getElementById('startChimeBtn'); if (scBtn) scBtn.addEventListener('click', startChimeGame);
+  const pbBtn = document.getElementById('playBackHutchBtn'); if (pbBtn) pbBtn.addEventListener('click', () => switchTab('hutch'));
+  const mrBtn = document.getElementById('memoryRestartBtn'); if (mrBtn) mrBtn.addEventListener('click', startMemoryGame);
+  const mcBtn = document.getElementById('memoryCloseBtn'); if (mcBtn) mcBtn.addEventListener('click', () => { document.getElementById('memoryModal').classList.remove('open'); switchTab('hutch'); });
+  const crBtn = document.getElementById('chimeRestartBtn'); if (crBtn) crBtn.addEventListener('click', startChimeGame);
+  const ccBtn = document.getElementById('chimeCloseBtn'); if (ccBtn) ccBtn.addEventListener('click', () => { chimeGame.active = false; document.getElementById('chimeModal').classList.remove('open'); switchTab('hutch'); });
+  [0, 1, 2, 3].forEach(pi => { const pb = document.getElementById(`chimePad${pi}`); if (pb) pb.addEventListener('click', () => pressChimePad(pi)); });
   mgPauseBtn.addEventListener('click', () => setPaused(!paused));
   resumeBtn.addEventListener('click', () => setPaused(false));
   pauseQuitBtn.addEventListener('click', () => finishMiniGame(lastMiniGameMode));
