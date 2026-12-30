@@ -1002,9 +1002,9 @@
   function getTrailStarMult() { return getBondInfo().level >= 15 ? 1.25 : 1; }
 
   const FOODS = {
-    hay:    { name: 'Sweet Hay',  hunger: 20, happy: 6,  energy: 8,  clean: 8, cost: 0, starReward: 1, xp: 7,  crumb: '#d7b952', speech: 'Crispy fiber~ tummy feels tidy!' },
-    carrot: { name: 'Carrot',     hunger: 32, happy: 12, energy: 4,  clean: 0, cost: 0, starReward: 1, xp: 9,  crumb: '#ff6c24', speech: 'Crunchy favorite carrot!' },
-    cake:   { name: 'Berry Cake', hunger: 45, happy: 30, energy: 12, clean: 0, cost: 3, starReward: 0, xp: 18, crumb: '#fff3e6', speech: 'So sweet & fluffy!! ♡' }
+    hay:    { icon: '🌾', name: 'Sweet Hay',  hunger: 20, happy: 6,  energy: 8,  clean: 8, cost: 0, starReward: 1, xp: 7,  crumb: '#d7b952', speech: 'Crispy fiber~ tummy feels tidy!' },
+    carrot: { icon: '🥕', name: 'Carrot',     hunger: 32, happy: 12, energy: 4,  clean: 0, cost: 0, starReward: 1, xp: 9,  crumb: '#ff6c24', speech: 'Crunchy favorite carrot!' },
+    cake:   { icon: '🍰', name: 'Berry Cake', hunger: 45, happy: 30, energy: 12, clean: 0, cost: 3, starReward: 0, xp: 18, crumb: '#fff3e6', speech: 'So sweet & fluffy!! ♡' }
   };
 
   const DECAY_PER_MIN = {
@@ -1833,7 +1833,7 @@
   const tut = { active: false, step: 0 };
   const TUT_STEPS = [
     { key: 'pet', title: 'Say Hi', msg: () => `Drag across my ears or head to pet me!` },
-    { key: 'feed', title: 'Snack Time', msg: () => `Tap Feed & match my ${FOODS[state.cravingFood].name} craving for bonus ★!` },
+    { key: 'feed', title: 'Snack Time', msg: () => `Tap Feed & match my ${(FOODS[state.cravingFood] || FOODS.carrot).name} craving for bonus ★!` },
     { key: 'play', title: 'Play Hub', msg: () => `Open Play to try Carrot Catch, Meadow Hop & Binky Rhythm!` },
     { key: 'adventure', title: 'Meadow Trail', msg: () => `Open Adventure to meet woodland friends!` },
     { key: 'snap', title: 'Snap a Memory', msg: () => `Tap 📷 to snap a Polaroid (or Claim!) for your welcome gift!` }
@@ -1926,7 +1926,7 @@
       smartAction = 'craving';
       const cf = FOODS[state.cravingFood] || FOODS.carrot;
       const canAfford = state.stars >= cf.cost;
-      if (txt) txt.textContent = `${cf.icon} Craving ${cf.name} (+2★ bonus)`;
+      if (txt) txt.textContent = `${cf.icon || '🥕'} Craving ${cf.name || 'Carrot'} (+2★ bonus)`;
       if (go) go.textContent = canAfford ? 'Feed →' : 'Play →';
     }
     reducedMotion = !!(sysReducedMotion || state.reduceMotionPref);
@@ -2010,7 +2010,7 @@
     btnSleep.classList.toggle('active', state.lightsOff);
     btnSleep.innerHTML = `<span class="action-icon">${state.lightsOff ? '☀️' : '🌙'}</span>${state.lightsOff ? 'Wake' : 'Lights'}`;
 
-    const cf = FOODS[state.cravingFood];
+    const cf = FOODS[state.cravingFood] || FOODS.carrot;
     cravingLabel.textContent = `Craving: ${cf.name} +2★`;
     ['hay', 'carrot', 'cake'].forEach(fid => {
       const btn = document.getElementById(`food${fid[0].toUpperCase() + fid.slice(1)}Btn`);
@@ -2964,7 +2964,7 @@
       addPopup(bx, by - 36, '+1 ★ ♪', '#d45a90');
       updateUI(); saveState();
     }
-    showSpeech(`${state.name} sings "${song.title}"! ${song.lyric}`, 2200);
+    showSpeech(`${state.name || 'Mochi'} sings "${song.title || 'Meadow Song'}"! ${song.lyric || 'la la la~ ♪'}`, 2200);
     return song;
   }
   function lerpRgb(curr, target, a) {
