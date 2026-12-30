@@ -19,7 +19,7 @@
 <meta name="twitter:description" content="Raise, pet, dress up, and explore Whispering Meadow with your own cozy anime bunny!" />
 <meta name="twitter:image" content="https://cubit-hub.github.io/revelatorium-apps/04_Mochi_Hutch/icon-512.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23ffe5ee'/%3E%3Cellipse cx='22' cy='20' rx='7' ry='15' transform='rotate(-12 22 20)' fill='%23fff6ea' stroke='%237a595e' stroke-width='3'/%3E%3Cellipse cx='42' cy='20' rx='7' ry='15' transform='rotate(12 42 20)' fill='%23fff6ea' stroke='%237a595e' stroke-width='3'/%3E%3Cellipse cx='32' cy='40' rx='19' ry='16' fill='%23fff6ea' stroke='%237a595e' stroke-width='3'/%3E%3Ccircle cx='25' cy='39' r='3' fill='%234a3240'/%3E%3Ccircle cx='39' cy='39' r='3' fill='%234a3240'/%3E%3Cellipse cx='19' cy='44' rx='4' ry='2.4' fill='%23ff9fb4'/%3E%3Cellipse cx='45' cy='44' rx='4' ry='2.4' fill='%23ff9fb4'/%3E%3Ccircle cx='32' cy='42' r='2' fill='%23f28da7'/%3E%3C/svg%3E" />
-<title>Mochi Hutch v5.3 — Anime Bunny Life Sim</title>
+<title>Mochi Hutch v5.4 — Anime Bunny Life Sim</title>
 <style>
   :root {
     --bg-outer-day: linear-gradient(160deg, #ffeef4 0%, #f5efff 45%, #e8f7f2 100%);
@@ -245,6 +245,16 @@
   .chime-pad.p1 { background: linear-gradient(135deg, #52c99e, #33a87e); }
   .chime-pad.p2 { background: linear-gradient(135deg, #6ab8ff, #4793e8); }
   .chime-pad.p3 { background: linear-gradient(135deg, #ffd159, #f0a82b); }
+  /* v5.4 Roadmap Core Polish */
+  .pet-cap-pill { display: none; margin: 2px auto 8px; padding: 5px 11px; border-radius: 999px; background: linear-gradient(135deg, #fff5d6, #ffe8f2); border: 1.5px solid #e6b85c; color: #6e4a0a; font-size: 0.72rem; font-weight: 800; text-align: center; }
+  .pet-cap-pill.show { display: block; }
+  body.night .pet-cap-pill { background: #3f3557; border-color: #c99e4b; color: #ffeec2; }
+  .pet-xp-meta { font-size: 0.66rem; font-weight: 700; color: var(--text-muted); text-align: right; margin: -2px 2px 5px; }
+  .ver-btn { position: relative; background: none; border: 1.5px solid var(--shell-border); border-radius: 999px; padding: 2px 8px; font-size: 0.68rem; font-weight: 800; color: var(--pink-dark); cursor: pointer; touch-action: manipulation; }
+  .ver-dot { display: none; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: #ff5c8a; border: 1.5px solid #fff; }
+  .ver-dot.show { display: block; }
+  .wn-list { text-align: left; font-size: 0.8rem; line-height: 1.48; color: var(--text-main); margin: 8px 0; padding-left: 18px; }
+  .wn-ver { font-size: 0.76rem; font-weight: 800; color: var(--pink-dark); margin: 10px 0 3px; text-align: left; }
   body.night .trail-util-btn:not(.festival):not(.nook) { background: #312c4d; color: #fff2f8; }
   body.night .trail-util-btn.nook { background: #263f34; border-color: #65b58a; color: #dffce9; }
   .toy-pill { position: absolute; left: 9px; bottom: 9px; z-index: 6; display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; border: 1.5px solid var(--shell-border); background: rgba(255,255,255,0.88); color: #573f4b; font: inherit; font-size: 0.72rem; font-weight: 800; cursor: pointer; box-shadow: 0 3px 9px rgba(100,60,80,0.14); }
@@ -528,7 +538,7 @@
 </head>
 <body>
 <div class="app-wrap">
-  <main class="shell" aria-label="Mochi Hutch v5.3 Anime Bunny Life Sim">
+  <main class="shell" aria-label="Mochi Hutch v5.4 Anime Bunny Life Sim">
     <header class="topbar">
       <div>
         <h1 class="bunny-name" id="bunnyNameDisplay">Mochi</h1>
@@ -611,8 +621,10 @@
     <div class="bond-row">
       <span id="bondLabel">Bond Lv.1</span>
       <div class="bond-track" aria-hidden="true"><div class="bond-fill" id="bondFill"></div></div>
-      <span id="bondNextLabel">0 / 80</span>
+      <span id="bondNextLabel">0 / 30</span>
     </div>
+    <div class="pet-xp-meta" id="petXpMeta">Pet XP today: 0 / 200</div>
+    <div class="pet-cap-pill" id="petCapPill">All petted out for today’s Bond XP — stars still flow! ★</div>
 
     <!-- TAB: HUTCH -->
     <section class="tab-panel active" id="tabHutch" aria-label="Hutch care">
@@ -750,7 +762,8 @@
     </nav>
 
     <footer class="footer-meta">
-      <span id="hintText">Tap bunny to pet • Eyes follow you!</span>
+      <button class="ver-btn" id="versionBtn" type="button" aria-label="What's new in Mochi Hutch v5.4">v5.4<span class="ver-dot" id="versionDot" aria-hidden="true"></span></button>
+      <span id="hintText" style="flex:1;text-align:center;">Tap bunny to pet!</span>
       <span id="saveIndicator">Auto-saved</span>
     </footer>
   </main>
@@ -819,6 +832,58 @@
     <div class="modal-footer">
       <button class="btn-soft" id="chimeRestartBtn" type="button">Restart</button>
       <button class="btn-primary" id="chimeCloseBtn" type="button">Back to Hutch</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bond Lv 30 Celebration Keepsake Modal -->
+<div class="modal-backdrop" id="lv30Modal" role="dialog" aria-modal="true" aria-labelledby="lv30Title">
+  <div class="modal-card" style="max-width:336px;text-align:center;">
+    <div style="font-size:3rem;line-height:1.1;margin-bottom:4px;">👑✨</div>
+    <h2 id="lv30Title">Eternal Companion!</h2>
+    <p class="modal-sub" id="lv30Sub">You reached Bond Lv.30 and unlocked the Celestial Halo Crown! Keep playing to earn cozy Heart Prestige ranks (♥ +1, +2…).</p>
+    <div class="modal-footer" style="justify-content:center;">
+      <button class="btn-primary" id="lv30CloseBtn" type="button">Hooray! Keep Playing</button>
+    </div>
+  </div>
+</div>
+
+<!-- Kid-Friendly What's New! Modal -->
+<div class="modal-backdrop" id="whatsNewModal" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
+  <div class="modal-card" style="max-width:348px;">
+    <h2 id="whatsNewTitle" style="margin-bottom:2px;">✨ What’s New!</h2>
+    <p class="modal-sub">Cozy updates made for happy bunny adventures.</p>
+    <div style="max-height:52vh;overflow-y:auto;padding-right:4px;">
+      <div class="wn-ver">v5.4 — Cozy Pacing &amp; Hearts</div>
+      <ul class="wn-list">
+        <li>Faster, smoother Bond Lv.1–30 journey plus repeatable <strong>Heart Prestige</strong> (♥ +1, +2…) past Lv.30!</li>
+        <li>A cute <strong>Lv.30 Celebration</strong> keepsake popup when you unlock the Celestial Halo Crown.</li>
+        <li>Clear <strong>Pet XP today</strong> counter &amp; friendly note when full — stars still keep flowing!</li>
+        <li>Tap this version button anytime to see What’s New!</li>
+      </ul>
+      <div class="wn-ver">v5.3 — Bug-Fix Polish</div>
+      <ul class="wn-list">
+        <li>Fixed the missing food craving icon so it always shows 🌾, 🥕, or 🍰!</li>
+        <li>Smoother timers and pausing across all 6 Play Hub mini-games.</li>
+      </ul>
+      <div class="wn-ver">v5.2 — Play Hub Expansion</div>
+      <ul class="wn-list">
+        <li>3 brand-new games: <strong>Tea Party Match</strong>, <strong>Firefly Catch</strong>, and <strong>Shrine Chime Duet</strong>!</li>
+        <li>New <strong>6-medal tracker</strong> right inside the Play Hub.</li>
+      </ul>
+      <div class="wn-ver">v5.1 — Living Trail &amp; Singing</div>
+      <ul class="wn-list">
+        <li>Your bunny really <strong>sings</strong> on the Whispering Meadow Trail with floating ♪ notes!</li>
+        <li>Tap fireflies, shake berry bushes, ripple the creek, and snap a <strong>Festival Polaroid</strong>!</li>
+        <li>Added a gentle <strong>Buy / Not yet</strong> check before spending stars in the Shop.</li>
+      </ul>
+      <div class="wn-ver">v5.0 — Meadow Overworld &amp; Toys</div>
+      <ul class="wn-list">
+        <li>5 scenic trail regions, party friends, Yarn Ball &amp; Bubble Wand toys, and Album stickers!</li>
+      </ul>
+    </div>
+    <div class="modal-footer" style="justify-content:center;margin-top:10px;">
+      <button class="btn-primary" id="whatsNewCloseBtn" type="button">Yay, got it!</button>
     </div>
   </div>
 </div>
@@ -976,11 +1041,13 @@
     { lv: 25, reward: 'Starlight Opal Coat',    badge: 'Opal Luminary',     kind: 'coat', id: 'opal' },
     { lv: 30, reward: 'Celestial Halo Crown',   badge: 'Eternal Companion', kind: 'acc', id: 'celestialCrown' }
   ];
+  const APP_VERSION = '5.4';
+  const PRESTIGE_XP_STEP = 500;
   function xpForBondLevel(lv) {
     if (lv <= 1) return 0;
     let total = 0;
     for (let i = 1; i < Math.min(lv, MAX_BOND_LV); i++) {
-      total += Math.round(45 + (i - 1) * 28 + Math.pow(i - 1, 1.55) * 8);
+      total += Math.round(30 + (i - 1) * 14 + Math.pow(i - 1, 1.45) * 4.35);
     }
     return total;
   }
@@ -991,13 +1058,24 @@
       if (safeXp >= xpForBondLevel(i)) lv = i;
       else break;
     }
-    const baseXp = xpForBondLevel(lv);
-    const nextXp = lv < MAX_BOND_LV ? xpForBondLevel(lv + 1) : baseXp;
-    const span = Math.max(1, nextXp - baseXp);
-    const pct = lv >= MAX_BOND_LV ? 100 : clamp(((safeXp - baseXp) / span) * 100, 0, 100);
+    const lv30Xp = xpForBondLevel(MAX_BOND_LV);
+    let prestige = 0, currXp = 0, span = 1, pct = 100;
+    if (lv >= MAX_BOND_LV) {
+      const extra = Math.max(0, safeXp - lv30Xp);
+      prestige = Math.floor(extra / PRESTIGE_XP_STEP);
+      currXp = extra % PRESTIGE_XP_STEP;
+      span = PRESTIGE_XP_STEP;
+      pct = clamp((currXp / span) * 100, 0, 100);
+    } else {
+      const baseXp = xpForBondLevel(lv);
+      const nextXp = xpForBondLevel(lv + 1);
+      currXp = safeXp - baseXp;
+      span = Math.max(1, nextXp - baseXp);
+      pct = clamp((currXp / span) * 100, 0, 100);
+    }
     const nextMs = BOND_MILESTONES.find(m => m.lv > lv) || null;
     const latestMs = [...BOND_MILESTONES].reverse().find(m => m.lv <= lv) || null;
-    return { level: lv, currXp: safeXp - baseXp, span, totalXp: safeXp, nextXp, pct, nextMilestone: nextMs, badge: latestMs ? latestMs.badge : 'New Friend' };
+    return { level: lv, prestige, currXp, span, totalXp: safeXp, nextXp: lv < MAX_BOND_LV ? xpForBondLevel(lv + 1) : lv30Xp, pct, nextMilestone: nextMs, badge: latestMs ? latestMs.badge : 'New Friend' };
   }
   function getTrailStarMult() { return getBondInfo().level >= 15 ? 1.25 : 1; }
 
@@ -1196,7 +1274,7 @@
       dailyDate: todayKey(), dailyWishes: makeDailyWishes(), chestClaimed: false,
       tutorialDone: false, tutorialRewardClaimed: false,
       reduceMotionPref: false, sleepHintPref: true,
-      bondMilestonesClaimed: [], petXpDate: todayKey(), petXpToday: 0,
+      bondMilestonesClaimed: [], petXpDate: todayKey(), petXpToday: 0, capNotifiedDate: '', lastSeenVersion: '', lv30Celebrated: false,
       fullUiUnlocked: false, lastFood: '', albumSeenCount: 0,
       medals: { catch: 'none', hop: 'none', rhythm: 'none', memory: 'none', firefly: 'none', chime: 'none' },
       stickers: [],
@@ -1299,6 +1377,9 @@
     else m.albumSeenCount = totalUnlockedMoments;
     if (typeof m.petXpDate !== 'string') m.petXpDate = todayKey();
     m.petXpToday = Math.max(0, Math.floor(Number(m.petXpToday) || 0));
+    m.capNotifiedDate = typeof m.capNotifiedDate === 'string' ? m.capNotifiedDate : '';
+    m.lastSeenVersion = typeof m.lastSeenVersion === 'string' ? m.lastSeenVersion : '';
+    m.lv30Celebrated = Boolean(m.lv30Celebrated);
     if (m.coat === 'opal' && getBondInfo(m.xp).level < 25) m.coat = 'cream';
     if (typeof rawObj.muted === 'boolean') m.muted = rawObj.muted; else m.muted = false;
     if (!Array.isArray(m.dailyWishes) || m.dailyWishes.length !== 3 || m.dailyWishes.some(w => !w || typeof w.kind !== 'string' || typeof w.label !== 'string' || !Number.isFinite(Number(w.target)))) {
@@ -1407,7 +1488,19 @@
   const OVERSTIM_BREATHER_S = 2.0;
   const MAX_SCRITCH_BURST = 5;
   const GENTLE_REWARD_INTERVAL_S = 0.9;
-  const DAILY_PET_XP_CAP = 500;
+  const DEFAULT_DAILY_PET_XP_CAP = 200;
+  function resolveDailyPetXpCap() {
+    try {
+      const qs = (typeof location !== 'undefined' && location.search) ? location.search : '';
+      if (typeof URLSearchParams !== 'undefined' && qs) {
+        const raw = new URLSearchParams(qs).get('petCap');
+        const n = raw !== null ? Math.floor(Number(raw)) : NaN;
+        if (Number.isFinite(n) && n >= 10 && n <= 99999) return n;
+      }
+    } catch (_) {}
+    return DEFAULT_DAILY_PET_XP_CAP;
+  }
+  const DAILY_PET_XP_CAP = resolveDailyPetXpCap();
 
   const catchGame = { score: 0, hearts: 3, timeLeft: 30, bunnyX: 0.5, targetX: 0.5, facing: 1, items: [], spawnTimer: 0, hurtTimer: 0, combo: 0, feverTimer: 0, goldStars: 0, hintShown: false, keys: { left: false, right: false } };
   const hopGame = { score: 0, hearts: 3, timeLeft: 32, dist: 0, speed: 210, y: 0, vy: 0, jumpsUsed: 0, flipAngle: 0, hurtTimer: 0, obstacles: [], collectibles: [], spawnObs: 1.0, spawnCol: 0.6, bonusStars: 0, hintShown: false };
@@ -1728,6 +1821,12 @@
         showSpeech(`Bond Lv.${ms.lv}: Unlocked ${ms.reward}!`, 3600);
       }
     });
+    if (lv >= MAX_BOND_LV && !state.lv30Celebrated) {
+      state.lv30Celebrated = true;
+      const lm = document.getElementById('lv30Modal');
+      if (lm) lm.classList.add('open');
+      saveState();
+    }
   }
   function isFullUiUnlocked() {
     if (state.fullUiUnlocked) return true;
@@ -1993,7 +2092,16 @@
     stageBadge.textContent = `${stage.name} • Day ${getCareDays()}`;
     starsDisplay.textContent = state.stars;
     const bi = getBondInfo();
-    bondLabel.textContent = `Bond Lv.${bi.level}`;
+    bondLabel.textContent = bi.prestige > 0 ? `Bond Lv.${bi.level} ♥+${bi.prestige}` : `Bond Lv.${bi.level}`;
+    const pxm = document.getElementById('petXpMeta');
+    if (pxm) pxm.textContent = `Pet XP today: ${Math.min(state.petXpToday || 0, DAILY_PET_XP_CAP)} / ${DAILY_PET_XP_CAP}`;
+    const pcp = document.getElementById('petCapPill');
+    if (pcp) {
+      const capped = state.petXpDate === todayKey() && (state.petXpToday || 0) >= DAILY_PET_XP_CAP;
+      pcp.classList.toggle('show', capped);
+    }
+    const vd = document.getElementById('versionDot');
+    if (vd) vd.classList.toggle('show', state.lastSeenVersion !== APP_VERSION);
     bondFill.style.width = `${bi.pct.toFixed(1)}%`;
     bondNextLabel.textContent = bi.nextMilestone ? `${bi.currXp}/${bi.span} XP • Lv.${bi.nextMilestone.lv}: ${bi.nextMilestone.reward}` : 'MAX • Eternal Companion';
 
@@ -2213,6 +2321,7 @@
 
       latestPolaroidUrl = off.toDataURL('image/png');
       polaroidImg.src = latestPolaroidUrl;
+      const pTitleNormal = document.getElementById('polaroidTitle'); if (pTitleNormal) pTitleNormal.textContent = 'Cozy Polaroid!';
       polaroidStatus.textContent = 'Ready to save straight to your device!';
       sfx.shutter();
       polaroidModal.classList.add('open');
@@ -2413,9 +2522,10 @@
       const xpGain = isQuickScritch ? 3 : 2;
       state.petXpToday += xpGain;
       gainXp(xpGain);
-    } else if (petState.capNotifiedDate !== todayKey()) {
+    } else if (state.capNotifiedDate !== todayKey()) {
+      state.capNotifiedDate = todayKey();
       petState.capNotifiedDate = todayKey();
-      finalMsg = `${state.name} is sleepy from cuddles! (Daily Bond XP cap reached — still giving ★!)`;
+      finalMsg = `All petted out for today’s Bond XP — stars still flow! ★`;
     }
     showSpeech(finalMsg, 1700); checkTutorialEvent('pet'); updateUI(); saveState();
   }
@@ -4798,6 +4908,20 @@
   startCatchBtn.addEventListener('click', startCatch);
   startHopBtn.addEventListener('click', startHop);
   startRhythmBtn.addEventListener('click', startRhythm);
+  const lv30CloseBtn = document.getElementById('lv30CloseBtn');
+  if (lv30CloseBtn) lv30CloseBtn.addEventListener('click', () => { sfx.click(); const lm = document.getElementById('lv30Modal'); if (lm) lm.classList.remove('open'); });
+  const versionBtn = document.getElementById('versionBtn');
+  const whatsNewModal = document.getElementById('whatsNewModal');
+  const whatsNewCloseBtn = document.getElementById('whatsNewCloseBtn');
+  if (versionBtn && whatsNewModal) versionBtn.addEventListener('click', () => {
+    sfx.click();
+    state.lastSeenVersion = APP_VERSION;
+    const vd = document.getElementById('versionDot'); if (vd) vd.classList.remove('show');
+    whatsNewModal.classList.add('open');
+    saveState();
+  });
+  if (whatsNewCloseBtn && whatsNewModal) whatsNewCloseBtn.addEventListener('click', () => { sfx.click(); whatsNewModal.classList.remove('open'); });
+  if (whatsNewModal) whatsNewModal.addEventListener('click', (e) => { if (e.target === whatsNewModal) whatsNewModal.classList.remove('open'); });
   const smBtn = document.getElementById('startMemoryBtn'); if (smBtn) smBtn.addEventListener('click', startMemoryGame);
   const sfBtn = document.getElementById('startFireflyBtn'); if (sfBtn) sfBtn.addEventListener('click', startFireflyGame);
   const scBtn = document.getElementById('startChimeBtn'); if (scBtn) scBtn.addEventListener('click', startChimeGame);
