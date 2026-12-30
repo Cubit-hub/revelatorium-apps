@@ -19,7 +19,7 @@
 <meta name="twitter:description" content="Raise, pet, dress up, and explore Whispering Meadow with your own cozy anime bunny!" />
 <meta name="twitter:image" content="https://cubit-hub.github.io/revelatorium-apps/04_Mochi_Hutch/icon-512.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23ffe5ee'/%3E%3Cellipse cx='22' cy='20' rx='7' ry='15' transform='rotate(-12 22 20)' fill='%23fff6ea' stroke='%237a595e' stroke-width='3'/%3E%3Cellipse cx='42' cy='20' rx='7' ry='15' transform='rotate(12 42 20)' fill='%23fff6ea' stroke='%237a595e' stroke-width='3'/%3E%3Cellipse cx='32' cy='40' rx='19' ry='16' fill='%23fff6ea' stroke='%237a595e' stroke-width='3'/%3E%3Ccircle cx='25' cy='39' r='3' fill='%234a3240'/%3E%3Ccircle cx='39' cy='39' r='3' fill='%234a3240'/%3E%3Cellipse cx='19' cy='44' rx='4' ry='2.4' fill='%23ff9fb4'/%3E%3Cellipse cx='45' cy='44' rx='4' ry='2.4' fill='%23ff9fb4'/%3E%3Ccircle cx='32' cy='42' r='2' fill='%23f28da7'/%3E%3C/svg%3E" />
-<title>Mochi Hutch v5.2 — Anime Bunny Life Sim</title>
+<title>Mochi Hutch v5.3 — Anime Bunny Life Sim</title>
 <style>
   :root {
     --bg-outer-day: linear-gradient(160deg, #ffeef4 0%, #f5efff 45%, #e8f7f2 100%);
@@ -528,7 +528,7 @@
 </head>
 <body>
 <div class="app-wrap">
-  <main class="shell" aria-label="Mochi Hutch v5.2 Anime Bunny Life Sim">
+  <main class="shell" aria-label="Mochi Hutch v5.3 Anime Bunny Life Sim">
     <header class="topbar">
       <div>
         <h1 class="bunny-name" id="bunnyNameDisplay">Mochi</h1>
@@ -1943,7 +1943,7 @@
   }
 
   function switchTab(tab) {
-    if (['catch', 'hop', 'rhythm'].includes(mode)) return;
+    if (['catch', 'hop', 'rhythm', 'firefly'].includes(mode)) return;
     if (tab !== 'adventure' && mode === 'adventure') { adv.active = false; mode = 'hutch'; }
     activeTab = tab;
     Object.entries(tabPanels).forEach(([k, el]) => el.classList.toggle('active', k === tab));
@@ -2047,12 +2047,15 @@
       toyBtn.textContent = state.activeToy === 'yarn' ? '🧶 Yarn' : state.activeToy === 'bubble' ? '🫧 Bubbles' : '🧸 Toys';
     }
 
-    const inMini = ['catch', 'hop', 'rhythm'].includes(mode);
+    const inMini = ['catch', 'hop', 'rhythm', 'firefly'].includes(mode);
     navBtns.forEach(b => b.disabled = inMini);
     updateRewardDots();
     startCatchBtn.disabled = inMini || state.lightsOff || state.energy < 8;
     startHopBtn.disabled = inMini || state.lightsOff || state.energy < 8;
     startRhythmBtn.disabled = inMini || state.lightsOff || state.energy < 8;
+    const _sfb = document.getElementById('startFireflyBtn'); if (_sfb) _sfb.disabled = inMini || state.lightsOff || state.energy < 8;
+    const _smb = document.getElementById('startMemoryBtn'); if (_smb) _smb.disabled = inMini;
+    const _scb = document.getElementById('startChimeBtn'); if (_scb) _scb.disabled = inMini;
 
     hintText.textContent = mode === 'catch' ? 'Drag/arrows — 5× streak = Gold Fever!'
       : mode === 'hop' ? 'Tap or Space to hop (double-tap flip!)'
@@ -2093,11 +2096,10 @@
   }
   function confirmBuyAccessory() {
     const acc = pendingBuyAcc;
-    if (!acc) { closeBuyConfirm(); return; }
-    if (state.unlocked.includes(acc.id) || state.stars < acc.cost) { closeBuyConfirm(); return; }
+    closeBuyConfirm();
+    if (!acc || state.unlocked.includes(acc.id) || state.stars < acc.cost) return;
     state.stars -= acc.cost; state.unlocked.push(acc.id); state.equipped.push(acc.id);
     checkCollectionMilestones(); sfx.buy(); haptic(16); gainXp(8); showSpeech(`Unlocked ${acc.name}!`);
-    closeBuyConfirm();
     renderShop(); updateUI(); saveState();
   }
   if (buyCancelBtn) buyCancelBtn.addEventListener('click', () => { sfx.click(); closeBuyConfirm(); });
@@ -2437,7 +2439,7 @@
   }
 
   function setPaused(val) {
-    if (!['catch', 'hop', 'rhythm'].includes(mode)) return;
+    if (!['catch', 'hop', 'rhythm', 'firefly'].includes(mode)) return;
     paused = val; pauseOverlay.classList.toggle('active', paused); mgPauseBtn.textContent = paused ? '▶' : '⏸';
   }
   function showHint(text) {
@@ -2625,8 +2627,24 @@
 
   // ---------- v5.2 Play Hub Expansion: 3 New Cozy Mini-Games ----------
   const MEMORY_ICONS = ['🍓', '🍵', '🥕', '🌸', '🍪', '✨'];
-  const memGame = { deck: [], flipped: [], matched: [], moves: 0, lock: false };
-  const chimeGame = { seq: [], input: 0, round: 1, playing: false, active: false };
+  const memGame = { deck: [], flipped: [], matched: [], moves: 0, lock: false, flipTimer: null, gen: 0 };
+  const chimeGame = { seq: [], input: 0, round: 1, playing: false, active: false, timers: [], gen: 0 };
+  function clearMemoryTimer() {
+    if (memGame.flipTimer) { clearTimeout(memGame.flipTimer); memGame.flipTimer = null; }
+  }
+  function clearChimeTimers() {
+    while (chimeGame.timers.length) { clearTimeout(chimeGame.timers.pop()); }
+    [0, 1, 2, 3].forEach(i => { const el = document.getElementById(`chimePad${i}`); if (el) el.classList.remove('lit'); });
+  }
+  function scheduleChime(fn, ms) {
+    const id = setTimeout(() => {
+      const idx = chimeGame.timers.indexOf(id);
+      if (idx >= 0) chimeGame.timers.splice(idx, 1);
+      fn();
+    }, ms);
+    chimeGame.timers.push(id);
+    return id;
+  }
   const ffGame = { timeLeft: 20, score: 0, combo: 0, maxCombo: 0, bugs: [], spawnT: 0 };
 
   function awardMiniMedal(kind, score) {
@@ -2640,6 +2658,8 @@
   }
 
   function startMemoryGame() {
+    clearMemoryTimer();
+    memGame.gen += 1;
     const pairs = MEMORY_ICONS.concat(MEMORY_ICONS).slice();
     for (let i = pairs.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -2678,11 +2698,18 @@
         if (memGame.matched.length === memGame.deck.length) finishMemoryGame();
       } else {
         memGame.lock = true; renderMemoryBoard();
-        setTimeout(() => { memGame.flipped = []; memGame.lock = false; renderMemoryBoard(); }, 550);
+        const myGen = memGame.gen;
+        clearMemoryTimer();
+        memGame.flipTimer = setTimeout(() => {
+          memGame.flipTimer = null;
+          if (memGame.gen !== myGen) return;
+          memGame.flipped = []; memGame.lock = false; renderMemoryBoard();
+        }, 550);
       }
     } else renderMemoryBoard();
   }
   function finishMemoryGame() {
+    clearMemoryTimer(); memGame.lock = true;
     const stars = Math.max(6, Math.min(16, 18 - Math.floor(memGame.moves * 0.5))), xp = 16;
     const isNewBest = state.bestMemoryMoves === 0 || memGame.moves < state.bestMemoryMoves;
     if (isNewBest) state.bestMemoryMoves = memGame.moves;
@@ -2698,10 +2725,13 @@
   }
 
   function startFireflyGame() {
-    if (state.lightsOff) { state.lightsOff = false; sfx.sleep(false); }
-    mode = 'firefly'; paused = false;
+    if (state.lightsOff || state.energy < 8) return;
+    mode = 'firefly'; lastMiniGameMode = 'firefly'; paused = false;
     ffGame.timeLeft = 20; ffGame.score = 0; ffGame.combo = 0; ffGame.maxCombo = 0; ffGame.bugs = []; ffGame.spawnT = 0;
     for (let i = 0; i < 4; i++) spawnFireflyBug();
+    mgHud.classList.add('active'); mgPauseBtn.textContent = '⏸';
+    if (mgBottomControls) mgBottomControls.innerHTML = '';
+    showHint('Tap glowing fireflies, lanterns & rare stars!');
     sfx.hop(); updateUI();
   }
   function spawnFireflyBug() {
@@ -2716,6 +2746,7 @@
   function tapFireflyCanvas(x, y) {
     const bi = ffGame.bugs.findIndex(b => Math.hypot(x - b.x * canvasW, y - b.y * canvasH) < b.r + 12);
     if (bi < 0) return false;
+    hideHint();
     const bug = ffGame.bugs.splice(bi, 1)[0];
     ffGame.combo += 1; if (ffGame.combo > ffGame.maxCombo) ffGame.maxCombo = ffGame.combo;
     const mult = ffGame.combo >= 5 ? 2 : 1, gain = bug.pts * mult;
@@ -2740,7 +2771,9 @@
     if (ffGame.timeLeft <= 0) finishFireflyGame();
   }
   function finishFireflyGame() {
-    mode = 'hutch';
+    mode = 'hutch'; paused = false;
+    mgHud.classList.remove('active'); pauseOverlay.classList.remove('active'); hideHint();
+    if (mgBottomControls) mgBottomControls.innerHTML = '';
     const score = ffGame.score, stars = Math.min(22, Math.max(4, Math.floor(score / 12) + 4)), xp = Math.min(30, Math.floor(score / 10) + 8);
     const isNewBest = score > state.bestFireflyScore; if (isNewBest) state.bestFireflyScore = score;
     const newMedal = awardMiniMedal('firefly', score);
@@ -2754,24 +2787,35 @@
 
   function flashChimePad(padIdx, playSound = true) {
     const el = document.getElementById(`chimePad${padIdx}`);
-    if (el) { el.classList.add('lit'); setTimeout(() => el.classList.remove('lit'), 260); }
+    if (el) { el.classList.add('lit'); scheduleChime(() => el.classList.remove('lit'), 260); }
     if (playSound) sfx.chimeStone(padIdx);
   }
   function startChimeGame() {
+    clearChimeTimers();
+    chimeGame.gen += 1;
     chimeGame.seq = []; chimeGame.input = 0; chimeGame.round = 1; chimeGame.playing = false; chimeGame.active = true;
     const modal = document.getElementById('chimeModal'); if (modal) modal.classList.add('open');
     nextChimeRound();
   }
   function nextChimeRound() {
+    clearChimeTimers();
+    const myGen = chimeGame.gen;
     chimeGame.seq.push(Math.floor(Math.random() * 4)); chimeGame.input = 0; chimeGame.playing = true;
     const rb = document.getElementById('chimeRoundBadge'), st = document.getElementById('chimeStatus');
     if (rb) rb.textContent = `Round ${chimeGame.round}`;
     if (st) st.textContent = 'Listen to the shrine melody...';
     chimeGame.seq.forEach((pad, idx) => {
-      setTimeout(() => {
-        if (!chimeGame.active) return;
+      scheduleChime(() => {
+        if (!chimeGame.active || chimeGame.gen !== myGen) return;
         flashChimePad(pad, true);
-        if (idx === chimeGame.seq.length - 1) setTimeout(() => { chimeGame.playing = false; const st2 = document.getElementById('chimeStatus'); if (st2 && chimeGame.active) st2.textContent = 'Your turn! Repeat the chimes!'; }, 340);
+        if (idx === chimeGame.seq.length - 1) {
+          scheduleChime(() => {
+            if (!chimeGame.active || chimeGame.gen !== myGen) return;
+            chimeGame.playing = false;
+            const st2 = document.getElementById('chimeStatus');
+            if (st2) st2.textContent = 'Your turn! Repeat the chimes!';
+          }, 340);
+        }
       }, 360 + idx * 460);
     });
   }
@@ -2781,14 +2825,17 @@
     if (padIdx === chimeGame.seq[chimeGame.input]) {
       chimeGame.input += 1;
       if (chimeGame.input >= chimeGame.seq.length) {
-        chimeGame.round += 1; const st = document.getElementById('chimeStatus'); if (st) st.textContent = 'Lovely harmony! Next melody...';
-        setTimeout(() => { if (chimeGame.active) nextChimeRound(); }, 520);
+        chimeGame.round += 1; chimeGame.playing = true;
+        const myGen = chimeGame.gen;
+        const st = document.getElementById('chimeStatus'); if (st) st.textContent = 'Lovely harmony! Next melody...';
+        scheduleChime(() => { if (chimeGame.active && chimeGame.gen === myGen) nextChimeRound(); }, 520);
       }
     } else finishChimeGame();
   }
   function finishChimeGame() {
     if (!chimeGame.active) return;
-    chimeGame.active = false;
+    chimeGame.active = false; chimeGame.playing = false; chimeGame.gen += 1;
+    clearChimeTimers();
     const cleared = Math.max(0, chimeGame.round - 1), stars = Math.min(20, cleared * 2 + 4), xp = Math.min(28, cleared * 3 + 6);
     const isNewBest = cleared > state.bestChimeScore; if (isNewBest) state.bestChimeScore = cleared;
     const newMedal = awardMiniMedal('chime', cleared);
@@ -4224,7 +4271,7 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       if (state.initialized) saveState();
-      if (['catch', 'hop', 'rhythm'].includes(mode) && !paused) setPaused(true);
+      if (['catch', 'hop', 'rhythm', 'firefly'].includes(mode) && !paused) setPaused(true);
       if (rafId) { window.cancelAnimationFrame(rafId); rafId = null; }
       if (audioCtx && audioCtx.state === 'running' && audioCtx.suspend) audioCtx.suspend().catch(() => {});
     } else { if (!state.muted && audioCtx && audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume().catch(() => {}); applyElapsedTime(); updateUI(); lastFrame = 0; if (!rafId) rafId = window.requestAnimationFrame(loop); }
@@ -4310,6 +4357,7 @@
       if (Math.hypot(x - (wd.x * canvasW - 8), y - (wd.y * canvasH - 16)) < 22) {
         ow.bushShake = 1.0; sfx.bushPop();
         for (let b = 0; b < 3; b++) ow.bushDrops.push({ x: wd.x * canvasW - 8 + (b - 1) * 8, y: wd.y * canvasH - 18, vx: (b - 1) * 24, vy: -52 - Math.random() * 18, life: 0.9 });
+        while (ow.bushDrops.length > 12) ow.bushDrops.shift();
         const now = Date.now();
         if (now - ow.lastBushBonusAt > 4000) {
           ow.lastBushBonusAt = now; state.stars += 1; addPopup(wd.x * canvasW - 8, wd.y * canvasH - 32, '+1 ★ 🍓', '#cf8400'); updateUI();
@@ -4322,10 +4370,12 @@
       // Firefly Bridge stream ripple tap
       const br = OVERWORLD_REGIONS[2];
       if (Math.abs(x - br.x * canvasW) < 42 && Math.abs(y - (br.y * canvasH + 14)) < 38) {
+        if (ow.ripples.length >= 8) ow.ripples.shift();
         ow.ripples.push({ x, y, r: 4, life: 1.0 }); sfx.ripple(); return;
       }
       // Whispering Peaks / festival sky tap -> launch an extra glowing sky lantern!
       if (ow.currIdx === 4 || ow.festivalTimer > 0) {
+        if (ow.lanterns.length >= 24) ow.lanterns.shift();
         ow.lanterns.push({ x: clamp(x / canvasW, 0.08, 0.92), y: clamp(y / canvasH, 0.2, 0.92), vy: 0.08, sway: Math.random() * 6, sz: 10 });
         sfx.chimeStone(Math.floor(Math.random() * 4)); spawnBurst(x, y, 'sparkle', 5); return;
       }
@@ -4399,7 +4449,7 @@
     if (mode === 'catch') { if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') { hideHint(); catchGame.keys.left = true; e.preventDefault(); } if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') { hideHint(); catchGame.keys.right = true; e.preventDefault(); } }
     else if (mode === 'hop' && (e.key === ' ' || e.key === 'ArrowUp')) { doMeadowJump(); e.preventDefault(); }
     else if (mode === 'rhythm' && (e.key === ' ' || e.key === 'Enter')) { judgeRhythmTap(); e.preventDefault(); }
-    else if (e.key === 'Escape' && ['catch', 'hop', 'rhythm'].includes(mode)) setPaused(!paused);
+    else if (e.key === 'Escape' && ['catch', 'hop', 'rhythm', 'firefly'].includes(mode)) setPaused(!paused);
   });
   window.addEventListener('keyup', (e) => { if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') catchGame.keys.left = false; if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') catchGame.keys.right = false; });
 
@@ -4696,12 +4746,13 @@
       sfx.toggleOn();
       showSpeech('Sound ON ♪', 1600);
     } else {
+      ow.singTimer = 0;
       showSpeech('Sound muted', 1200);
     }
     updateUI(); saveState();
   }
   if (smartHintBtn) smartHintBtn.addEventListener('click', () => {
-    if (['catch', 'hop', 'rhythm'].includes(mode)) return;
+    if (['catch', 'hop', 'rhythm', 'firefly'].includes(mode)) return;
     if (activeTab !== 'hutch') switchTab('hutch');
     if (smartAction === 'chest') claimChestBtn.click();
     else if (smartAction === 'clean') doClean();
@@ -4752,9 +4803,9 @@
   const scBtn = document.getElementById('startChimeBtn'); if (scBtn) scBtn.addEventListener('click', startChimeGame);
   const pbBtn = document.getElementById('playBackHutchBtn'); if (pbBtn) pbBtn.addEventListener('click', () => switchTab('hutch'));
   const mrBtn = document.getElementById('memoryRestartBtn'); if (mrBtn) mrBtn.addEventListener('click', startMemoryGame);
-  const mcBtn = document.getElementById('memoryCloseBtn'); if (mcBtn) mcBtn.addEventListener('click', () => { document.getElementById('memoryModal').classList.remove('open'); switchTab('hutch'); });
+  const mcBtn = document.getElementById('memoryCloseBtn'); if (mcBtn) mcBtn.addEventListener('click', () => { clearMemoryTimer(); memGame.gen += 1; memGame.lock = false; document.getElementById('memoryModal').classList.remove('open'); switchTab('hutch'); });
   const crBtn = document.getElementById('chimeRestartBtn'); if (crBtn) crBtn.addEventListener('click', startChimeGame);
-  const ccBtn = document.getElementById('chimeCloseBtn'); if (ccBtn) ccBtn.addEventListener('click', () => { chimeGame.active = false; document.getElementById('chimeModal').classList.remove('open'); switchTab('hutch'); });
+  const ccBtn = document.getElementById('chimeCloseBtn'); if (ccBtn) ccBtn.addEventListener('click', () => { chimeGame.active = false; chimeGame.playing = false; chimeGame.gen += 1; clearChimeTimers(); document.getElementById('chimeModal').classList.remove('open'); switchTab('hutch'); });
   [0, 1, 2, 3].forEach(pi => { const pb = document.getElementById(`chimePad${pi}`); if (pb) pb.addEventListener('click', () => pressChimePad(pi)); });
   mgPauseBtn.addEventListener('click', () => setPaused(!paused));
   resumeBtn.addEventListener('click', () => setPaused(false));
