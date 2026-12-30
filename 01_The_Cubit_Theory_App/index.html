@@ -1906,6 +1906,120 @@
   }
 </style>
 <!-- SUITE_V36_CSS_END -->
+<!-- CUBIT_PAGESWIPE_V39_CSS_START -->
+<style id="cubitPageSwipeV39Styles">
+  .v39-page-viewport {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    background: var(--bg-obsidian);
+  }
+  .v39-page-viewport > #pBody {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    will-change: transform;
+    touch-action: pan-y pinch-zoom;
+  }
+  .v39-page-viewport > #pBody.v39-dragging,
+  .v39-page-viewport > #pBody.v39-animating {
+    box-shadow: -14px 0 30px rgba(0, 0, 0, 0.48), 14px 0 30px rgba(0, 0, 0, 0.48);
+  }
+  html[data-theme="sepia"] .v39-page-viewport > #pBody.v39-dragging,
+  html[data-theme="sepia"] .v39-page-viewport > #pBody.v39-animating,
+  html[data-theme="day"] .v39-page-viewport > #pBody.v39-dragging,
+  html[data-theme="day"] .v39-page-viewport > #pBody.v39-animating {
+    box-shadow: -12px 0 24px rgba(30, 20, 10, 0.16), 12px 0 24px rgba(30, 20, 10, 0.16);
+  }
+  .v39-page-peek {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+    will-change: transform;
+    background: var(--bg-obsidian);
+  }
+  .v39-page-peek.v39-on-top {
+    z-index: 3;
+    box-shadow: -14px 0 30px rgba(0, 0, 0, 0.48), 14px 0 30px rgba(0, 0, 0, 0.48);
+  }
+  html[data-theme="sepia"] .v39-page-peek.v39-on-top,
+  html[data-theme="day"] .v39-page-peek.v39-on-top {
+    box-shadow: -12px 0 24px rgba(30, 20, 10, 0.16), 12px 0 24px rgba(30, 20, 10, 0.16);
+  }
+  .v39-peek-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    padding: 24px 18px;
+    color: var(--text-sub);
+  }
+  .v39-peek-kicker {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    color: var(--gold-light);
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-gold);
+    background: rgba(200, 164, 93, 0.10);
+  }
+  .v39-peek-title {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-main);
+    max-width: 280px;
+    line-height: 1.35;
+  }
+  .v39-peek-hint {
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .v39-swipe-pill {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 6;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: rgba(8, 18, 22, 0.88);
+    color: var(--gold-light);
+    border: 1px solid var(--border-gold);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.14s ease;
+    white-space: nowrap;
+  }
+  .v39-swipe-pill.left { left: 10px; }
+  .v39-swipe-pill.right { right: 10px; }
+  .v39-swipe-pill.show { opacity: 0.94; }
+  html[data-theme="sepia"] .v39-swipe-pill,
+  html[data-theme="day"] .v39-swipe-pill {
+    background: rgba(251, 246, 235, 0.94);
+    color: #5c3400;
+    border-color: rgba(138, 83, 0, 0.42);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .v39-page-viewport > #pBody,
+    .v39-page-peek {
+      transition: none !important;
+    }
+  }
+</style>
+<!-- CUBIT_PAGESWIPE_V39_CSS_END -->
 </head>
 <body>
   <div class="stage">
@@ -20261,5 +20375,535 @@ function startCoreLabCanvas() {
 })();
 </script>
 <!-- SUITE_V36_CUBIT_JS_END -->
+<!-- CUBIT_PAGESWIPE_V39_JS_START -->
+<script id="cubitPageSwipeV39">
+(function() {
+  if (window.__cubitPageSwipeV39Installed) return;
+  window.__cubitPageSwipeV39Installed = true;
+
+  const TRANSITION_CSS = 'transform 0.27s cubic-bezier(0.22, 1, 0.36, 1)';
+  const TRANSITION_MS = 285;
+  const SWIPE_LOCK_PX = 12;
+  const SWIPE_RATIO = 1.5;
+  const COMMIT_MAX_PX = 92;
+  const COMMIT_WIDTH_FRAC = 0.24;
+  const FLICK_VELOCITY = 0.42;
+  const FLICK_MIN_DX = 28;
+  const RESIST_MAX_PX = 72;
+  const RESIST_FACTOR = 0.28;
+
+  const NO_SWIPE_SELECTOR = [
+    'canvas',
+    'input',
+    'select',
+    'textarea',
+    '[role="slider"]',
+    '.ab-scrub',
+    '.l1v7-canvas-wrap',
+    '.lv2-canvas-wrap',
+    '.no-swipe',
+    '[data-no-swipe]',
+    'pre',
+    'code'
+  ].join(', ');
+
+  const reducedMotion = () =>
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let viewportEl = null;
+  let peekEl = null;
+  let pillEl = null;
+  let animTimer = null;
+  let bypassNextAnim = false;
+
+  let drag = {
+    active: false,
+    locked: null, // 'h' | 'v' | null
+    dir: 0,       // +1 = dragging left -> next step, -1 = dragging right -> prev step
+    startX: 0,
+    startY: 0,
+    lastX: 0,
+    startT: 0,
+    width: 380,
+    target: null
+  };
+
+  function getTotalSteps() {
+    try {
+      return typeof getLessonSteps === 'function' ? Math.max(1, getLessonSteps()) : 4;
+    } catch (_e) {
+      return 4;
+    }
+  }
+
+  function getCurStep() {
+    return (typeof curStep === 'number' && !isNaN(curStep)) ? curStep : 0;
+  }
+
+  function getNeighborStep(dir) {
+    const total = getTotalSteps();
+    const cur = getCurStep();
+    if (dir > 0) {
+      return cur < total - 1 ? cur + 1 : null;
+    }
+    return cur > 0 ? cur - 1 : null;
+  }
+
+  function isModalOpen() {
+    const gm = document.getElementById('gmModal');
+    if (gm && !gm.classList.contains('hidden')) return true;
+    const cm = document.getElementById('cubitLinkModal');
+    if (cm && !cm.classList.contains('hidden')) return true;
+    const anyModal = document.querySelector('.modal-backdrop:not(.hidden)');
+    if (anyModal) return true;
+    return false;
+  }
+
+  function hasHorizontalScrollableAncestor(target, boundary) {
+    let el = target;
+    while (el && el !== boundary && el.nodeType === 1) {
+      if (el.scrollWidth > el.clientWidth + 4) {
+        const cs = window.getComputedStyle ? window.getComputedStyle(el) : null;
+        if (cs && (cs.overflowX === 'auto' || cs.overflowX === 'scroll')) {
+          return true;
+        }
+      }
+      el = el.parentElement;
+    }
+    return false;
+  }
+
+  function hasActiveSelectionInside(container) {
+    try {
+      const sel = window.getSelection ? window.getSelection() : null;
+      if (!sel || sel.isCollapsed || !String(sel).trim()) return false;
+      const anchor = sel.anchorNode;
+      return !!(anchor && container.contains(anchor));
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  function ensureViewport() {
+    const pBody = document.getElementById('pBody');
+    if (!pBody) return null;
+
+    viewportEl = document.getElementById('pPageViewport');
+    if (!viewportEl) {
+      viewportEl = document.createElement('div');
+      viewportEl.id = 'pPageViewport';
+      viewportEl.className = 'v39-page-viewport';
+      pBody.parentNode.insertBefore(viewportEl, pBody);
+      viewportEl.appendChild(pBody);
+    }
+
+    peekEl = document.getElementById('pPagePeek');
+    if (!peekEl) {
+      peekEl = document.createElement('div');
+      peekEl.id = 'pPagePeek';
+      peekEl.className = 'v39-page-peek pad hidden';
+      viewportEl.appendChild(peekEl);
+    }
+
+    pillEl = document.getElementById('pSwipePill');
+    if (!pillEl) {
+      pillEl = document.createElement('div');
+      pillEl.id = 'pSwipePill';
+      pillEl.className = 'v39-swipe-pill hidden';
+      viewportEl.appendChild(pillEl);
+    }
+
+    return viewportEl;
+  }
+
+  function escapeSafe(str) {
+    if (typeof escapeHtml === 'function') return escapeHtml(String(str == null ? '' : str));
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function buildStepPreviewHtml(targetStep) {
+    const total = getTotalSteps();
+    const titleEl = document.getElementById('pTitle');
+    const tagEl = document.getElementById('pTag');
+    const lessonTitle = titleEl ? titleEl.textContent : 'Interactive Lesson';
+    const lessonTag = tagEl ? tagEl.textContent : '';
+    const stepNum = targetStep + 1;
+    const roleHints = ['Concept & Foundation', 'Interactive Lab', 'Deep Dive & Synthesis', 'Mastery Check'];
+    const role = roleHints[targetStep] || `Step ${stepNum}`;
+    const dirHint = targetStep > getCurStep() ? 'Release to continue \u2192' : '\u2190 Release to go back';
+
+    return `
+      <div class="v39-peek-card">
+        <div class="v39-peek-kicker">${escapeSafe(lessonTag ? `${lessonTag} \u00B7 ` : '')}Step ${stepNum} of ${total}</div>
+        <div class="v39-peek-title">${escapeSafe(lessonTitle)}</div>
+        <div class="v39-peek-hint">${escapeSafe(role)} \u00B7 ${dirHint}</div>
+      </div>`;
+  }
+
+  function cloneOutgoingIntoPeek(pBody) {
+    const clone = pBody.cloneNode(true);
+    // Strip IDs so no duplicate element/canvas IDs exist during transition
+    clone.removeAttribute('id');
+    const withIds = clone.querySelectorAll('[id]');
+    for (let i = 0; i < withIds.length; i++) {
+      withIds[i].removeAttribute('id');
+    }
+    // Preserve rendered canvas pixels visually during slide transition
+    const origCanvases = pBody.querySelectorAll('canvas');
+    const cloneCanvases = clone.querySelectorAll('canvas');
+    for (let i = 0; i < origCanvases.length && i < cloneCanvases.length; i++) {
+      try {
+        const src = origCanvases[i];
+        const dst = cloneCanvases[i];
+        if (src.width > 0 && src.height > 0) {
+          dst.width = src.width;
+          dst.height = src.height;
+          const ctx = dst.getContext('2d');
+          if (ctx) ctx.drawImage(src, 0, 0);
+        }
+      } catch (_e) {}
+    }
+    peekEl.innerHTML = '';
+    while (clone.firstChild) {
+      peekEl.appendChild(clone.firstChild);
+    }
+  }
+
+  function clearAnimationState() {
+    if (animTimer) { clearTimeout(animTimer); animTimer = null; }
+    const pBody = document.getElementById('pBody');
+    if (pBody) {
+      pBody.style.transition = '';
+      pBody.style.transform = '';
+      pBody.classList.remove('v39-dragging', 'v39-animating');
+    }
+    if (peekEl) {
+      peekEl.style.transition = '';
+      peekEl.style.transform = '';
+      peekEl.classList.add('hidden');
+      peekEl.classList.remove('v39-on-top');
+      peekEl.innerHTML = '';
+    }
+    if (pillEl) {
+      pillEl.classList.add('hidden');
+      pillEl.classList.remove('show', 'left', 'right');
+    }
+  }
+
+  function showEdgePill(dir, targetStep) {
+    if (!pillEl) return;
+    pillEl.classList.remove('hidden', 'left', 'right');
+    if (targetStep === null) {
+      pillEl.textContent = dir > 0 ? 'Last Step \u00B7 Tap Finish \u2713' : 'Step 1 (Start)';
+      pillEl.classList.add(dir > 0 ? 'right' : 'left', 'show');
+      return;
+    }
+    if (dir > 0) {
+      pillEl.textContent = `Step ${targetStep + 1} \u2192`;
+      pillEl.classList.add('right', 'show');
+    } else {
+      pillEl.textContent = `\u2190 Step ${targetStep + 1}`;
+      pillEl.classList.add('left', 'show');
+    }
+  }
+
+  function hideEdgePill() {
+    if (!pillEl) return;
+    pillEl.classList.remove('show');
+    pillEl.classList.add('hidden');
+  }
+
+  function animateProgrammaticTurn(dir, performNavigationFn) {
+    ensureViewport();
+    const pBody = document.getElementById('pBody');
+    if (!pBody || !peekEl || reducedMotion()) {
+      performNavigationFn();
+      return;
+    }
+
+    clearAnimationState();
+    const w = Math.max(240, viewportEl.clientWidth || pBody.clientWidth || 380);
+    const oldScroll = pBody.scrollTop || 0;
+    const prevStep = getCurStep();
+
+    peekEl.className = 'v39-page-peek pad v39-on-top';
+    cloneOutgoingIntoPeek(pBody);
+    peekEl.scrollTop = oldScroll;
+    peekEl.style.transition = 'none';
+    peekEl.style.transform = 'translate3d(0px, 0, 0)';
+
+    bypassNextAnim = true;
+    try {
+      performNavigationFn();
+    } finally {
+      bypassNextAnim = false;
+    }
+
+    const overlay = document.getElementById('playerOverlay');
+    if (!overlay || overlay.classList.contains('hidden') || getCurStep() === prevStep) {
+      clearAnimationState();
+      return;
+    }
+
+    pBody.style.transition = 'none';
+    pBody.style.transform = `translate3d(${dir > 0 ? w : -w}px, 0, 0)`;
+    pBody.classList.add('v39-animating');
+
+    // Force layout flush so starting transform commits cleanly
+    void pBody.offsetWidth;
+
+    pBody.style.transition = TRANSITION_CSS;
+    peekEl.style.transition = TRANSITION_CSS;
+    pBody.style.transform = 'translate3d(0px, 0, 0)';
+    peekEl.style.transform = `translate3d(${dir > 0 ? -w : w}px, 0, 0)`;
+
+    animTimer = setTimeout(clearAnimationState, TRANSITION_MS);
+  }
+
+  function bindInteractiveSwipe() {
+    ensureViewport();
+    const pBody = document.getElementById('pBody');
+    if (!pBody || pBody.dataset.v39SwipeBound === '1') return;
+    pBody.dataset.v39SwipeBound = '1';
+
+    pBody.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) {
+        if (drag.active) cancelDragSnapBack();
+        return;
+      }
+      const overlay = document.getElementById('playerOverlay');
+      if (!overlay || overlay.classList.contains('hidden')) return;
+      if (isModalOpen()) return;
+
+      const tgt = e.target;
+      if (tgt && typeof tgt.closest === 'function' && tgt.closest(NO_SWIPE_SELECTOR)) return;
+      if (tgt && hasHorizontalScrollableAncestor(tgt, pBody)) return;
+      if (hasActiveSelectionInside(pBody)) return;
+
+      clearAnimationState();
+      drag.active = true;
+      drag.locked = null;
+      drag.dir = 0;
+      drag.startX = e.touches[0].clientX;
+      drag.startY = e.touches[0].clientY;
+      drag.lastX = drag.startX;
+      drag.startT = Date.now();
+      drag.width = Math.max(240, (viewportEl && viewportEl.clientWidth) || pBody.clientWidth || 380);
+      drag.target = null;
+    }, { passive: true, capture: true });
+
+    pBody.addEventListener('touchmove', (e) => {
+      if (!drag.active) return;
+      if (e.touches.length !== 1) {
+        cancelDragSnapBack();
+        return;
+      }
+      const x = e.touches[0].clientX;
+      const y = e.touches[0].clientY;
+      const dx = x - drag.startX;
+      const dy = y - drag.startY;
+      drag.lastX = x;
+
+      if (drag.locked === null) {
+        if (Math.abs(dx) < SWIPE_LOCK_PX && Math.abs(dy) < SWIPE_LOCK_PX) return;
+        if (Math.abs(dx) > Math.abs(dy) * SWIPE_RATIO) {
+          drag.locked = 'h';
+          pBody.classList.add('v39-dragging');
+        } else {
+          drag.locked = 'v';
+          drag.active = false;
+          return;
+        }
+      }
+
+      if (drag.locked !== 'h') return;
+      if (e.cancelable) e.preventDefault();
+
+      const nextDir = dx < 0 ? 1 : -1;
+      if (nextDir !== drag.dir) {
+        drag.dir = nextDir;
+        drag.target = getNeighborStep(nextDir);
+        if (drag.target !== null) {
+          peekEl.className = 'v39-page-peek pad';
+          peekEl.innerHTML = buildStepPreviewHtml(drag.target);
+          peekEl.scrollTop = 0;
+        } else {
+          peekEl.classList.add('hidden');
+        }
+      }
+
+      const w = drag.width;
+      if (drag.target !== null) {
+        const clamped = Math.max(-w, Math.min(w, dx));
+        pBody.style.transition = 'none';
+        pBody.style.transform = `translate3d(${clamped}px, 0, 0)`;
+        peekEl.style.transition = 'none';
+        peekEl.style.transform = `translate3d(${drag.dir > 0 ? (w + clamped) : (-w + clamped)}px, 0, 0)`;
+        if (Math.abs(clamped) >= 34) showEdgePill(drag.dir, drag.target);
+        else hideEdgePill();
+      } else {
+        const resist = Math.max(-RESIST_MAX_PX, Math.min(RESIST_MAX_PX, dx * RESIST_FACTOR));
+        pBody.style.transition = 'none';
+        pBody.style.transform = `translate3d(${resist}px, 0, 0)`;
+        if (Math.abs(resist) >= 18) showEdgePill(drag.dir, null);
+        else hideEdgePill();
+      }
+    }, { passive: false, capture: true });
+
+    function finishDrag(e) {
+      if (!drag.active) return;
+      const wasHorizontal = drag.locked === 'h';
+      const dx = drag.lastX - drag.startX;
+      const dt = Math.max(16, Date.now() - drag.startT);
+      const velocity = Math.abs(dx) / dt;
+      const w = drag.width;
+      const dir = drag.dir;
+      const target = drag.target;
+
+      drag.active = false;
+      drag.locked = null;
+
+      if (!wasHorizontal) return;
+      if (e && typeof e.stopImmediatePropagation === 'function') {
+        e.stopImmediatePropagation();
+      }
+      hideEdgePill();
+
+      const shouldCommit =
+        target !== null &&
+        (Math.abs(dx) >= Math.min(w * COMMIT_WIDTH_FRAC, COMMIT_MAX_PX) ||
+          (velocity >= FLICK_VELOCITY && Math.abs(dx) >= FLICK_MIN_DX));
+
+      if (!shouldCommit) {
+        pBody.style.transition = TRANSITION_CSS;
+        pBody.style.transform = 'translate3d(0px, 0, 0)';
+        if (target !== null && peekEl) {
+          peekEl.style.transition = TRANSITION_CSS;
+          peekEl.style.transform = `translate3d(${dir > 0 ? w : -w}px, 0, 0)`;
+        }
+        animTimer = setTimeout(clearAnimationState, TRANSITION_MS);
+        return;
+      }
+
+      pBody.style.transition = TRANSITION_CSS;
+      peekEl.style.transition = TRANSITION_CSS;
+      pBody.style.transform = `translate3d(${dir > 0 ? -w : w}px, 0, 0)`;
+      peekEl.style.transform = 'translate3d(0px, 0, 0)';
+
+      animTimer = setTimeout(() => {
+        bypassNextAnim = true;
+        try {
+          if (dir > 0 && typeof window.nextStep === 'function') window.nextStep();
+          else if (dir < 0 && typeof window.prevStep === 'function') window.prevStep();
+        } finally {
+          bypassNextAnim = false;
+        }
+        clearAnimationState();
+      }, TRANSITION_MS);
+    }
+
+    function cancelDragSnapBack() {
+      if (!drag.active) return;
+      drag.active = false;
+      drag.locked = null;
+      hideEdgePill();
+      const pBodyEl = document.getElementById('pBody');
+      if (pBodyEl) {
+        pBodyEl.style.transition = TRANSITION_CSS;
+        pBodyEl.style.transform = 'translate3d(0px, 0, 0)';
+      }
+      if (peekEl && !peekEl.classList.contains('hidden')) {
+        peekEl.style.transition = TRANSITION_CSS;
+        peekEl.style.transform = `translate3d(${drag.dir > 0 ? drag.width : -drag.width}px, 0, 0)`;
+      }
+      animTimer = setTimeout(clearAnimationState, TRANSITION_MS);
+    }
+
+    pBody.addEventListener('touchend', finishDrag, { passive: true, capture: true });
+    pBody.addEventListener('touchcancel', cancelDragSnapBack, { passive: true, capture: true });
+  }
+
+  function wrapNavigation() {
+    if (typeof window.nextStep === 'function' && !window.__v39NextWrapped) {
+      window.__v39NextWrapped = true;
+      const origNext = window.nextStep;
+      window.nextStep = function() {
+        if (bypassNextAnim || getNeighborStep(1) === null) {
+          return origNext.apply(this, arguments);
+        }
+        const args = arguments;
+        animateProgrammaticTurn(1, () => origNext.apply(this, args));
+      };
+    }
+
+    if (typeof window.prevStep === 'function' && !window.__v39PrevWrapped) {
+      window.__v39PrevWrapped = true;
+      const origPrev = window.prevStep;
+      window.prevStep = function() {
+        if (bypassNextAnim || getNeighborStep(-1) === null) {
+          return origPrev.apply(this, arguments);
+        }
+        const args = arguments;
+        animateProgrammaticTurn(-1, () => origPrev.apply(this, args));
+      };
+    }
+
+    if (typeof window.closePlayer === 'function' && !window.__v39CloseWrapped) {
+      window.__v39CloseWrapped = true;
+      const origClose = window.closePlayer;
+      window.closePlayer = function() {
+        clearAnimationState();
+        return origClose.apply(this, arguments);
+      };
+    }
+
+    if (typeof window.openPlayer === 'function' && !window.__v39OpenWrapped) {
+      window.__v39OpenWrapped = true;
+      const origOpen = window.openPlayer;
+      window.openPlayer = function() {
+        clearAnimationState();
+        ensureViewport();
+        return origOpen.apply(this, arguments);
+      };
+    }
+
+    const segBar = document.getElementById('pSegments');
+    if (segBar && segBar.dataset.v39Bound !== '1') {
+      segBar.dataset.v39Bound = '1';
+      segBar.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest('button.seg');
+        if (!btn) return;
+        const buttons = Array.from(segBar.querySelectorAll('button.seg'));
+        const idx = buttons.indexOf(btn);
+        if (idx < 0 || idx === getCurStep()) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const dir = idx > getCurStep() ? 1 : -1;
+        animateProgrammaticTurn(dir, () => {
+          curStep = idx;
+          if (typeof renderStep === 'function') renderStep();
+        });
+      }, true);
+    }
+  }
+
+  function bootCubitPageSwipeV39() {
+    ensureViewport();
+    bindInteractiveSwipe();
+    wrapNavigation();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(bootCubitPageSwipeV39, 220));
+  } else {
+    setTimeout(bootCubitPageSwipeV39, 220);
+  }
+})();
+</script>
+<!-- CUBIT_PAGESWIPE_V39_JS_END -->
 </body>
 </html>
