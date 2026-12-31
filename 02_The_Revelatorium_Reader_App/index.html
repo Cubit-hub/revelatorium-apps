@@ -1183,6 +1183,522 @@
   }
 </style>
 <!-- READER_PAGESWIPE_V37_CSS_END -->
+<!-- READER_CHAPTER_TOC_V38_CSS_START -->
+<style id="readerChapterTocV38Styles">
+  .r-toc-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+  }
+  .r-toc-trigger-label {
+    font-size: 10.5px;
+  }
+  @media (max-width: 390px) {
+    .r-toc-trigger-label { display: none; }
+  }
+
+  .r-toc-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 65;
+    background: rgba(2, 6, 9, 0.72);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: flex-start;
+    align-items: stretch;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .r-toc-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .r-toc-backdrop.hidden {
+    display: none !important;
+  }
+
+  .r-toc-drawer {
+    width: min(92%, 410px);
+    max-width: 100%;
+    height: 100%;
+    background: var(--bg-obsidian, #060d10);
+    border-right: 1px solid var(--border-gold, rgba(200, 164, 93, 0.34));
+    box-shadow: 16px 0 44px rgba(0, 0, 0, 0.65);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateX(-20px);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .r-toc-backdrop.open .r-toc-drawer {
+    transform: translateX(0);
+  }
+
+  .r-toc-head {
+    flex-shrink: 0;
+    padding: 13px 14px 10px;
+    background: var(--bg-surface, #0c1a1e);
+    border-bottom: 1px solid var(--border-gold, rgba(200, 164, 93, 0.28));
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .r-toc-head-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .r-toc-title-wrap {
+    min-width: 0;
+  }
+  .r-toc-kicker {
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    color: var(--gold-light, #e8cc88);
+  }
+  .r-toc-title {
+    margin: 1px 0 0;
+    font-family: var(--font-display, Georgia, serif);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-main, #f8fafc);
+  }
+
+  .r-toc-search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .r-toc-search-icon {
+    position: absolute;
+    left: 10px;
+    font-size: 12px;
+    color: var(--text-muted, #94a3b8);
+    pointer-events: none;
+  }
+  .r-toc-search {
+    width: 100%;
+    padding: 9px 32px 9px 30px;
+    border-radius: 10px;
+    border: 1px solid var(--border-gold, rgba(200, 164, 93, 0.34));
+    background: var(--bg-obsidian, #060d10);
+    color: var(--text-main, #f8fafc);
+    font-size: 12.5px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .r-toc-search:focus {
+    border-color: var(--gold-light, #e8cc88);
+    box-shadow: 0 0 0 2px rgba(200, 164, 93, 0.2);
+  }
+  .r-toc-search-clear {
+    position: absolute;
+    right: 6px;
+    width: 22px;
+    height: 22px;
+    border: none;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.18);
+    color: var(--text-sub, #cbd5e1);
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .r-toc-search-clear.hidden { display: none !important; }
+
+  .r-toc-filters {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .r-toc-pill {
+    flex: 1;
+    padding: 5px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border-gold, rgba(200, 164, 93, 0.24));
+    background: transparent;
+    color: var(--text-muted, #94a3b8);
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .r-toc-pill.active {
+    background: rgba(200, 164, 93, 0.2);
+    border-color: var(--gold-light, #e8cc88);
+    color: var(--gold-light, #e8cc88);
+  }
+
+  .r-toc-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--text-muted, #94a3b8);
+  }
+
+  .r-toc-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 6px 10px 20px;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  .r-toc-group-head {
+    position: sticky;
+    top: -6px;
+    z-index: 2;
+    margin: 8px -2px 6px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(12, 26, 30, 0.96);
+    border: 1px solid rgba(200, 164, 93, 0.24);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .r-toc-group-head.book-2 {
+    border-color: rgba(167, 139, 250, 0.34);
+  }
+  .r-toc-group-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--gold-light, #e8cc88);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .r-toc-group-head.book-2 .r-toc-group-title {
+    color: #c4b5fd;
+  }
+  .r-toc-group-count {
+    font-size: 10px;
+    color: var(--text-muted, #94a3b8);
+    flex-shrink: 0;
+  }
+
+  .r-toc-item {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 9px 10px;
+    margin-bottom: 5px;
+    border-radius: 11px;
+    border: 1px solid rgba(200, 164, 93, 0.14);
+    border-left: 3px solid var(--gold, #c8a45d);
+    background: rgba(12, 26, 30, 0.56);
+    color: var(--text-main, #f8fafc);
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+  }
+  .r-toc-item.book-2 {
+    border-left-color: var(--purple, #a78bfa);
+  }
+  .r-toc-item:hover {
+    background: rgba(18, 37, 43, 0.9);
+    border-color: rgba(200, 164, 93, 0.42);
+  }
+  .r-toc-item:active {
+    transform: scale(0.99);
+  }
+  .r-toc-item.current {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(16, 185, 129, 0.58);
+    border-left-color: var(--emerald, #10b981);
+    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.18);
+  }
+
+  .r-toc-num {
+    flex-shrink: 0;
+    min-width: 38px;
+    padding: 3px 5px;
+    border-radius: 7px;
+    font-size: 9.5px;
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: 0.3px;
+    background: rgba(200, 164, 93, 0.16);
+    color: var(--gold-light, #e8cc88);
+    margin-top: 1px;
+  }
+  .r-toc-item.book-2 .r-toc-num {
+    background: rgba(167, 139, 250, 0.18);
+    color: #d8b4fe;
+  }
+  .r-toc-item.current .r-toc-num {
+    background: rgba(16, 185, 129, 0.28);
+    color: #6ee7b7;
+  }
+  .r-toc-item.done .r-toc-num {
+    background: rgba(16, 185, 129, 0.18);
+    color: #6ee7b7;
+  }
+
+  .r-toc-item-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .r-toc-item-title {
+    font-family: var(--font-display, Georgia, serif);
+    font-size: 12.8px;
+    font-weight: 700;
+    line-height: 1.32;
+    color: var(--text-main, #f8fafc);
+  }
+  .r-toc-item-sub {
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 10px;
+    color: var(--text-muted, #94a3b8);
+  }
+  .r-toc-reading-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.22);
+    color: #6ee7b7;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .r-toc-resume-pill {
+    margin-left: auto;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(200, 164, 93, 0.45);
+    background: rgba(200, 164, 93, 0.14);
+    color: var(--gold-light, #e8cc88);
+    font-size: 9.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .r-toc-match-snippet {
+    margin-top: 4px;
+    font-size: 10.5px;
+    line-height: 1.35;
+    color: var(--text-sub, #cbd5e1);
+    background: rgba(0, 0, 0, 0.22);
+    border-radius: 6px;
+    padding: 3px 6px;
+  }
+  .r-toc-hl {
+    background: rgba(234, 179, 8, 0.3);
+    color: #fef08a;
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+  .r-toc-empty {
+    padding: 32px 16px;
+    text-align: center;
+    color: var(--text-muted, #94a3b8);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .r-toc-books-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Midnight theme refinement */
+  html[data-theme="midnight"] .r-toc-drawer {
+    background: #070b14;
+  }
+  html[data-theme="midnight"] .r-toc-head,
+  html[data-theme="midnight"] .r-toc-group-head {
+    background: rgba(13, 21, 38, 0.96);
+  }
+  html[data-theme="midnight"] .r-toc-item {
+    background: rgba(13, 21, 38, 0.65);
+  }
+
+  /* Sepia / Parchment theme */
+  html[data-theme="sepia"] .r-toc-backdrop {
+    background: rgba(36, 26, 16, 0.48);
+  }
+  html[data-theme="sepia"] .r-toc-drawer {
+    background: #f4ede0;
+    border-right-color: rgba(146, 108, 46, 0.4);
+    box-shadow: 14px 0 36px rgba(36, 26, 16, 0.25);
+  }
+  html[data-theme="sepia"] .r-toc-head {
+    background: #ece1ce;
+    border-bottom-color: rgba(146, 108, 46, 0.32);
+  }
+  html[data-theme="sepia"] .r-toc-kicker { color: #7c4700; }
+  html[data-theme="sepia"] .r-toc-title { color: #241c14; }
+  html[data-theme="sepia"] .r-toc-search {
+    background: #fffdf8;
+    color: #241c14;
+    border-color: rgba(146, 108, 46, 0.38);
+  }
+  html[data-theme="sepia"] .r-toc-pill {
+    color: #5c4934;
+    border-color: rgba(146, 108, 46, 0.32);
+  }
+  html[data-theme="sepia"] .r-toc-pill.active {
+    background: rgba(154, 91, 0, 0.16);
+    border-color: #8b5a00;
+    color: #6e4500;
+  }
+  html[data-theme="sepia"] .r-toc-group-head {
+    background: #ede2cf;
+    border-color: rgba(146, 108, 46, 0.34);
+  }
+  html[data-theme="sepia"] .r-toc-group-title { color: #7c4700; }
+  html[data-theme="sepia"] .r-toc-group-head.book-2 .r-toc-group-title { color: #5b21b6; }
+  html[data-theme="sepia"] .r-toc-item {
+    background: #fbf7ef;
+    border-color: rgba(146, 108, 46, 0.24);
+    color: #241c14;
+  }
+  html[data-theme="sepia"] .r-toc-item:hover {
+    background: #fffdf8;
+    border-color: rgba(146, 108, 46, 0.52);
+  }
+  html[data-theme="sepia"] .r-toc-item.current {
+    background: rgba(5, 150, 105, 0.14);
+    border-color: #059669;
+  }
+  html[data-theme="sepia"] .r-toc-num {
+    background: rgba(154, 91, 0, 0.14);
+    color: #7c4700;
+  }
+  html[data-theme="sepia"] .r-toc-item.book-2 .r-toc-num {
+    background: rgba(109, 40, 217, 0.12);
+    color: #5b21b6;
+  }
+  html[data-theme="sepia"] .r-toc-item.current .r-toc-num,
+  html[data-theme="sepia"] .r-toc-item.done .r-toc-num,
+  html[data-theme="sepia"] .r-toc-reading-badge {
+    background: rgba(5, 150, 105, 0.16);
+    color: #065f46;
+  }
+  html[data-theme="sepia"] .r-toc-item-title { color: #241c14; }
+  html[data-theme="sepia"] .r-toc-item-sub,
+  html[data-theme="sepia"] .r-toc-meta-row,
+  html[data-theme="sepia"] .r-toc-group-count { color: #6b5b49; }
+  html[data-theme="sepia"] .r-toc-resume-pill {
+    background: rgba(154, 91, 0, 0.14);
+    border-color: rgba(139, 90, 0, 0.45);
+    color: #6e4500;
+  }
+  html[data-theme="sepia"] .r-toc-match-snippet {
+    background: rgba(146, 108, 46, 0.1);
+    color: #3d3124;
+  }
+  html[data-theme="sepia"] .r-toc-hl {
+    background: rgba(217, 119, 6, 0.25);
+    color: #5c3400;
+  }
+
+  /* Day theme */
+  html[data-theme="day"] .r-toc-backdrop {
+    background: rgba(15, 23, 42, 0.36);
+  }
+  html[data-theme="day"] .r-toc-drawer {
+    background: #f8fafc;
+    border-right-color: rgba(15, 23, 42, 0.16);
+    box-shadow: 14px 0 36px rgba(15, 23, 42, 0.18);
+  }
+  html[data-theme="day"] .r-toc-head {
+    background: #eef2f7;
+    border-bottom-color: rgba(15, 23, 42, 0.12);
+  }
+  html[data-theme="day"] .r-toc-kicker { color: #9a6700; }
+  html[data-theme="day"] .r-toc-title { color: #0f172a; }
+  html[data-theme="day"] .r-toc-search {
+    background: #ffffff;
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.18);
+  }
+  html[data-theme="day"] .r-toc-pill {
+    color: #475569;
+    border-color: rgba(15, 23, 42, 0.16);
+  }
+  html[data-theme="day"] .r-toc-pill.active {
+    background: rgba(217, 119, 6, 0.14);
+    border-color: #b45309;
+    color: #92400e;
+  }
+  html[data-theme="day"] .r-toc-group-head {
+    background: #e9eff6;
+    border-color: rgba(15, 23, 42, 0.12);
+  }
+  html[data-theme="day"] .r-toc-group-title { color: #92400e; }
+  html[data-theme="day"] .r-toc-group-head.book-2 .r-toc-group-title { color: #6d28d9; }
+  html[data-theme="day"] .r-toc-item {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.11);
+    color: #0f172a;
+  }
+  html[data-theme="day"] .r-toc-item:hover {
+    background: #f1f5f9;
+    border-color: rgba(15, 23, 42, 0.28);
+  }
+  html[data-theme="day"] .r-toc-item.current {
+    background: rgba(5, 150, 105, 0.1);
+    border-color: #059669;
+  }
+  html[data-theme="day"] .r-toc-num {
+    background: rgba(217, 119, 6, 0.14);
+    color: #92400e;
+  }
+  html[data-theme="day"] .r-toc-item.book-2 .r-toc-num {
+    background: rgba(109, 40, 217, 0.12);
+    color: #6d28d9;
+  }
+  html[data-theme="day"] .r-toc-item.current .r-toc-num,
+  html[data-theme="day"] .r-toc-item.done .r-toc-num,
+  html[data-theme="day"] .r-toc-reading-badge {
+    background: rgba(5, 150, 105, 0.14);
+    color: #047857;
+  }
+  html[data-theme="day"] .r-toc-item-title { color: #0f172a; }
+  html[data-theme="day"] .r-toc-item-sub,
+  html[data-theme="day"] .r-toc-meta-row,
+  html[data-theme="day"] .r-toc-group-count { color: #475569; }
+  html[data-theme="day"] .r-toc-resume-pill {
+    background: rgba(217, 119, 6, 0.12);
+    border-color: rgba(180, 83, 9, 0.4);
+    color: #92400e;
+  }
+  html[data-theme="day"] .r-toc-match-snippet {
+    background: #f1f5f9;
+    color: #334155;
+  }
+  html[data-theme="day"] .r-toc-hl {
+    background: rgba(250, 204, 21, 0.45);
+    color: #713f12;
+  }
+</style>
+<!-- READER_CHAPTER_TOC_V38_CSS_END -->
 </head>
 <body>
   <div class="stage">
@@ -7277,5 +7793,491 @@ if (!window.__readerSyncListenersAdded) {
 })();
 </script>
 <!-- READER_PAGESWIPE_V37_JS_END -->
+<!-- READER_CHAPTER_TOC_V38_JS_START -->
+<script id="readerChapterTocV38">
+(function() {
+  if (window.__readerChapterTocV38Installed) return;
+  window.__readerChapterTocV38Installed = true;
+
+  let tocBookFilter = 'all';
+  let tocQuery = '';
+  let tocOpen = false;
+  let tocBodyCache = null;
+  let tocDebounceTimer = null;
+
+  function esc(str) {
+    if (typeof escapeHtml === 'function') return escapeHtml(String(str == null ? '' : str));
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function highlightMatch(text, q) {
+    const safe = esc(text);
+    if (!q) return safe;
+    const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    try {
+      return safe.replace(new RegExp('(' + escapedQ + ')', 'ig'), '<mark class="r-toc-hl">$1</mark>');
+    } catch (_e) {
+      return safe;
+    }
+  }
+
+  function getSections() {
+    return (typeof CORPUS !== 'undefined' && Array.isArray(CORPUS.sections)) ? CORPUS.sections : [];
+  }
+
+  function buildBodyCache() {
+    const secs = getSections();
+    if (!secs.length) return [];
+    if (tocBodyCache && tocBodyCache.length === secs.length) return tocBodyCache;
+    tocBodyCache = secs.map(sec => {
+      const joined = (sec.chunks || []).map(c => c.text || '').join('\n');
+      return {
+        raw: joined,
+        lower: joined.toLowerCase(),
+        metaLower: [
+          sec.book_title || '',
+          sec.book_num === 1 ? 'book 1 book i' : 'book 2 book ii',
+          sec.label || '',
+          sec.title || '',
+          sec.starrgram_num != null ? ('sg ' + sec.starrgram_num + ' starrgram ' + sec.starrgram_num + ' chapter ' + sec.starrgram_num + ' ' + sec.starrgram_num) : 'preface intro introduction',
+          (sec.dimensions || []).join(' '),
+          (sec.top_terms || []).join(' ').replace(/_/g, ' ')
+        ].join(' ').toLowerCase()
+      };
+    });
+    return tocBodyCache;
+  }
+
+  function chapterBadge(sec) {
+    if (sec.starrgram_num != null) return 'SG ' + sec.starrgram_num;
+    if (/preface/i.test(sec.title || '') || /preface/i.test(sec.label || '')) return 'Pref';
+    return 'Ch';
+  }
+
+  function extractSnippet(raw, lower, q) {
+    const idx = lower.indexOf(q);
+    if (idx < 0) return '';
+    const start = Math.max(0, idx - 34);
+    const end = Math.min(raw.length, idx + q.length + 52);
+    let snip = raw.slice(start, end)
+      .replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, function(_m, g1) { return g1; })
+      .replace(/[#*_`>]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (start > 0) snip = '...' + snip;
+    if (end < raw.length) snip = snip + '...';
+    return snip;
+  }
+
+  // Safe 120ms debounce on existing #bookSearch and #glossarySearch inputs
+  function optimizeExistingSearchInputs() {
+    const bkInput = document.getElementById('bookSearch');
+    if (bkInput && bkInput.dataset.v38Debounced !== '1') {
+      bkInput.dataset.v38Debounced = '1';
+      let bkTimer = null;
+      bkInput.oninput = () => {
+        if (bkTimer) clearTimeout(bkTimer);
+        bkTimer = setTimeout(() => {
+          if (typeof renderBooksList === 'function') renderBooksList();
+        }, 120);
+      };
+    }
+
+    const glInput = document.getElementById('glossarySearch');
+    if (glInput && glInput.dataset.v38Debounced !== '1') {
+      glInput.dataset.v38Debounced = '1';
+      let glTimer = null;
+      glInput.oninput = () => {
+        if (glTimer) clearTimeout(glTimer);
+        glTimer = setTimeout(() => {
+          if (typeof renderGlossary === 'function') renderGlossary();
+        }, 120);
+      };
+    }
+  }
+
+  function ensureTocElements() {
+    const overlay = document.getElementById('readerOverlay');
+    if (!overlay) return null;
+
+    // 1. Add TOC trigger button to Reader header
+    if (!document.getElementById('rTocBtn')) {
+      const ttsBtn = document.getElementById('ttsHeaderBtn');
+      const headerRow = ttsBtn ? ttsBtn.parentElement : overlay.querySelector('.row');
+      if (headerRow) {
+        const btn = document.createElement('button');
+        btn.id = 'rTocBtn';
+        btn.type = 'button';
+        btn.className = 'btn btn-ghost btn-sm r-toc-trigger';
+        btn.title = 'Table of Contents (Chapters)';
+        btn.setAttribute('aria-label', 'Open Table of Contents');
+        btn.innerHTML = '<span aria-hidden="true">&#9776;</span><span class="r-toc-trigger-label">TOC</span>';
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleChapterToc();
+        });
+        headerRow.insertBefore(btn, headerRow.firstChild);
+      }
+    }
+
+    // 2. Add subtle Chapters button inside Books tab
+    const tabBooks = document.getElementById('tab-books');
+    const bkSearch = document.getElementById('bookSearch');
+    if (tabBooks && bkSearch && !document.getElementById('booksOpenTocBtn')) {
+      const wrap = document.createElement('div');
+      wrap.className = 'r-toc-books-bar';
+      bkSearch.parentNode.insertBefore(wrap, bkSearch);
+      wrap.appendChild(bkSearch);
+      bkSearch.style.flex = '1';
+      const qBtn = document.createElement('button');
+      qBtn.id = 'booksOpenTocBtn';
+      qBtn.type = 'button';
+      qBtn.className = 'btn btn-ghost btn-sm';
+      qBtn.style.flexShrink = '0';
+      qBtn.style.whiteSpace = 'nowrap';
+      qBtn.title = 'Open Chapter Table of Contents';
+      qBtn.innerHTML = '&#9776; Chapters';
+      qBtn.addEventListener('click', () => {
+        if (typeof openReaderAtSection === 'function') {
+          const idx = (typeof rSecIdx === 'number' && rSecIdx >= 0) ? rSecIdx : 0;
+          const chk = (typeof rChunkIdx === 'number' && rChunkIdx >= 0) ? rChunkIdx : 0;
+          openReaderAtSection(idx, chk);
+        } else {
+          overlay.classList.remove('hidden');
+        }
+        setTimeout(() => openChapterToc(), 30);
+      });
+      wrap.appendChild(qBtn);
+    }
+
+    // 3. Create slide-over TOC drawer inside #readerOverlay
+    let backdrop = document.getElementById('rTocBackdrop');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'rTocBackdrop';
+      backdrop.className = 'r-toc-backdrop hidden';
+      backdrop.setAttribute('role', 'dialog');
+      backdrop.setAttribute('aria-modal', 'true');
+      backdrop.setAttribute('aria-label', 'Table of Contents');
+      backdrop.innerHTML =
+        '<div id="rTocDrawer" class="r-toc-drawer">' +
+          '<div class="r-toc-head">' +
+            '<div class="r-toc-head-top">' +
+              '<div class="r-toc-title-wrap">' +
+                '<div class="r-toc-kicker">Books I &amp; II</div>' +
+                '<h3 class="r-toc-title">Table of Contents</h3>' +
+              '</div>' +
+              '<button id="rTocCloseBtn" type="button" class="btn btn-ghost btn-sm" aria-label="Close Table of Contents">&#10005;</button>' +
+            '</div>' +
+            '<div class="r-toc-search-wrap">' +
+              '<span class="r-toc-search-icon" aria-hidden="true">&#128269;</span>' +
+              '<input id="rTocSearch" class="r-toc-search" type="search" autocomplete="off" placeholder="Search book, chapter, Starrgram #, or keyword..." />' +
+              '<button id="rTocClearBtn" type="button" class="r-toc-search-clear hidden" aria-label="Clear search">&#10005;</button>' +
+            '</div>' +
+            '<div class="r-toc-filters">' +
+              '<button type="button" class="r-toc-pill active" data-toc-book="all">All Books</button>' +
+              '<button type="button" class="r-toc-pill" data-toc-book="book_1">Book I</button>' +
+              '<button type="button" class="r-toc-pill" data-toc-book="book_2">Book II</button>' +
+            '</div>' +
+            '<div class="r-toc-meta-row">' +
+              '<span id="rTocCount">50 chapters</span>' +
+              '<span>Tap any chapter to jump</span>' +
+            '</div>' +
+          '</div>' +
+          '<div id="rTocList" class="r-toc-list"></div>' +
+        '</div>';
+
+      overlay.appendChild(backdrop);
+
+      // Isolate touch/swipe events from v37 page-swipe on #rBody
+      ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(evt => {
+        backdrop.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
+      });
+
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeChapterToc();
+      });
+
+      document.getElementById('rTocCloseBtn').addEventListener('click', closeChapterToc);
+
+      const searchInput = document.getElementById('rTocSearch');
+      const clearBtn = document.getElementById('rTocClearBtn');
+
+      searchInput.addEventListener('input', () => {
+        tocQuery = (searchInput.value || '').trim();
+        clearBtn.classList.toggle('hidden', !tocQuery);
+        if (tocDebounceTimer) clearTimeout(tocDebounceTimer);
+        tocDebounceTimer = setTimeout(renderChapterToc, 120);
+      });
+
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          if (tocDebounceTimer) {
+            clearTimeout(tocDebounceTimer);
+            tocDebounceTimer = null;
+          }
+          tocQuery = (searchInput.value || '').trim();
+          renderChapterToc();
+          const firstItem = document.querySelector('#rTocList .r-toc-item');
+          if (firstItem) {
+            e.preventDefault();
+            firstItem.click();
+          }
+        }
+      });
+
+      clearBtn.addEventListener('click', () => {
+        if (tocDebounceTimer) {
+          clearTimeout(tocDebounceTimer);
+          tocDebounceTimer = null;
+        }
+        searchInput.value = '';
+        tocQuery = '';
+        clearBtn.classList.add('hidden');
+        renderChapterToc();
+        searchInput.focus();
+      });
+
+      backdrop.querySelectorAll('[data-toc-book]').forEach(pill => {
+        pill.addEventListener('click', () => {
+          tocBookFilter = pill.getAttribute('data-toc-book') || 'all';
+          backdrop.querySelectorAll('[data-toc-book]').forEach(p => {
+            p.classList.toggle('active', p === pill);
+          });
+          renderChapterToc();
+        });
+      });
+    }
+
+    return backdrop;
+  }
+
+  function renderChapterToc() {
+    const listEl = document.getElementById('rTocList');
+    const countEl = document.getElementById('rTocCount');
+    if (!listEl) return;
+
+    const secs = getSections();
+    const cache = buildBodyCache();
+    const readSet = new Set((typeof state !== 'undefined' && Array.isArray(state.readChunks)) ? state.readChunks : []);
+    const qLower = tocQuery.toLowerCase();
+    const tokens = qLower ? qLower.split(/\s+/).filter(Boolean) : [];
+    const activeSecIdx = (typeof rSecIdx === 'number') ? rSecIdx : -1;
+
+    let totalMatches = 0;
+    const bookCounts = { all: 0, book_1: 0, book_2: 0 };
+    const matched = [];
+
+    for (let i = 0; i < secs.length; i++) {
+      const sec = secs[i];
+      const cEntry = cache[i] || { raw: '', lower: '', metaLower: '' };
+
+      let textMatch = true;
+      let matchedInBodyOnly = false;
+      let snippet = '';
+
+      if (tokens.length) {
+        const allInMeta = tokens.every(t => cEntry.metaLower.indexOf(t) !== -1);
+        const allInAny = tokens.every(t => cEntry.metaLower.indexOf(t) !== -1 || cEntry.lower.indexOf(t) !== -1);
+        if (!allInAny) {
+          textMatch = false;
+        } else if (!allInMeta) {
+          matchedInBodyOnly = true;
+          const firstBodyToken = tokens.find(t => cEntry.metaLower.indexOf(t) === -1 && cEntry.lower.indexOf(t) !== -1) || tokens[0];
+          snippet = extractSnippet(cEntry.raw, cEntry.lower, firstBodyToken);
+        }
+      }
+
+      if (!textMatch) continue;
+      bookCounts.all++;
+      if (sec.book_num === 1) bookCounts.book_1++;
+      if (sec.book_num === 2) bookCounts.book_2++;
+
+      if (tocBookFilter === 'book_1' && sec.book_num !== 1) continue;
+      if (tocBookFilter === 'book_2' && sec.book_num !== 2) continue;
+
+      totalMatches++;
+      matched.push({ sec: sec, idx: i, matchedInBodyOnly: matchedInBodyOnly, snippet: snippet });
+    }
+
+    const backdrop = document.getElementById('rTocBackdrop');
+    if (backdrop) {
+      const labelMap = {
+        all: 'All (' + bookCounts.all + ')',
+        book_1: 'Book I (' + bookCounts.book_1 + ')',
+        book_2: 'Book II (' + bookCounts.book_2 + ')'
+      };
+      backdrop.querySelectorAll('[data-toc-book]').forEach(p => {
+        const key = p.getAttribute('data-toc-book');
+        if (labelMap[key]) p.textContent = labelMap[key];
+      });
+    }
+
+    if (countEl) {
+      countEl.textContent = totalMatches === 1 ? '1 chapter' : totalMatches + ' chapters';
+    }
+
+    if (!matched.length) {
+      listEl.innerHTML =
+        '<div class="r-toc-empty">' +
+          'No chapters match <strong>"' + esc(tocQuery) + '"</strong>.<br/>' +
+          'Try a Starrgram number (e.g. <em>SG 7</em>), book name, or keyword.' +
+        '</div>';
+      return;
+    }
+
+    const groups = [
+      { num: 1, title: 'Book I · The Intelligent Design of Creation' },
+      { num: 2, title: 'Book II · The Revelatorium of Alpha and Omega' }
+    ];
+
+    let html = '';
+    for (const grp of groups) {
+      const items = matched.filter(m => m.sec.book_num === grp.num);
+      if (!items.length) continue;
+
+      const doneInGrp = items.filter(m => {
+        const chks = m.sec.chunks || [];
+        return chks.length > 0 && chks.every(c => readSet.has(c.cid));
+      }).length;
+
+      html +=
+        '<div class="r-toc-group-head book-' + grp.num + '">' +
+          '<span class="r-toc-group-title">' + esc(grp.title) + '</span>' +
+          '<span class="r-toc-group-count">' + doneInGrp + '/' + items.length + ' read</span>' +
+        '</div>';
+
+      for (const m of items) {
+        const sec = m.sec;
+        const chks = sec.chunks || [];
+        const doneCnt = chks.filter(c => readSet.has(c.cid)).length;
+        const allDone = chks.length > 0 && doneCnt === chks.length;
+        const isCurrent = m.idx === activeSecIdx;
+        const firstUnreadIdx = chks.findIndex(c => !readSet.has(c.cid));
+        const hasPartial = doneCnt > 0 && !allDone && firstUnreadIdx > 0;
+        const mins = Math.max(1, Math.round((sec.word_count || 300) / 210));
+        const badge = allDone ? '&#10003; ' + chapterBadge(sec) : chapterBadge(sec);
+
+        const rowCls = 'r-toc-item book-' + grp.num + (isCurrent ? ' current' : '') + (allDone ? ' done' : '');
+        const titleHtml = tocQuery ? highlightMatch(sec.title || sec.label || 'Untitled', tocQuery) : esc(sec.title || sec.label || 'Untitled');
+        const snippetHtml = (m.matchedInBodyOnly && m.snippet)
+          ? '<div class="r-toc-match-snippet">' + highlightMatch(m.snippet, tokens[0] || tocQuery) + '</div>'
+          : '';
+
+        const resumeHtml = hasPartial
+          ? '<span class="r-toc-resume-pill" data-resume-idx="' + m.idx + '" data-resume-chk="' + firstUnreadIdx + '" title="Jump to first unread part">p.' + (firstUnreadIdx + 1) + '</span>'
+          : '';
+
+        html +=
+          '<button type="button" class="' + rowCls + '" data-toc-sec="' + m.idx + '">' +
+            '<span class="r-toc-num">' + badge + '</span>' +
+            '<span class="r-toc-item-body">' +
+              '<span class="r-toc-item-title">' + titleHtml + '</span>' +
+              '<span class="r-toc-item-sub">' +
+                (isCurrent ? '<span class="r-toc-reading-badge">&#9679; Reading</span>' : '') +
+                '<span>' + doneCnt + '/' + chks.length + ' parts &middot; ~' + mins + 'm</span>' +
+                resumeHtml +
+              '</span>' +
+              snippetHtml +
+            '</span>' +
+          '</button>';
+      }
+    }
+
+    listEl.innerHTML = html;
+
+    listEl.querySelectorAll('.r-toc-item').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const resumePill = e.target && e.target.closest ? e.target.closest('[data-resume-idx]') : null;
+        if (resumePill) {
+          e.stopPropagation();
+          jumpToChapter(parseInt(resumePill.getAttribute('data-resume-idx'), 10), parseInt(resumePill.getAttribute('data-resume-chk'), 10));
+          return;
+        }
+        const sIdx = parseInt(btn.getAttribute('data-toc-sec'), 10);
+        if (!isNaN(sIdx)) jumpToChapter(sIdx, 0);
+      });
+    });
+  }
+
+  function jumpToChapter(secIdx, chunkIdx) {
+    if (typeof stopTts === 'function') stopTts();
+    closeChapterToc();
+    if (typeof openReaderAtSection === 'function') {
+      openReaderAtSection(secIdx, chunkIdx || 0);
+    }
+  }
+
+  function openChapterToc() {
+    const backdrop = ensureTocElements();
+    if (!backdrop) return;
+    renderChapterToc();
+    backdrop.classList.remove('hidden');
+    requestAnimationFrame(() => {
+      backdrop.classList.add('open');
+      const cur = document.querySelector('#rTocList .r-toc-item.current');
+      if (cur && typeof cur.scrollIntoView === 'function') {
+        cur.scrollIntoView({ block: 'center', behavior: 'auto' });
+      }
+    });
+    tocOpen = true;
+  }
+
+  function closeChapterToc() {
+    const backdrop = document.getElementById('rTocBackdrop');
+    if (!backdrop) return;
+    backdrop.classList.remove('open');
+    setTimeout(() => {
+      if (!tocOpen) backdrop.classList.add('hidden');
+    }, 180);
+    tocOpen = false;
+  }
+
+  function toggleChapterToc() {
+    if (tocOpen) closeChapterToc();
+    else openChapterToc();
+  }
+
+  window.openChapterToc = openChapterToc;
+  window.closeChapterToc = closeChapterToc;
+  window.toggleChapterToc = toggleChapterToc;
+
+  function wrapCloseReader() {
+    if (typeof window.closeReader === 'function' && !window.__v38TocCloseWrapped) {
+      window.__v38TocCloseWrapped = true;
+      const origClose = window.closeReader;
+      window.closeReader = function() {
+        closeChapterToc();
+        return origClose.apply(this, arguments);
+      };
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && tocOpen) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeChapterToc();
+    }
+  }, true);
+
+  function bootTocV38() {
+    ensureTocElements();
+    optimizeExistingSearchInputs();
+    wrapCloseReader();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(bootTocV38, 260));
+  } else {
+    setTimeout(bootTocV38, 260);
+  }
+})();
+</script>
+<!-- READER_CHAPTER_TOC_V38_JS_END -->
 </body>
 </html>
